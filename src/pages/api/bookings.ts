@@ -13,13 +13,6 @@ const validTime = (value: string) => {
 };
 const phoneKey = (value: string) => value.replace(/\D/g, "").replace(/^0/, "234");
 
-async function localParts(date: string, time: string, timezone: string) {
-  const instant = new Date(date + "T" + time + ":00");
-  if (!Number.isFinite(instant.getTime())) return null;
-  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: timezone, weekday: "short", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(instant);
-  return Object.fromEntries(parts.map(p => [p.type, p.value]));
-}
-
 export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!(request.headers.get("content-type") ?? "").includes("application/json")) return json("Please submit the booking form again.", 415);
   let body: Record<string, unknown>;
@@ -68,6 +61,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     if(addonIds.length){const q=await env.DB.prepare("SELECT id,name,price_ngn FROM add_ons WHERE active=1 AND id IN ("+addonIds.map(()=>"?").join(",")+")").bind(...addonIds).all<{id:string;name:string;price_ngn:number}>();if(q.results.length!==addonIds.length)return json("One of those add-ons is no longer available. Please refresh and try again.",400);addonTotal=q.results.reduce((s,a)=>s+Number(a.price_ngn),0);addonNames=q.results.map(a=>a.name);}
     const duration=Math.max(1,Number(treatment.duration_minutes))+Math.max(0,Number(settings.booking_buffer_minutes||0));
     if(settings.booking_schedule_enabled==="true"){
+      const [hour,minute]=time.split(":").map(Number);
       let hours:Record<string,{open?:string;close?:string;closed?:boolean}>={};
       try{hours=JSON.parse(settings.business_hours_json||"{}");}catch{return json("Business hours need to be corrected in Website settings.",503);}
       const weekday=new Intl.DateTimeFormat("en-US",{timeZone:timezone,weekday:"short"}).format(new Date(date+"T12:00:00Z")).toLowerCase().slice(0,3);

@@ -11,8 +11,8 @@ try {
   if (env.DB) {
     const rows = await env.DB.prepare("SELECT s.id, s.name, s.duration_minutes, s.price_ngn, s.description, c.name AS category_name FROM services s JOIN service_categories c ON c.id = s.category_id AND c.active = 1 WHERE s.active = 1 ORDER BY s.sort_order, s.name LIMIT 6").all();
     treatments = rows.results as typeof treatments;
+    try { const reviews = await env.DB.prepare("SELECT id,client_name,quote FROM testimonials WHERE published=1 ORDER BY sort_order,created_at DESC LIMIT 6").all(); testimonials = reviews.results as typeof testimonials; } catch {}
   }
-  try { const reviews = await env.DB.prepare("SELECT id,client_name,quote FROM testimonials WHERE published=1 ORDER BY sort_order,created_at DESC LIMIT 6").all(); testimonials = reviews.results as typeof testimonials; } catch {}
 } catch { /* Keep the homepage available if D1 is temporarily unavailable. */ }
 const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
 ---
