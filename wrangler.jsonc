@@ -20,7 +20,7 @@
     {
       "binding": "DB",
       "database_name": "slp-massage-db",
-      "database_id": "6b70db59-5ba4-4825-a919-7251d019642d",
+      "database_id": "f1ce536d-dbb1-4cdd-bc60-49cd7b9bd23e",
       "migrations_dir": "database/migrations"
     }
   ]
