@@ -5,7 +5,6 @@ export const prerender = false;
 
 const allowedServices = new Set(["quick-calm-cozy", "relaxation-deep-dive", "desire-total-bliss"]);
 const allowedLocations = new Set(["home", "client_location", "discuss"]);
-const allowedTimes = new Set(["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"]);
 
 function clean(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -35,7 +34,7 @@ export const POST: APIRoute = async ({ request }) => {
   const honeypot = clean(body.website, 120);
   if (honeypot) return Response.json({ message: "Your appointment request has been received. SLP will contact you to confirm availability." }, { status: 201 });
 
-  if (!name || !phone || !allowedServices.has(service) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !allowedTimes.has(time) || !allowedLocations.has(location)) {
+  if (!name || !phone || !allowedServices.has(service) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\\d{2}:\\d{2}$/.test(time) || !allowedLocations.has(location)) {
     return Response.json({ message: "Please complete the required fields and choose a valid treatment." }, { status: 400 });
   }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
