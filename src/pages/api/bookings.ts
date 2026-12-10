@@ -30,6 +30,9 @@ export const POST: APIRoute = async ({ request }) => {
   const time = clean(body.time, 5);
   const location = clean(body.location, 30);
   const notes = clean(body.notes, 800);
+  const address = clean(body.address, 180);
+  const honeypot = clean(body.website, 120);
+  if (honeypot) return Response.json({ message: "Your appointment request has been received. SLP will contact you to confirm availability." }, { status: 201 });
 
   if (!name || !phone || !allowedServices.has(service) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) || !allowedLocations.has(location)) {
     return Response.json({ message: "Please complete the required fields and choose a valid treatment." }, { status: 400 });
@@ -54,7 +57,7 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     await env.DB.prepare(
       "INSERT INTO bookings (id, customer_name, phone, email, service_id, preferred_date, preferred_time, location_type, address, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(crypto.randomUUID(), name, phone, email || null, service, date, time, location, null, notes || null).run();
+    ).bind(crypto.randomUUID(), name, phone, email || null, service, date, time, location, address || null, notes || null).run();
     return Response.json({ message: "Your appointment request has been received. SLP will contact you to confirm availability." }, { status: 201 });
   } catch {
     return Response.json({ message: "We couldn't save your request just now. Please contact SLP on WhatsApp instead." }, { status: 500 });
