@@ -1,50 +1,95 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
+import { env } from "cloudflare:workers";
 const selectedService = Astro.url.searchParams.get("service") ?? "";
+let services: Array<{id:string;name:string;duration_minutes:number;price_ngn:number;options:string[]}> = [];
+let addons: Array<{id:string;name:string;description:string;price_ngn:number}> = [];
+try {
+  if (env.DB) {
+    const [serviceRows, addonRows] = await Promise.all([
+      env.DB.prepare("SELECT id, name, duration_minutes, price_ngn, options_json FROM services WHERE active = 1 ORDER BY sort_order, name").all(),
+      env.DB.prepare("SELECT id, name, description, price_ngn FROM add_ons WHERE active = 1 ORDER BY sort_order, name").all()
+    ]);
+    services = serviceRows.results.map((row) => { let options:string[]=[]; try { const parsed=JSON.parse(String(row.options_json || "[]")); if(Array.isArray(parsed)) options=parsed.filter((v):v is string=>typeof v==="string"); } catch {} return {...row,options} as typeof services[number]; });
+    addons = addonRows.results as typeof addons;
+  }
+} catch { /* The contact details remain available if D1 is temporarily unavailable. */ }
+const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
 ---
-<BaseLayout title="Book a Session | SLP Massage Therapy">
+<BaseLayout title="Book a Session | SLP Massage Therapy" description="Request a massage appointment with SLP Massage Therapy.">
   <SiteHeader />
   <main class="inner-page">
-    <section class="page-hero"><p class="eyebrow">LET'S MAKE SOME SPACE FOR YOU</p><h1>Your time.<br /><em>Your reset.</em></h1><p>Send your preferred treatment and appointment time. Your request is not confirmed until SLP replies.</p></section>
+    <section class="page-hero"><p class="eyebrow">LET'S MAKE SOME SPACE FOR YOU</p><h1>Your time.<br /><em>Your reset.</em></h1><p>Choose your treatment, preferred style and any optional extras. SLP will reply to confirm your appointment, time and location.</p></section>
     <section class="booking-layout section-pad">
       <form id="booking-form" class="booking-form">
         <div class="form-heading"><span class="eyebrow">APPOINTMENT REQUEST</span><span class="form-step">01 / 01</span></div>
         <label class="hp-field" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label>
         <label>Your name<input name="name" autocomplete="name" required maxlength="90" placeholder="How should we address you?" /></label>
         <div class="form-two"><label>Phone / WhatsApp<input name="phone" autocomplete="tel" required maxlength="30" placeholder="+234..." /></label><label>Email (optional)<input name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com" /></label></div>
-        <label>Treatment<select name="service" required><option value="">Select a session</option><option value="quick-calm-cozy" selected={selectedService === "quick-calm-cozy"}>Calm & Cozy · 30 min · ₦72,000</option><option value="relaxation-deep-dive" selected={selectedService === "relaxation-deep-dive"}>Deep Dive · 60 min · ₦130,000</option><option value="desire-total-bliss" selected={selectedService === "desire-total-bliss"}>Total Bliss · 90 min · ₦205,000</option></select></label>
+        <label>Treatment<select name="service" id="service-select" required><option value="">Select a treatment</option>{services.map((service) => <option value={service.id} selected={selectedService===service.id} data-options={JSON.stringify(service.options)} data-price={service.price_ngn} data-duration={service.duration_minutes}>{service.name} · {service.duration_minutes} min · {money(service.price_ngn)}</option>)}</select></label>
+        <label id="option-field" hidden>Preferred treatment style<select name="treatment_option" id="option-select"><option value="">Choose a style</option></select></label>
+        <fieldset class="addon-fieldset"><legend>Optional add-ons <span>(you can choose more than one)</span></legend>{addons.map((addon) => <label class="addon-choice"><input type="checkbox" name="addons" value={addon.id} data-price={addon.price_ngn} /><span><strong>{addon.name}</strong><small>{addon.description}</small></span><b>{money(addon.price_ngn)}</b></label>)}{addons.length===0 && <p class="form-hint">No add-ons are currently available.</p>}</fieldset>
+        <div class="booking-total"><span>Estimated total</span><strong id="estimated-total">Select a treatment</strong><small>Final details will be confirmed by SLP.</small></div>
         <div class="form-two"><label>Preferred date<input name="date" type="date" required min={new Date().toISOString().slice(0,10)} /></label><label>Preferred time<input name="time" type="time" required /></label></div>
-        <label>Location<select name="location" required><option value="">Choose an option</option><option value="home">Home service</option><option value="client_location">My location (to be discussed)</option><option value="discuss">Let's discuss</option></select></label>
+        <label>Appointment location<select name="location" required><option value="">Choose a location</option><option value="home">At SLP's location</option><option value="client_location">At my location (home service)</option><option value="discuss">Let's discuss the location</option></select></label>
         <label>Area or address (optional)<input name="address" maxlength="180" placeholder="Your area or preferred service address" /></label>
         <label>Anything else? (optional)<textarea name="notes" rows="3" maxlength="800" placeholder="Anything SLP should know before replying."></textarea></label>
-        <button class="button button-dark submit-button" type="submit">Send appointment request ↗</button>
-        <p class="form-legal">Your details are used only to respond to this appointment request.</p><p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        <button class="button button-dark submit-button" type="submit" disabled={services.length===0}>Send appointment request ↗</button>
+        <p class="form-legal">Your request is not confirmed until SLP replies. Your details are used only to respond to this request.</p><p id="form-status" class="form-status" role="status" aria-live="polite"></p>
       </form>
-      <aside class="booking-aside"><p class="eyebrow">A NOTE BEFORE YOU BOOK</p><h2>We'll take it<br /><em>from here.</em></h2><p>SLP will reply to confirm availability and any details.</p><div class="aside-rule"></div><p class="aside-label">PREFER TO REACH OUT?</p><a href="https://wa.me/2348122701228" target="_blank" rel="noopener noreferrer">WhatsApp SLP ↗</a><a href="tel:+2348122701228">0812 270 1228</a><a href="mailto:slpmassage@yahoo.com">slpmassage@yahoo.com</a></aside>
+      <aside class="booking-aside"><p class="eyebrow">A NOTE BEFORE YOU BOOK</p><h2>We'll take it<br /><em>from here.</em></h2><p>SLP will reply to confirm availability, final details and your preferred location.</p><div class="aside-rule"></div><p class="aside-label">PREFER TO REACH OUT?</p><a href="https://wa.me/2348122701228" target="_blank" rel="noopener noreferrer">WhatsApp SLP ↗</a><a href="tel:+2348122701228">0812 270 1228</a><a href="mailto:slpmassage@yahoo.com">slpmassage@yahoo.com</a></aside>
     </section>
   </main>
-  <footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-mark">SLP</span><span class="brand-name">Massage <i>Therapy</i></span></a><p>Massage · Beauty · Self-care</p><div class="footer-links"><a href="/">Home</a><a href="/services">Treatments</a><a href="https://x.com/silly_lost" target="_blank" rel="noopener noreferrer">X ↗</a></div><small>© {new Date().getFullYear()} SLP Massage Therapy. A proposed website concept.</small></footer>
+  <footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-mark">SLP</span><span class="brand-name">Massage <i>Therapy</i></span></a><p>Massage · Beauty · Self-care</p><div class="footer-links"><a href="/">Home</a><a href="/services">Treatments</a><a href="mailto:slpmassage@yahoo.com">Email SLP</a></div><small>© {new Date().getFullYear()} SLP Massage Therapy. Your wellness, our priority.</small></footer>
+  <style>
+    .addon-fieldset{border:1px solid var(--line);padding:16px;margin:0;display:flex;flex-direction:column;gap:0}.addon-fieldset legend{font-size:11px;color:#57483e;padding:0 7px}.addon-fieldset legend span{font-size:9px;color:#9b8e82}.addon-choice{display:grid!important;grid-template-columns:18px 1fr auto;align-items:center;gap:12px!important;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.addon-choice:last-of-type{border-bottom:0}.addon-choice input{width:15px!important;height:15px;padding:0!important;accent-color:var(--brown)}.addon-choice span{display:flex;flex-direction:column;gap:4px}.addon-choice strong{font-size:11px;font-weight:500}.addon-choice small{font-size:9px;color:#94877c}.addon-choice b{font:400 14px var(--serif);color:var(--brown)}.booking-total{background:var(--cream);padding:17px 19px;display:grid;grid-template-columns:1fr auto;gap:5px 12px}.booking-total span{font-size:10px;color:#84776b}.booking-total strong{font:400 21px var(--serif);color:var(--brown)}.booking-total small{grid-column:1/-1;font-size:9px;color:#9b8e82}.form-hint{font-size:10px;color:#938579}
+  </style>
   <script>
     const form = document.querySelector<HTMLFormElement>("#booking-form");
     const status = document.querySelector<HTMLElement>("#form-status");
+    const serviceSelect = document.querySelector<HTMLSelectElement>("#service-select");
+    const optionField = document.querySelector<HTMLElement>("#option-field");
+    const optionSelect = document.querySelector<HTMLSelectElement>("#option-select");
+    const total = document.querySelector<HTMLElement>("#estimated-total");
+    const money = (value: number) => "₦" + value.toLocaleString("en-NG");
+    function refreshEstimate() {
+      const selected = serviceSelect?.selectedOptions[0];
+      const price = Number(selected?.dataset.price || 0);
+      const extras = Array.from(form?.querySelectorAll<HTMLInputElement>('input[name="addons"]:checked') || []).reduce((sum, input) => sum + Number(input.dataset.price || 0), 0);
+      if (total) total.textContent = selected?.value ? money(price + extras) : "Select a treatment";
+    }
+    function refreshOptions() {
+      const selected = serviceSelect?.selectedOptions[0];
+      let options: string[] = [];
+      try { const parsed = JSON.parse(selected?.dataset.options || "[]"); if (Array.isArray(parsed)) options = parsed.filter((v): v is string => typeof v === "string"); } catch {}
+      if (optionField) optionField.hidden = options.length === 0;
+      if (optionSelect) {
+        optionSelect.required = options.length > 0;
+        optionSelect.innerHTML = '<option value="">Choose a style</option>' + options.map((option) => '<option value="' + option.replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c] || c)) + '">' + option.replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c] || c)) + '</option>').join("");
+      }
+      refreshEstimate();
+    }
+    serviceSelect?.addEventListener("change", refreshOptions);
+    form?.querySelectorAll<HTMLInputElement>('input[name="addons"]').forEach((input) => input.addEventListener("change", refreshEstimate));
+    refreshOptions();
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
       const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
       if (button) { button.disabled = true; button.textContent = "Sending request…"; }
       if (status) status.textContent = "";
+      const data = new FormData(form);
+      const payload: Record<string, FormDataEntryValue | string[]> = Object.fromEntries(data.entries());
+      payload.addons = data.getAll("addons").map(String);
       try {
-        const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.fromEntries(new FormData(form).entries())) });
+        const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
         const result = await response.json() as { message?: string };
         if (!response.ok) throw new Error(result.message || "Please contact SLP on WhatsApp instead.");
-        form.reset();
+        form.reset(); refreshOptions();
         if (status) status.textContent = result.message || "Your request has been received.";
-      } catch (error) {
-        if (status) status.textContent = error instanceof Error ? error.message : "Something went wrong. Please try WhatsApp.";
-      } finally {
-        if (button) { button.disabled = false; button.textContent = "Send appointment request ↗"; }
-      }
+      } catch (error) { if (status) status.textContent = error instanceof Error ? error.message : "Something went wrong. Please try WhatsApp."; }
+      finally { if (button) { button.disabled = false; button.textContent = "Send appointment request ↗"; } }
     });
   </script>
 </BaseLayout>
