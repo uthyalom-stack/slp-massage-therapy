@@ -87,7 +87,7 @@ Astro.response.headers.set("cache-control", "no-store");
 
 /* Single-row catalogue: click an item to open its editor, with no duplicate desktop/mobile render. */
 .catalog-list{display:flex;flex-direction:column}
-.catalog-list-row{display:grid;grid-template-columns:minmax(220px,1.8fr) minmax(125px,1fr) 85px 115px 90px 60px 72px;align-items:center;gap:16px;padding:15px 22px;border-bottom:1px solid #eee7de;background:#fffdfa;cursor:pointer;transition:background .16s}
+.catalog-list-row{display:grid;grid-template-columns:minmax(220px,1.8fr) minmax(125px,1fr) 75px 105px 80px 85px 55px 70px;align-items:center;gap:16px;padding:15px 22px;border-bottom:1px solid #eee7de;background:#fffdfa;cursor:pointer;transition:background .16s}
 .catalog-list-row:hover,.catalog-list-row:focus-visible{background:#f8f3ec;outline:none}
 .service-list-row .service-identity{min-width:0}
 .catalog-item-main{display:flex;flex-direction:column;gap:5px;min-width:0}
@@ -100,7 +100,7 @@ Astro.response.headers.set("cache-control", "no-store");
 .catalog-visibility{border:1px solid #e5dcd1;background:#faf7f2;color:#6d5745;border-radius:7px;padding:7px 9px;font-size:9px;font-weight:600;cursor:pointer}
 .category-list-row{grid-template-columns:44px minmax(220px,2fr) minmax(90px,.7fr) minmax(90px,.7fr) 90px 60px 72px}
 .category-list-row .category-mark{width:40px;height:40px}
-@media(max-width:1100px){.catalog-list-row{grid-template-columns:minmax(180px,1.5fr) minmax(110px,1fr) 70px 100px 75px 55px 65px;gap:10px;padding:14px}.category-list-row{grid-template-columns:42px minmax(170px,1.7fr) minmax(75px,.7fr) minmax(70px,.6fr) 75px 50px 65px}}
+@media(max-width:1100px){.catalog-list-row{grid-template-columns:minmax(180px,1.5fr) minmax(110px,1fr) 65px 95px 70px 75px 50px 60px;gap:10px;padding:14px}.category-list-row{grid-template-columns:42px minmax(170px,1.7fr) minmax(75px,.7fr) minmax(70px,.6fr) 75px 50px 65px}}
 @media(max-width:760px){.catalog-list-row,.category-list-row{grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;padding:14px}.catalog-list-row .service-identity,.catalog-list-row .catalog-item-main{grid-column:1;grid-row:1}.catalog-list-row>.category-chip,.catalog-list-row>.category-mark{grid-column:1;grid-row:2}.catalog-list-row>.catalog-meta{grid-column:2;grid-row:1;text-align:right}.catalog-list-row>.catalog-price{grid-column:1;grid-row:3}.catalog-list-row>.service-status{grid-column:2;grid-row:2;justify-self:end}.catalog-list-row>.catalog-row-action{grid-column:1;grid-row:4}.catalog-list-row>.catalog-visibility{grid-column:2;grid-row:4;justify-self:end}.category-list-row .category-mark{grid-column:1;grid-row:1}.category-list-row .catalog-item-main{grid-column:2;grid-row:1}.category-list-row .catalog-meta:nth-of-type(1){grid-column:1;grid-row:2;text-align:left}.category-list-row .catalog-meta:nth-of-type(2){grid-column:2;grid-row:2;text-align:right}.category-list-row .service-status{grid-column:1;grid-row:3;justify-self:start}.category-list-row .catalog-row-action{grid-column:1;grid-row:4}.category-list-row .catalog-visibility{grid-column:2;grid-row:4;justify-self:end}}
 </style>
   <script>
@@ -189,7 +189,8 @@ Astro.response.headers.set("cache-control", "no-store");
       const rows = services.map((item) => {
         const category = catalog.categories.find((cat) => cat.id === item.category_id);
         const image = item.image_url ? `<img class="service-thumb-image" src="${escapeHtml(item.image_url)}" alt="" loading="lazy" />` : `<span class="service-thumb-fallback">SLP</span>`;
-        return `<article class="catalog-list-row service-list-row" role="button" tabindex="0" data-edit="treatment" data-id="${escapeHtml(item.id)}" aria-label="Edit ${escapeHtml(item.name)}"><div class="service-identity"><div class="service-thumb">${image}</div><div><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.tagline || category?.name || "Service details")}</small></div></div><span class="category-chip">${escapeHtml(category?.name || "Uncategorised")}</span><span class="catalog-meta">${Number(item.duration_minutes)} min</span><strong class="catalog-price">${money(item.price_ngn)}</strong><span class="service-status ${item.active ? "active" : "hidden"}">${item.active ? "Active" : "Hidden"}</span><span class="catalog-row-action">Edit <span aria-hidden="true">→</span></span><button class="catalog-visibility" type="button" data-toggle="treatment" data-id="${escapeHtml(item.id)}" data-active="${item.active ? "1" : "0"}" aria-label="${item.active ? "Hide" : "Publish"} ${escapeHtml(item.name)}">${item.active ? "Hide" : "Publish"}</button></article>`;
+        let options: string[] = []; try { const parsed=JSON.parse(item.options_json || "[]"); if(Array.isArray(parsed)) options=parsed.filter((v):v is string=>typeof v==="string"); } catch {}
+        return `<article class="catalog-list-row service-list-row" role="button" tabindex="0" data-edit="treatment" data-id="${escapeHtml(item.id)}" aria-label="Edit ${escapeHtml(item.name)}"><div class="service-identity"><div class="service-thumb">${image}</div><div><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.tagline || category?.name || "Service details")}</small></div></div><span class="category-chip">${escapeHtml(category?.name || "Uncategorised")}</span><span class="catalog-meta">${Number(item.duration_minutes)} min</span><strong class="catalog-price">${money(item.price_ngn)}</strong><span class="catalog-meta">${options.length ? options.length + " options" : "No options"}</span><span class="service-status ${item.active ? "active" : "hidden"}">${item.active ? "Active" : "Hidden"}</span><span class="catalog-row-action">Edit <span aria-hidden="true">→</span></span><button class="catalog-visibility" type="button" data-toggle="treatment" data-id="${escapeHtml(item.id)}" data-active="${item.active ? "1" : "0"}" aria-label="${item.active ? "Hide" : "Publish"} ${escapeHtml(item.name)}">${item.active ? "Hide" : "Publish"}</button></article>`;
       }).join("");
       list.innerHTML = services.length ? `<div class="catalog-list service-catalog-list">${rows}</div><p class="service-result-count">Showing ${services.length} of ${catalog.services.length} services</p>` : `<div class="service-empty"><span>✳</span><h3>${catalog.services.length ? "No matching services" : "Your service catalogue is empty"}</h3><p>${catalog.services.length ? "Try changing the search or filters." : "Create your first service and add its category, duration, price, image and customer options."}</p>${catalog.services.length ? "" : '<button type="button" class="primary-button" data-new="treatment">＋ Add New Service</button>'}</div>`;
     }
@@ -261,6 +262,15 @@ Astro.response.headers.set("cache-control", "no-store");
     document.querySelectorAll<HTMLElement>("[data-view]").forEach((el) => el.addEventListener("click", () => showView(el.dataset.view || "overview")));
     document.querySelectorAll<HTMLElement>("[data-go]").forEach((el) => el.addEventListener("click", () => showView(el.dataset.go || "bookings")));
     document.querySelectorAll<HTMLElement>("[data-new]").forEach((el) => el.addEventListener("click", () => openEditor(el.dataset.new || "category")));
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || target.closest("button") || target.closest("[data-toggle]")) return;
+      const row = target.closest<HTMLElement>(".catalog-list-row[data-edit]");
+      if (!row) return;
+      event.preventDefault();
+      openEditor(row.dataset.edit || "category", row.dataset.id);
+    });
     document.addEventListener("click", async (event) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
