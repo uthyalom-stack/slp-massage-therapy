@@ -266,6 +266,40 @@ $("#editor-form")?.addEventListener("submit", async (event) => {
     $("#cancel-editor")?.addEventListener("click", () => ($("#editor") as HTMLDialogElement | null)?.close());
     $("#refresh-bookings")?.addEventListener("click", async () => { try { await loadBookings(); message("Bookings refreshed."); } catch (error) { message(error instanceof Error ? error.message : "Refresh failed."); } });
     $("#refresh-settings")?.addEventListener("click", async () => { try { await loadSettings(); message("System status refreshed."); } catch (error) { message(error instanceof Error ? error.message : "Refresh failed."); } });
+    $("#service-search")?.addEventListener("input", renderServices);
+    $("#service-category-filter")?.addEventListener("change", renderServices);
+    $("#service-status-filter")?.addEventListener("change", renderServices);
+    $("#notifications-toggle")?.addEventListener("click", () => { const popover = $("#notifications-popover"); if (!popover) return; popover.hidden = !popover.hidden; $("#notifications-toggle")?.setAttribute("aria-expanded", String(!popover.hidden)); });
+    $("#notification-view-all")?.addEventListener("click", () => showView("bookings"));
+    document.addEventListener("click", (event) => { const target = event.target; if (!(target instanceof Node)) return; const wrap = $(".notification-wrap"); if (wrap && !wrap.contains(target)) { const popover = $("#notifications-popover"); if (popover) popover.hidden = true; $("#notifications-toggle")?.setAttribute("aria-expanded", "false"); } });
+    $("#telegram-test")?.addEventListener("click", async () => { const button = $("#telegram-test") as HTMLButtonElement | null; const status = $("#telegram-test-status"); if (button) { button.disabled = true; button.textContent = "Sending…"; } if (status) status.textContent = ""; try { const result = await request("/api/admin/telegram-test", "POST"); if (status) status.textContent = result.message || "Test sent."; } catch (error) { if (status) status.textContent = error instanceof Error ? error.message : "Telegram test failed."; } finally { if (button) { button.disabled = false; button.textContent = "Send test message"; } } });
+    document.addEventListener("change", async (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement) || !target.matches("[data-image-upload]")) return;
+      const file = target.files?.[0]; if (!file) return;
+      const fieldName = target.dataset.target || "", folder = target.dataset.folder || "site";
+      const status = $("#admin-message"); if (status) status.textContent = "Uploading image…";
+      const data = new FormData(); data.append("file", file); data.append("folder", folder);
+      try {
+        const response = await fetch("/api/admin/media-upload", { method: "POST", body: data });
+        const result = await response.json() as { url?: string; message?: string };
+        if (!response.ok) throw new Error(result.message || "Image upload failed.");
+        const owner = target.closest("form") || document;
+        const selector = '[data-setting="' + CSS.escape(fieldName) + '"], [name="' + CSS.escape(fieldName) + '"]';
+        const field = owner.querySelector<HTMLInputElement>(selector);
+        if (field) { field.value = result.url || ""; field.dispatchEvent(new Event("input", { bubbles: true })); field.dispatchEvent(new Event("change", { bubbles: true })); }
+        const preview = owner.querySelector<HTMLImageElement>('[data-image-preview="' + CSS.escape(fieldName) + '"], #service-image-preview');
+        if (preview) { preview.src = result.url || ""; preview.hidden = false; }
+        if (status) status.textContent = "Image uploaded. Save your settings or service to apply it.";
+      } catch (error) { if (status) status.textContent = error instanceof Error ? error.message : "Image upload failed."; }
+      finally { target.value = ""; }
+    });
+    document.addEventListener("input", (event) => {
+      const target = event.target; if (!(target instanceof HTMLInputElement)) return;
+      if (target.matches("[data-image-value]")) { const key = target.dataset.imageValue || ""; const preview = document.querySelector<HTMLImageElement>('[data-image-preview="' + CSS.escape(key) + '"]'); if (preview) { preview.src = target.value; preview.hidden = !target.value; } }
+      if (target.name === "image_url") { const preview = $("#service-image-preview") as HTMLImageElement | null; if (preview) { preview.src = target.value; preview.hidden = !target.value; } }
+    });
+
     $("#settings-form")?.addEventListener("submit", async (event) => {
       event.preventDefault();
       const form = event.currentTarget as HTMLFormElement;
