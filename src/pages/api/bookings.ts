@@ -76,6 +76,13 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       const requestedEnd=start+duration;
       const conflict=conflicts.results.some(b=>{const [h,m]=b.preferred_time.split(":").map(Number);const otherStart=h*60+m,otherEnd=otherStart+Number(b.duration);return start<otherEnd&&requestedEnd>otherStart;});
       if(conflict)return json("That appointment time has just become unavailable. Please choose another time.",409);
+    } else {
+      const [hour,minute]=time.split(":").map(Number),start=hour*60+minute,requestedEnd=start+Number(treatment.duration_minutes);
+      const blocked=await env.DB.prepare("SELECT id FROM blocked_dates WHERE block_date=? AND (all_day=1 OR (start_time < ? AND end_time > ?)) LIMIT 1").bind(date,timePlus(time,Number(treatment.duration_minutes)),time).first();
+      if(blocked)return json("That appointment time is unavailable. Please choose another time.",409);
+      const conflicts=await env.DB.prepare("SELECT preferred_time,COALESCE(NULLIF(service_duration_snapshot,0),30) AS duration FROM bookings WHERE preferred_date=? AND status IN ('pending','confirmed')").bind(date).all<{preferred_time:string;duration:number}>();
+      const conflict=conflicts.results.some(b=>{const [h,m]=b.preferred_time.split(":").map(Number),otherStart=h*60+m,otherEnd=otherStart+Number(b.duration);return start<otherEnd&&requestedEnd>otherStart;});
+      if(conflict)return json("That appointment time has just become unavailable. Please choose another time.",409);
     }
     const bookingId=crypto.randomUUID();
     await env.DB.prepare("INSERT INTO bookings (id,customer_name,phone,email,service_id,preferred_date,preferred_time,location_type,address,notes,treatment_option,addon_ids_json,addon_total_ngn,service_name_snapshot,service_price_snapshot,service_duration_snapshot,addon_names_snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(bookingId,name,phone,email||null,service,date,time,location,address||null,notes||null,option,JSON.stringify(addonIds),addonTotal,treatment.name,Number(treatment.price_ngn),Number(treatment.duration_minutes),addonNames.join(", ")).run();

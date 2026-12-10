@@ -420,14 +420,14 @@ $("#editor-form")?.addEventListener("submit", async (event) => {
     $("#close-editor")?.addEventListener("click", () => ($("#editor") as HTMLDialogElement | null)?.close());
     $("#cancel-editor")?.addEventListener("click", () => ($("#editor") as HTMLDialogElement | null)?.close());
     let bookingSearchTimer: ReturnType<typeof setTimeout> | undefined;
-    $("#booking-search")?.addEventListener("input", () => { clearTimeout(bookingSearchTimer); bookingSearchTimer = setTimeout(() => loadBookings().catch(error => message(error.message)), 250); });
-    $("#booking-status-filter")?.addEventListener("change", () => loadBookings().catch(error => message(error.message)));
-    $("#booking-date-filter")?.addEventListener("change", () => loadBookings().catch(error => message(error.message)));
-    $("#booking-load-more")?.addEventListener("click", () => loadBookings(true).catch(error => message(error.message)));
-    $("#refresh-customers")?.addEventListener("click", () => loadCustomers().catch(error => message(error.message)));
-    $("#customer-search")?.addEventListener("input", () => loadCustomers().catch(error => message(error.message)));
-    $("#refresh-blocks")?.addEventListener("click", () => loadBlocks().catch(error => message(error.message)));
-    $("#refresh-testimonials")?.addEventListener("click", () => loadTestimonials().catch(error => message(error.message)));
+    $("#booking-search")?.addEventListener("input", () => { clearTimeout(bookingSearchTimer); bookingSearchTimer = setTimeout(() => loadBookings().catch(error => message(error instanceof Error ? error.message : "The request failed.")), 250); });
+    $("#booking-status-filter")?.addEventListener("change", () => loadBookings().catch(error => message(error instanceof Error ? error.message : "The request failed.")));
+    $("#booking-date-filter")?.addEventListener("change", () => loadBookings().catch(error => message(error instanceof Error ? error.message : "The request failed.")));
+    $("#booking-load-more")?.addEventListener("click", () => loadBookings(true).catch(error => message(error instanceof Error ? error.message : "The request failed.")));
+    $("#refresh-customers")?.addEventListener("click", () => loadCustomers().catch(error => message(error instanceof Error ? error.message : "The request failed.")));
+    $("#customer-search")?.addEventListener("input", () => loadCustomers().catch(error => message(error instanceof Error ? error.message : "The request failed.")));
+    $("#refresh-blocks")?.addEventListener("click", () => loadBlocks().catch(error => message(error instanceof Error ? error.message : "The request failed.")));
+    $("#refresh-testimonials")?.addEventListener("click", () => loadTestimonials().catch(error => message(error instanceof Error ? error.message : "The request failed.")));
     $("#block-date-form")?.addEventListener("submit", async event => {
       event.preventDefault(); const form = event.currentTarget as HTMLFormElement, data = new FormData(form);
       try { await request("/api/admin/blocked-dates","POST",{date:data.get("date"),reason:data.get("reason"),all_day:data.get("all_day")==="on",start_time:data.get("start_time"),end_time:data.get("end_time")}); form.reset(); await loadBlocks(); message("Unavailable time saved."); }
