@@ -25,5 +25,11 @@
       "database_id": "f1ce536d-dbb1-4cdd-bc60-49cd7b9bd23e",
       "migrations_dir": "database/migrations"
     }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "slp-massage-media"
+    }
   ]
 }
