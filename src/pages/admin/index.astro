@@ -116,6 +116,11 @@ Astro.response.headers.set("cache-control", "no-store");
       setStatus("system-db", !!data.system?.database);
       setStatus("system-admin", !!data.system?.adminPassword);
       setStatus("system-session", !!data.system?.sessionSecret);
+      const telegramStatus = $("#telegram-status");
+      if (telegramStatus) { const ready = !!data.system?.telegramBotToken && !!data.system?.telegramChatId; telegramStatus.textContent = ready ? "Configured" : "Not configured"; telegramStatus.className = "status-pill " + (ready ? "ok" : "missing"); }
+      const token = $("#telegram-token") as HTMLInputElement | null;
+      if (token) token.placeholder = data.system?.telegramBotToken ? "Bot token already saved securely — leave blank to keep it" : "Paste your Telegram bot token from @BotFather";
+      form?.querySelectorAll<HTMLInputElement>("[data-image-value]").forEach((input) => { const preview = form.querySelector<HTMLImageElement>('[data-image-preview="' + CSS.escape(input.dataset.imageValue || "") + '"]'); if (preview) { preview.src = input.value; preview.hidden = !input.value; } });
       const status = $("#settings-save-status"); if (status) status.textContent = "Settings loaded. Remember to save after editing.";
     }
     async function loadBookings() { const data = await request("/api/admin/bookings"); bookings = data.bookings || []; renderBookings(); renderNotifications(); updateStats(); }
@@ -189,6 +194,8 @@ Astro.response.headers.set("cache-control", "no-store");
       document.querySelectorAll<HTMLElement>(".nav-item[data-view]").forEach((el) => el.classList.toggle("active", el.dataset.view === name));
       $(".admin-app")?.classList.remove("mobile-nav-open");
       $("#mobile-menu-toggle")?.setAttribute("aria-expanded","false");
+      const notifications = $("#notifications-popover"); if (notifications) notifications.hidden = true;
+      $("#notifications-toggle")?.setAttribute("aria-expanded","false");
       const [title, description] = views[name] || views.overview;
       const h = $("#view-title"); if (h) h.textContent = title;
       const p = $("#view-description"); if (p) p.textContent = description;
@@ -199,7 +206,7 @@ Astro.response.headers.set("cache-control", "no-store");
     function openEditor(kind: string, id?: string) {
       const item = id ? (kind==="category" ? catalog.categories : kind==="treatment" ? catalog.services : catalog.addons).find((x) => x.id === id) : null;
       editing = { kind, id };
-      const title = $("#editor-title"); if (title) title.textContent = (item ? "Edit " : "Add ") + (kind==="addon" ? "add-on" : kind==="treatment" ? "service" : kind);
+      const title = $("#editor-title"); if (title) title.textContent = (item ? "Edit " : "Create New ") + (kind==="addon" ? "add-on" : kind==="treatment" ? "Service" : kind==="category" ? "Category" : kind);
       let fields = "";
       if (kind === "category") fields = field("Category name","name",item?.name || "", "text",true) + field("Short description","description",item?.description || "", "text",true) + field("Display order","sort_order",item?.sort_order ?? "0","number") + (item ? `<label class="field-check"><input name="active" type="checkbox" ${item.active?"checked":""}/> Show category to customers</label>` : "");
       if (kind === "treatment") {
