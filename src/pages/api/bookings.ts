@@ -35,7 +35,7 @@ export const POST: APIRoute = async ({ request }) => {
   const honeypot = clean(body.website, 120);
   if (honeypot) return Response.json({ message: "Your appointment request has been received. SLP will contact you to confirm availability." }, { status: 201 });
 
-  if (!name || !phone || !allowedServices.has(service) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time) || !allowedLocations.has(location)) {
+  if (!name || !phone || !allowedServices.has(service) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !allowedTimes.has(time) || !allowedLocations.has(location)) {
     return Response.json({ message: "Please complete the required fields and choose a valid treatment." }, { status: 400 });
   }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
