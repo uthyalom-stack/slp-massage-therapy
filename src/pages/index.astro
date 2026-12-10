@@ -1,11 +1,15 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
-const treatments = [
-  { number: "01", name: "Calm & Cozy", time: "30 minutes", price: "₦72,000", text: "A gentle pause with Swedish touch, soothing techniques or a warm compress." },
-  { number: "02", name: "Deep Dive", time: "60 minutes", price: "₦130,000", text: "A deeper reset with focused pressure, flowing Thai-inspired movement or Muscle Melt." },
-  { number: "03", name: "Total Bliss", time: "90 minutes", price: "₦205,000", text: "An extended full-body experience, shaped around what your body needs." }
-];
+import { env } from "cloudflare:workers";
+let treatments: Array<{id:string;name:string;duration_minutes:number;price_ngn:number;description:string;category_name:string}> = [];
+try {
+  if (env.DB) {
+    const rows = await env.DB.prepare("SELECT s.id, s.name, s.duration_minutes, s.price_ngn, s.description, c.name AS category_name FROM services s LEFT JOIN service_categories c ON c.id = s.category_id WHERE s.active = 1 ORDER BY s.sort_order, s.name LIMIT 6").all();
+    treatments = rows.results as typeof treatments;
+  }
+} catch { /* The rest of the homepage remains available if D1 is temporarily unavailable. */ }
+const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
 ---
 <BaseLayout>
   <SiteHeader />
@@ -22,8 +26,8 @@ const treatments = [
       <div class="benefit-list"><div><span>01</span><p>Care shaped around your comfort</p></div><div><span>02</span><p>A choice of massage styles</p></div><div><span>03</span><p>Home-service appointments available</p></div></div><a class="button button-dark" href="/book">Plan your visit <span>↗</span></a>
     </div></section>
     <section class="treatments section-pad" id="treatments"><div class="section-heading"><div><p class="eyebrow">FIND YOUR RESET</p><h2>Choose your <em>moment.</em></h2></div><a class="text-link" href="/services">View all treatments <span>↗</span></a></div>
-      <div class="treatment-grid">{treatments.map((item) => <article class="treatment-card"><div class="treatment-top"><span>{item.number}</span><span>{item.time}</span></div><h3>{item.name}</h3><p>{item.text}</p><div class="treatment-bottom"><strong>{item.price}</strong><a href="/book" aria-label={`Book ${item.name}`}>↗</a></div></article>)}</div>
-      <p class="fine-print">Prices shown are from the supplied SLP price list and should be confirmed with SLP before launch.</p>
+      <div class="treatment-grid">{treatments.map((item, index) => <article class="treatment-card"><div class="treatment-top"><span>0{index + 1} · {item.category_name || "SLP TREATMENT"}</span><span>{item.duration_minutes} min</span></div><h3>{item.name}</h3><p>{item.description}</p><div class="treatment-bottom"><strong>{money(item.price_ngn)}</strong><a href={`/book?service=${encodeURIComponent(item.id)}`} aria-label={`Book ${item.name}`}>↗</a></div></article>)}</div>
+      {treatments.length === 0 && <p class="fine-print">The treatment menu is being updated. Please contact SLP directly for current availability.</p>}
     </section>
     <section class="quote-band"><span class="quote-mark">“</span><p>Your body deserves<br /><em>your attention.</em></p><span class="eyebrow">MAKE SPACE FOR WELLNESS</span></section>
     <section class="addons section-pad"><div class="addons-copy"><p class="eyebrow">THE LITTLE DETAILS</p><h2>Make it <em>your own.</em></h2><p>Thoughtful extras can make a session feel even more personal. Ask about available add-ons when booking.</p><a class="text-link" href="/services#add-ons">Explore add-ons <span>↗</span></a></div><div class="addons-photo" role="img" aria-label="Massage oils and candles arranged for a treatment"></div><div class="addon-note"><span>01 — 02</span><strong>Oils, candles<br />& massage tools</strong></div></section>
