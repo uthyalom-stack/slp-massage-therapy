@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { notifyTelegramBooking } from "@/lib/telegram";
 import { sendCustomerBookingEmail } from "@/lib/customer-email";
+import { localDateInTimezone, localTimeAsUtc } from "@/lib/booking-time";
 
 export const prerender = false;
 const allowedLocations = new Set(["home", "client_location", "discuss"]);
@@ -34,8 +35,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const settingsRows = await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ('booking_schedule_enabled','business_timezone','business_hours_json','booking_min_notice_hours','booking_max_days_ahead','booking_buffer_minutes','booking_require_address_for_home_service','booking_request_limit_per_hour')").all<{key:string;value:string}>();
     const settings = Object.fromEntries(settingsRows.results.map(r => [r.key, r.value]));
     const timezone = settings.business_timezone || "Africa/Lagos";
-    const dateParts = new Intl.DateTimeFormat("en-CA", {timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
-    const today = dateParts.find(p=>p.type==="year")!.value+"-"+dateParts.find(p=>p.type==="month")!.value+"-"+dateParts.find(p=>p.type==="day")!.value;
+    const today = localDateInTimezone(new Date(), timezone);
     if (date < today) return json("Please choose today or a future date.", 400);
     if (location === "client_location" && settings.booking_require_address_for_home_service !== "false" && !address) return json("Please provide the area or address for a home-service appointment.", 400);
     const minNotice = Math.max(0, Number(settings.booking_min_notice_hours || 0));
@@ -85,7 +85,27 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       if(conflict)return json("That appointment time has just become unavailable. Please choose another time.",409);
     }
     const bookingId=crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO bookings (id,customer_name,phone,phone_normalized,email,service_id,preferred_date,preferred_time,location_type,address,notes,treatment_option,addon_ids_json,addon_total_ngn,service_name_snapshot,service_price_snapshot,service_duration_snapshot,addon_names_snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(bookingId,name,phone,phoneKey(phone),email||null,service,date,time,location,address||null,notes||null,option,JSON.stringify(addonIds),addonTotal,treatment.name,Number(treatment.price_ngn),Number(treatment.duration_minutes),addonNames.join(", ")).run();
+    const [requestedHour,requestedMinute]=time.split(":").map(Number);
+    const requestedStart=requestedHour*60+requestedMinute;
+    const requestedEnd=requestedStart+duration;
+    if(requestedEnd>1440)return json("Please choose a time that allows the full service to finish that day.",409);
+    // Recheck conflicts inside the INSERT statement itself. This closes the race
+    // between an earlier availability check and two requests arriving together.
+    const inserted=await env.DB.prepare(
+      "INSERT INTO bookings (id,customer_name,phone,phone_normalized,email,service_id,preferred_date,preferred_time,location_type,address,notes,treatment_option,addon_ids_json,addon_total_ngn,service_name_snapshot,service_price_snapshot,service_duration_snapshot,addon_names_snapshot) " +
+      "SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? " +
+      "WHERE NOT EXISTS (SELECT 1 FROM bookings b WHERE b.preferred_date=? AND b.status IN ('pending','confirmed') " +
+      "AND CAST(substr(b.preferred_time,1,2) AS INTEGER)*60+CAST(substr(b.preferred_time,4,2) AS INTEGER) < ? " +
+      "AND CAST(substr(b.preferred_time,1,2) AS INTEGER)*60+CAST(substr(b.preferred_time,4,2) AS INTEGER)+COALESCE(NULLIF(b.service_duration_snapshot,0),30)+? > ?) " +
+      "AND NOT EXISTS (SELECT 1 FROM blocked_dates d WHERE d.block_date=? AND (d.all_day=1 OR " +
+      "(d.start_time IS NOT NULL AND d.end_time IS NOT NULL AND CAST(substr(d.start_time,1,2) AS INTEGER)*60+CAST(substr(d.start_time,4,2) AS INTEGER) < ? " +
+      "AND CAST(substr(d.end_time,1,2) AS INTEGER)*60+CAST(substr(d.end_time,4,2) AS INTEGER) > ?)))"
+    ).bind(
+      bookingId,name,phone,phoneKey(phone),email||null,service,date,time,location,address||null,notes||null,option,
+      JSON.stringify(addonIds),addonTotal,treatment.name,Number(treatment.price_ngn),Number(treatment.duration_minutes),addonNames.join(", "),
+      date,requestedEnd,Math.max(0,Number(settings.booking_buffer_minutes||0)),requestedStart,date,requestedEnd,requestedStart
+    ).run();
+    if(Number(inserted.meta.changes||0)!==1)return json("That appointment time has just become unavailable. Please choose another time.",409);
     const customerId=crypto.randomUUID();
     await env.DB.prepare("INSERT INTO customers (id,phone_normalized,customer_name,phone,email,updated_at) VALUES (?,?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(phone_normalized) DO UPDATE SET customer_name=excluded.customer_name,phone=excluded.phone,email=COALESCE(excluded.email,customers.email),updated_at=CURRENT_TIMESTAMP").bind(customerId,phoneKey(phone),name,phone,email||null).run();
     await env.DB.prepare("INSERT INTO booking_events (id,booking_id,new_status,note,actor) VALUES (?,?,'pending','Booking request submitted','customer')").bind(crypto.randomUUID(),bookingId).run();
@@ -94,5 +114,4 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     return Response.json({message:"Your appointment request has been received. SLP will contact you to confirm your preferred time and location."},{status:201});
   }catch(error){console.error("SLP booking submission failed:",error instanceof Error?error.message:"Unknown error");return json("We couldn't save your request just now. Please contact SLP on WhatsApp instead.",500);}
 };
-function localTimeAsUtc(date:string,time:string,timezone:string):number|null{const [y,m,d]=date.split("-").map(Number),[h,min]=time.split(":").map(Number),candidate=Date.UTC(y,m-1,d,h,min);const parts=new Intl.DateTimeFormat("en-CA",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(candidate));const get=(k:string)=>Number(parts.find(p=>p.type===k)?.value);const local=Date.UTC(get("year"),get("month")-1,get("day"),get("hour"),get("minute"));const utc=candidate-(local-candidate);const verify=new Intl.DateTimeFormat("en-CA",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(utc));const v=(k:string)=>verify.find(p=>p.type===k)?.value;return v("year")===String(y)&&v("month")===String(m).padStart(2,"0")&&v("day")===String(d).padStart(2,"0")&&v("hour")===String(h).padStart(2,"0")&&v("minute")===String(min).padStart(2,"0")?utc:null;}
 function timePlus(time:string,minutes:number){const [h,m]=time.split(":").map(Number);const n=h*60+m+minutes;return String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
