@@ -1,0 +1,51 @@
+import type { APIRoute } from "astro";
+import { env } from "cloudflare:workers";
+import { isAdminRequest } from "@/lib/admin-auth";
+import { SITE_DEFAULTS } from "@/lib/site-content";
+
+export const prerender = false;
+
+const safeUrl = (value: string) => !value || value.startsWith("/") && !value.startsWith("//") || /^https:\/\//i.test(value);
+const isColor = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
+
+export const GET: APIRoute = async ({ request }) => {
+  if (!await isAdminRequest(request)) return Response.json({ message: "Unauthorized." }, { status: 401 });
+  if (!env.DB) return Response.json({ message: "Database is not connected." }, { status: 503 });
+  const [rows, secrets] = await Promise.all([
+    env.DB.prepare("SELECT key, value FROM site_settings").all<{key:string;value:string}>(),
+    Promise.resolve({ database: !!env.DB, adminPassword: !!env.ADMIN_PASSWORD, sessionSecret: !!env.SESSION_SECRET })
+  ]);
+  const settings = { ...SITE_DEFAULTS };
+  for (const row of rows.results) if (row.key in settings) settings[row.key] = String(row.value ?? "");
+  return Response.json({ settings, system: secrets }, { headers: { "cache-control": "no-store" } });
+};
+
+export const PUT: APIRoute = async ({ request }) => {
+  if (!await isAdminRequest(request)) return Response.json({ message: "Unauthorized." }, { status: 401 });
+  if (!env.DB) return Response.json({ message: "Database is not connected." }, { status: 503 });
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return Response.json({ message: "Request rejected." }, { status: 403 });
+  let body: { settings?: Record<string, unknown> };
+  try { body = await request.json() as { settings?: Record<string, unknown> }; }
+  catch { return Response.json({ message: "Invalid settings request." }, { status: 400 }); }
+  if (!body.settings || typeof body.settings !== "object" || Array.isArray(body.settings)) return Response.json({ message: "No settings were supplied." }, { status: 400 });
+
+  const entries: Array<[string,string]> = [];
+  for (const [key, raw] of Object.entries(body.settings)) {
+    if (!(key in SITE_DEFAULTS)) continue;
+    const value = typeof raw === "boolean" ? String(raw) : typeof raw === "string" ? raw.trim().slice(0, 2000) : "";
+    if (key.startsWith("theme_") && !isColor(value)) return Response.json({ message: "Please enter a valid six-digit hex colour for " + key.replaceAll("_", " ") + "." }, { status: 400 });
+    if ((key.endsWith("_image_url") || key === "logo_url" || key === "favicon_url" || key.endsWith("_url") && !key.includes("nav_") && !key.includes("footer_link")) && !safeUrl(value)) return Response.json({ message: "Use a secure https image or profile URL for " + key.replaceAll("_", " ") + "." }, { status: 400 });
+    if (key === "email_display" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return Response.json({ message: "Enter a valid public email address." }, { status: 400 });
+    if (key === "whatsapp_number" && value && !/^\+?[0-9]{8,16}$/.test(value.replace(/[\s()-]/g, ""))) return Response.json({ message: "Enter the WhatsApp number using international digits." }, { status: 400 });
+    entries.push([key, value]);
+  }
+  if (!entries.length) return Response.json({ message: "No recognised settings were supplied." }, { status: 400 });
+  try {
+    const statements = entries.map(([key,value]) => env.DB!.prepare("INSERT INTO site_settings (key, value, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP").bind(key,value));
+    await env.DB.batch(statements);
+    return Response.json({ message: "Website settings saved. The public website now uses your changes.", saved: entries.length }, { headers: { "cache-control": "no-store" } });
+  } catch {
+    return Response.json({ message: "We couldn't save the website settings. Please try again." }, { status: 500 });
+  }
+};
