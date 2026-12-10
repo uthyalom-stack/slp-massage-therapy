@@ -81,7 +81,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       const blocked=await env.DB.prepare("SELECT id FROM blocked_dates WHERE block_date=? AND (all_day=1 OR (start_time < ? AND end_time > ?)) LIMIT 1").bind(date,timePlus(time,duration),time).first();
       if(blocked)return json("That appointment time is unavailable. Please choose another time.",409);
       const conflicts=await env.DB.prepare("SELECT preferred_time,COALESCE(NULLIF(service_duration_snapshot,0),30) AS duration FROM bookings WHERE preferred_date=? AND status IN ('pending','confirmed')").bind(date).all<{preferred_time:string;duration:number}>();
-      const conflict=conflicts.results.some(b=>{const [h,m]=b.preferred_time.split(":").map(Number),otherStart=h*60+m,otherEnd=otherStart+Number(b.duration);return start<otherEnd&&requestedEnd>otherStart;});
+      const conflict=conflicts.results.some(b=>{const [h,m]=b.preferred_time.split(":").map(Number),otherStart=h*60+m,otherEnd=otherStart+Number(b.duration)+Math.max(0,Number(settings.booking_buffer_minutes||0));return start<otherEnd&&requestedEnd>otherStart;});
       if(conflict)return json("That appointment time has just become unavailable. Please choose another time.",409);
     }
     const bookingId=crypto.randomUUID();
