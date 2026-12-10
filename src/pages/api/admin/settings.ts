@@ -35,7 +35,7 @@ export const PUT: APIRoute = async ({ request }) => {
     if (!(key in SITE_DEFAULTS)) continue;
     const value = typeof raw === "boolean" ? String(raw) : typeof raw === "string" ? raw.trim().slice(0, 2000) : "";
     if (key.startsWith("theme_") && !isColor(value)) return Response.json({ message: "Please enter a valid six-digit hex colour for " + key.replaceAll("_", " ") + "." }, { status: 400 });
-    if ((key.endsWith("_image_url") || key === "logo_url" || key === "favicon_url" || key.endsWith("_url") && !key.includes("nav_") && !key.includes("footer_link")) && !safeUrl(value)) return Response.json({ message: "Use a secure https image or profile URL for " + key.replaceAll("_", " ") + "." }, { status: 400 });
+    if (key.endsWith("_url") && !safeUrl(value)) return Response.json({ message: "Use a secure https image or profile URL for " + key.replaceAll("_", " ") + "." }, { status: 400 });
     if (key === "email_display" && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return Response.json({ message: "Enter a valid public email address." }, { status: 400 });
     if (key === "whatsapp_number" && value && !/^\+?[0-9]{8,16}$/.test(value.replace(/[\s()-]/g, ""))) return Response.json({ message: "Enter the WhatsApp number using international digits." }, { status: 400 });
     entries.push([key, value]);
