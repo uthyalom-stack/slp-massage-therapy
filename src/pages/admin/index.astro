@@ -210,6 +210,7 @@ Astro.response.headers.set("cache-control", "no-store");
       let fields = "";
       if (kind === "category") fields = field("Category name","name",item?.name || "", "text",true) + field("Short description","description",item?.description || "", "text",true) + field("Display order","sort_order",item?.sort_order ?? "0","number") + (item ? `<label class="field-check"><input name="active" type="checkbox" ${item.active?"checked":""}/> Show category to customers</label>` : "");
       if (kind === "treatment") {
+        if (!catalog.categories.length) { message("Create a category first, then add a service to it."); showView("categories"); return; }
         let options = []; try { options = JSON.parse(item?.options_json || "[]"); } catch {}
         const categoryOptions = catalog.categories.filter((c) => c.active || c.id === item?.category_id).map((c) => `<option value="${escapeHtml(c.id)}" ${item?.category_id===c.id?"selected":""}>${escapeHtml(c.name)}</option>`).join("");
         fields = `<label class="field full">Category<select name="category_id" required><option value="">Choose category</option>${categoryOptions}</select></label>` + field("Service name","name",item?.name || "", "text",true) + field("Short tagline","tagline",item?.tagline || "") + field("Duration (minutes)","duration_minutes",item?.duration_minutes ?? "60","number") + field("Price (₦)","price_ngn",item?.price_ngn ?? "0","number") + `<label class="field full image-editor-field">Service image<div class="media-input-row"><input name="image_url" type="url" value="${escapeHtml(item?.image_url || "")}" placeholder="Paste an image URL or upload a file" /><label class="upload-control">Upload image<input type="file" accept="image/jpeg,image/png,image/webp" data-image-upload data-target="image_url" data-folder="services" /></label></div><img id="service-image-preview" class="media-preview" src="${escapeHtml(item?.image_url || "")}" ${item?.image_url ? "" : "hidden"} alt="" /></label>` + field("Description","description",item?.description || "", "text",true) + `<label class="field full">Selectable styles / options<textarea name="options" placeholder="One option per line">${escapeHtml(options.join("\n"))}</textarea><small>Leave empty if customers do not need to choose a style.</small></label>` + field("Display order","sort_order",item?.sort_order ?? "0","number") + (item ? `<label class="field-check"><input name="active" type="checkbox" ${item.active?"checked":""}/> Show service to customers</label>` : "");
@@ -224,6 +225,8 @@ Astro.response.headers.set("cache-control", "no-store");
     document.addEventListener("click", async (event) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
+      const openBookings = target.closest<HTMLElement>("[data-open-bookings]");
+      if (openBookings) { showView("bookings"); return; }
       const edit = target.closest<HTMLElement>("[data-edit]");
       if (edit) { openEditor(edit.dataset.edit || "category", edit.dataset.id); return; }
       const toggle = target.closest<HTMLElement>("[data-toggle]");
