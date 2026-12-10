@@ -45,7 +45,8 @@ Astro.response.headers.set("cache-control", "no-store");
 
     const bookingList = document.querySelector<HTMLElement>("#booking-list");
     const adminMessage = document.querySelector<HTMLElement>("#admin-message");
-    const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char);
+    const htmlEntities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => htmlEntities[char] ?? char);
     async function loadBookings() {
       if (!bookingList) return;
       try {
