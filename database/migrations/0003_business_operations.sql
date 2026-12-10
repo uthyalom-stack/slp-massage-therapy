@@ -1,5 +1,3 @@
-PRAGMA foreign_keys = ON;
-
 ALTER TABLE bookings ADD COLUMN phone_normalized TEXT NOT NULL DEFAULT '';
 ALTER TABLE bookings ADD COLUMN reminder_sent_at TEXT;
 UPDATE bookings SET phone_normalized = CASE WHEN substr(replace(replace(replace(replace(replace(replace(phone,' ',''),'+',''),'-',''),'(',''),')',''),'.',''),1,1)='0' THEN '234'||substr(replace(replace(replace(replace(replace(replace(phone,' ',''),'+',''),'-',''),'(',''),')',''),'.',''),2) ELSE replace(replace(replace(replace(replace(replace(phone,' ',''),'+',''),'-',''),'(',''),')',''),'.','') END WHERE phone_normalized='';
