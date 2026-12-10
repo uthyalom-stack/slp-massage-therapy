@@ -41,7 +41,7 @@ const bodyStyle = [
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     <meta property="og:image" content={settings.seo_image_url || settings.hero_image_url} />
-    <link rel="canonical" href={Astro.url.href} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.url.origin).href} />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <link rel="icon" href={imageValue(settings.favicon_url) || "/favicon.svg"} />
     <link rel="preconnect" href="https://images.unsplash.com" />

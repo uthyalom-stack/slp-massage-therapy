@@ -1,0 +1,55 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import { getSiteSettings } from "@/lib/site-content";
+import { env } from "cloudflare:workers";
+const settings=await getSiteSettings(env.DB);
+const aboutImage=settings.experience_image_url && (settings.experience_image_url.startsWith("/") && !settings.experience_image_url.startsWith("//") || /^https:\/\//i.test(settings.experience_image_url)) ? settings.experience_image_url : "";
+const phoneHref="tel:"+settings.phone_display.replace(/[^+\\d]/g,"");
+const whatsappHref=settings.whatsapp_number ? "https://wa.me/"+settings.whatsapp_number.replace(/\\D/g,"") : "";
+---
+<BaseLayout title={"About | "+settings.business_name} description={"Learn about the personal, appointment-led approach at "+settings.business_name+"."}>
+  <SiteHeader />
+  <main class="inner-page section-pad">
+    <section class="page-hero about-hero">
+      <p class="eyebrow">ABOUT {settings.brand_short_name}</p>
+      <h1>Care that starts <em>with you.</em></h1>
+      <p>A personal, appointment-led massage experience with space to discuss your preferences, comfort and the kind of session you are looking for.</p>
+      <a class="button button-dark" href="/book">Request an appointment <span>↗</span></a>
+    </section>
+    <section class="about-intro">
+      <div class="about-photo">{aboutImage && <img src={aboutImage} alt="A calm massage therapy setting" loading="lazy" />}</div>
+      <div class="about-copy">
+        <p class="eyebrow">THE SLP APPROACH</p>
+        <h2>{settings.intro_heading_line1}<br /><em>{settings.intro_heading_emphasis}</em></h2>
+        <p>{settings.intro_body1}</p>
+        <p>{settings.intro_body2}</p>
+        <p>Appointments are arranged directly with SLP. Your request remains pending until your preferred time and location have been confirmed.</p>
+      </div>
+    </section>
+    <section class="about-principles">
+      <div><span>01</span><h2>Personal communication</h2><p>Discuss your preferred service, location and any questions before your appointment is confirmed.</p></div>
+      <div><span>02</span><h2>Comfort comes first</h2><p>Share your preferences and let SLP know about any comfort or accessibility needs when you enquire.</p></div>
+      <div><span>03</span><h2>Clear arrangements</h2><p>Review service details, prices and policies before sending your appointment request.</p></div>
+    </section>
+    <section class="about-details">
+      <div><p class="eyebrow">PRACTICAL DETAILS</p><h2>Before you <em>book.</em></h2><p>SLP is an appointment-led service. Please wait for direct confirmation before travelling or preparing for a session.</p></div>
+      <div class="about-faq">
+        <details><summary>How do I arrange an appointment?</summary><p>Choose a service and send your preferred date, time and location through the booking page. SLP will contact you to confirm the arrangements.</p></details>
+        <details><summary>Is my appointment confirmed immediately?</summary><p>No. Your online submission is an appointment request. It becomes confirmed only after SLP replies.</p></details>
+        <details><summary>Can I request a home-service appointment?</summary><p>Choose the home-service option on the booking form and provide the requested area or address. SLP will confirm whether the arrangement is available.</p></details>
+        <details><summary>What if I need to change my appointment?</summary><p>Contact SLP directly to request a cancellation or a different time. The applicable details are available on the policies page.</p></details>
+      </div>
+    </section>
+    <section class="about-contact">
+      <p class="eyebrow">HAVE A QUESTION?</p><h2>Let's talk before <em>you book.</em></h2>
+      <div class="about-contact-links">{whatsappHref && <a class="button button-dark" href={whatsappHref} target="_blank" rel="noopener noreferrer">WhatsApp SLP ↗</a>}{settings.phone_display && <a href={phoneHref}>{settings.phone_display}</a>}{settings.email_display && <a href={"mailto:"+settings.email_display}>{settings.email_display}</a>}</div>
+      {settings.service_area && settings.service_area!=="To be confirmed" && <p class="fine-print">Service area: {settings.service_area}</p>}
+    </section>
+  </main>
+  <SiteFooter />
+  <style>
+    .about-hero{max-width:900px;margin:20px auto 80px;text-align:center}.about-hero h1{font:400 clamp(42px,7vw,76px)/1.08 var(--serif);margin:18px 0}.about-hero>p:not(.eyebrow){max-width:620px;margin:0 auto 28px;line-height:1.8;color:var(--muted)}.about-intro{max-width:1120px;margin:0 auto 80px;display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,80px);align-items:center}.about-photo{min-height:480px;background:var(--surface)}.about-photo img{display:block;width:100%;height:100%;min-height:480px;object-fit:cover}.about-copy h2,.about-details h2,.about-contact h2{font:400 clamp(32px,4vw,48px)/1.15 var(--serif);margin:14px 0 20px}.about-copy p:not(.eyebrow),.about-details>div>p:not(.eyebrow){line-height:1.85;color:var(--muted)}.about-principles{max-width:1120px;margin:0 auto 90px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 0}.about-principles span{font-size:11px;color:var(--sage)}.about-principles h2{font:400 24px var(--serif);margin:14px 0}.about-principles p{font-size:13px;line-height:1.8;color:var(--muted)}.about-details{max-width:1120px;margin:0 auto 90px;display:grid;grid-template-columns:.8fr 1.2fr;gap:60px}.about-faq details{border-bottom:1px solid var(--line);padding:18px 0}.about-faq summary{cursor:pointer;font:400 19px var(--serif)}.about-faq details p{font-size:13px;line-height:1.8;color:var(--muted);max-width:620px}.about-contact{text-align:center;background:var(--surface);padding:54px 24px;max-width:1120px;margin:0 auto}.about-contact h2{margin:12px 0 26px}.about-contact-links{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}.about-contact-links>a:not(.button){font-size:13px;color:var(--ink)}@media(max-width:720px){.about-hero{margin:8px auto 55px}.about-intro,.about-details{grid-template-columns:1fr;gap:28px;margin-bottom:58px}.about-photo,.about-photo img{min-height:300px}.about-principles{grid-template-columns:1fr;gap:14px;margin-bottom:60px}.about-principles>div{padding:12px 0}.about-contact{padding:40px 18px}}
+  </style>
+</BaseLayout>

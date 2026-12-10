@@ -8,6 +8,7 @@ const links = [
   { label: settings.footer_link2_label, href: settings.footer_link2_url },
   { label: settings.footer_link3_label, href: settings.footer_link3_url || (settings.whatsapp_number ? "https://wa.me/" + settings.whatsapp_number.replace(/\D/g, "") : "") }
 ].filter((link) => link.label && link.href);
+const socialLinks=[["Instagram",settings.instagram_url],["Facebook",settings.facebook_url],["TikTok",settings.tiktok_url],["X",settings.x_url]].flatMap(([label,value])=>{try{const u=new URL(String(value||""));return u.protocol==="https:"?[{label:String(label),href:u.href}]:[];}catch{return [];}});
 ---
 <footer class="site-footer">
   <a class="brand footer-brand" href="/">
@@ -15,9 +16,10 @@ const links = [
   </a>
   <p>{settings.footer_tagline}</p>
   <div class="footer-links">{links.map((link) => <a href={link.href} target={link.href.startsWith("http") ? "_blank" : undefined} rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}>{link.label}{link.href.startsWith("http") ? " ↗" : ""}</a>)}</div>
+  {socialLinks.length>0 && <nav class="footer-socials" aria-label="Social profiles">{socialLinks.map(link=><a href={link.href} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}</nav>}
   <div class="footer-contact">{settings.phone_display && <a href={"tel:" + settings.phone_display.replace(/[^+0-9]/g, "")}>{settings.phone_display}</a>}{settings.email_display && <a href={"mailto:" + settings.email_display}>{settings.email_display}</a>}{settings.service_area && <span>{settings.service_area}</span>}{settings.business_address && <span>{settings.business_address}</span>}</div>
   <small>© {new Date().getFullYear()} {settings.business_name}. {settings.footer_copyright}</small>
 </footer>
 <style>
-  .footer-brand .brand-logo{display:block;max-width:190px;max-height:54px;width:auto;height:auto;object-fit:contain}.footer-contact{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 22px;color:#c8b9aa;font-size:10px}.footer-contact a:hover{color:#fff}
+  .footer-socials{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0 8px}.footer-socials a{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#c8b9aa}.footer-socials a:hover{color:#fff}.footer-brand .brand-logo{display:block;max-width:190px;max-height:54px;width:auto;height:auto;object-fit:contain}.footer-contact{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 22px;color:#c8b9aa;font-size:10px}.footer-contact a:hover{color:#fff}
 </style>
