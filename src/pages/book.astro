@@ -5,6 +5,7 @@ import SiteFooter from "@/components/SiteFooter.astro";
 import { getSiteSettings } from "@/lib/site-content";
 import { env } from "cloudflare:workers";
 const settings = await getSiteSettings(env.DB);
+const businessToday = new Intl.DateTimeFormat("en-CA",{timeZone:settings.business_timezone||"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const selectedService = Astro.url.searchParams.get("service") ?? "";
 const whatsappHref = settings.whatsapp_number ? "https://wa.me/" + settings.whatsapp_number.replace(/\D/g, "") : "";
 const phoneHref = "tel:" + settings.phone_display.replace(/[^+0-9]/g, "");
@@ -36,7 +37,7 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
         <label id="option-field" hidden>{settings.booking_option_label}<select name="treatment_option" id="option-select"><option value="">Choose a style</option></select></label>
         <fieldset class="addon-fieldset"><legend>{settings.booking_addons_label} <span>(you can choose more than one)</span></legend>{addons.map((addon) => <label class="addon-choice"><input type="checkbox" name="addons" value={addon.id} data-price={addon.price_ngn} /><span><strong>{addon.name}</strong><small>{addon.description}</small></span><b>{money(addon.price_ngn)}</b></label>)}{addons.length===0 && <p class="form-hint">No add-ons are currently available.</p>}</fieldset>
         <div class="booking-total"><span>{settings.booking_estimate_label}</span><strong id="estimated-total">Select a service</strong><small>Final details will be confirmed by SLP.</small></div>
-        <div class="form-two"><label>{settings.booking_date_label}<input name="date" type="date" required min={new Date().toISOString().slice(0,10)} /></label><label>{settings.booking_time_label}{settings.booking_schedule_enabled === "true" ? <select name="time" id="available-time" required><option value="">Choose a date and service first</option></select> : <input name="time" type="time" required />}</label></div>
+        <div class="form-two"><label>{settings.booking_date_label}<input name="date" type="date" required min={businessToday} /></label><label>{settings.booking_time_label}{settings.booking_schedule_enabled === "true" ? <select name="time" id="available-time" required><option value="">Choose a date and service first</option></select> : <input name="time" type="time" required />}</label></div>
         <label>{settings.booking_location_label}<select name="location" id="booking-location" required><option value="">{settings.booking_choose_location}</option><option value="home">{settings.booking_location_slp}</option><option value="client_location">{settings.booking_location_client}</option><option value="discuss">{settings.booking_location_discuss}</option></select></label>
         <label>{settings.booking_address_label}<input name="address" id="booking-address" maxlength="300" placeholder="Your area or preferred service address" /></label>
         <label>{settings.booking_notes_label}<textarea name="notes" rows="3" maxlength="800" placeholder="Anything SLP should know before replying."></textarea></label>
