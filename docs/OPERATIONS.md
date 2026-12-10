@@ -23,7 +23,7 @@ Example format only — replace these example times with SLP's actual hours befo
 }
 ```
 
-Other editable rules include minimum booking notice, maximum days ahead, slot interval, post-session buffer and whether a home-service address is required. The server checks active bookings and blocked dates; it does not rely on the browser's availability display alone.
+Other editable rules include minimum booking notice, maximum days ahead, slot interval, post-session buffer and whether a home-service address is required. The server checks active bookings and blocked dates; it does not rely on the browser's availability display alone. Public availability and booking submission use the configured business timezone and apply the appointment buffer to both sides of overlap checks. The final booking insert also performs an atomic conflict guard to prevent two simultaneous requests from claiming the same slot.
 
 ## Customer email and reminders
 
