@@ -20,6 +20,8 @@ interface R2MediaObject {
 interface R2MediaBucket {
   put(key: string, value: Uint8Array, options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;
   get(key: string): Promise<R2MediaObject | null>;
+  list(options?: { prefix?: string; limit?: number; cursor?: string }): Promise<{ objects: Array<{ key: string; size: number; uploaded: Date; httpMetadata?: { contentType?: string }>; truncated: boolean; cursor?: string }>;
+  delete(key: string): Promise<void>;
 }
 interface Env {
   DB?: D1Database;
