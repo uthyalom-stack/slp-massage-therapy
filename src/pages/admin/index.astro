@@ -184,6 +184,7 @@ Astro.response.headers.set("cache-control", "no-store");
     }
     function renderCatalog() {
       const cats = catalog.categories || [], services = catalog.services || [], addons = catalog.addons || [];
+      const setCount=(id:string,value:number)=>{const el=document.getElementById(id);if(el)el.textContent=String(value);};
       const categoryList = $("#category-list");
       const categorySearch = ($("#category-search") as HTMLInputElement | null)?.value.trim().toLowerCase() || "";
       const categoryStatus = ($("#category-status-filter") as HTMLSelectElement | null)?.value || "all";
@@ -201,7 +202,7 @@ Astro.response.headers.set("cache-control", "no-store");
         return `<article class="category-mobile-card"><div class="category-mobile-top"><span class="category-mark">${escapeHtml(String(cat.name || "C").trim().charAt(0).toUpperCase())}</span><div><strong>${escapeHtml(cat.name)}</strong><small>${escapeHtml(cat.description || "No description added")}</small></div><span class="service-status ${cat.active ? "active" : "hidden"}">${cat.active ? "Active" : "Hidden"}</span></div><div class="category-mobile-meta"><span>${serviceCount} ${serviceCount === 1 ? "service" : "services"}</span><span>Display order: ${Number(cat.sort_order ?? 0)}</span></div><div class="service-row-actions"><button type="button" data-edit="category" data-id="${escapeHtml(cat.id)}">Edit category</button><button type="button" data-toggle="category" data-id="${escapeHtml(cat.id)}" data-active="${cat.active ? "1" : "0"}">${cat.active ? "Hide" : "Publish"}</button></div></article>`;
       }).join("");
       if (categoryList) categoryList.innerHTML = visibleCategories.length ? `<div class="category-table-wrap"><table class="category-table"><thead><tr><th>Category</th><th>Services</th><th>Display order</th><th>Status</th><th>Actions</th></tr></thead><tbody>${categoryRows}</tbody></table></div><div class="category-mobile-grid">${categoryCards}</div><p class="service-result-count">Showing ${visibleCategories.length} of ${cats.length} categories</p>` : `<div class="service-empty"><span>✳</span><h3>${cats.length ? "No matching categories" : "No categories yet"}</h3><p>${cats.length ? "Try another search term or status filter." : "Create your first category to organise the services customers can book."}</p>${cats.length ? "" : '<button type="button" class="primary-button" data-new="category">＋ Add New Category</button>'}</div>`;
-      const setCount=(id:string,value:number)=>{const el=document.getElementById(id);if(el)el.textContent=String(value);};
+
       setCount("category-total-count",cats.length);setCount("category-active-count",cats.filter((cat)=>cat.active).length);setCount("category-hidden-count",cats.length-cats.filter((cat)=>cat.active).length);setCount("category-assigned-count",services.filter((item)=>cats.some((cat)=>cat.id===item.category_id)).length);
       const serviceCategory = $("#service-category-filter") as HTMLSelectElement | null;
       if (serviceCategory) { const selected=serviceCategory.value; serviceCategory.innerHTML='<option value="">All categories</option>'+cats.map((cat)=>`<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</option>`).join(""); serviceCategory.value=cats.some((cat)=>cat.id===selected)?selected:""; }
