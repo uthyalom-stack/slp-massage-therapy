@@ -221,7 +221,7 @@ export const SITE_SETTING_GROUPS = [
   { title: "Homepage · Quote & extras", description: "The quote and add-on feature section.", fields: [
     ["quote_line1","Quote · first line","text"],["quote_line2","Quote · emphasized line","text"],["quote_eyebrow","Quote caption","text"],["home_addons_eyebrow","Add-ons small heading","text"],["home_addons_heading","Add-ons heading","text"],["home_addons_emphasis","Add-ons emphasized heading","text"],["home_addons_description","Add-ons description","textarea"],["home_addons_image_url","Add-ons image URL","url"],["home_addons_note","Add-ons image caption","text"]
   ]},
-  { title: "Homepage · Optional creator section", description: "Optional, separate 18+ creator profile. Links lead to external platforms; adult material is not hosted in the massage booking journey. Enable only with the owner’s approval and add verified profile URLs.", fields: [
+  { title: "Homepage · Independent creator profile (18+)", description: "Optional, separate 18+ creator profile. Links lead to external platforms; adult material is not hosted in the massage booking journey. Enable only with the owner’s approval and add verified profile URLs.", fields: [
     ["creator_enabled","Show creator section","checkbox"],["creator_eyebrow","Small heading","text"],["creator_heading_line1","Heading · first line","text"],["creator_heading_line2","Heading · second line","text"],["creator_description","Description","textarea"],["creator_link1_label","First link label","text"],["creator_link1_url","First link URL","url"],["creator_link2_label","Second link label","text"],["creator_link2_url","Second link URL","url"]
   ]},
   { title: "Homepage · Booking call-to-action", description: "The final booking prompt on the homepage.", fields: [
