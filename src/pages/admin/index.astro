@@ -2,7 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { isAdminRequest } from "@/lib/admin-auth";
 const authenticated = await isAdminRequest(Astro.request);
-if (!authenticated) Astro.response.headers.set("cache-control", "no-store");
+Astro.response.headers.set("cache-control", "no-store");
 ---
 <BaseLayout title="SLP Admin | Private Dashboard" description="Private SLP appointment management.">
   <main class="admin-shell">
