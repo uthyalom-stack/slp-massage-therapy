@@ -3,7 +3,9 @@
   "name": "slp-massage-therapy",
   "main": "@astrojs/cloudflare/entrypoints/server",
   "compatibility_date": "2026-12-10",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS"
@@ -13,5 +15,13 @@
     "traces": {
       "enabled": true
     }
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "slp-massage-db",
+      "database_id": "6b70db59-5ba4-4825-a919-7251d019642d",
+      "migrations_dir": "database/migrations"
+    }
+  ]
 }
