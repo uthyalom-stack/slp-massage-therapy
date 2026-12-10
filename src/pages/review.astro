@@ -1,0 +1,21 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import { getSiteSettings } from "@/lib/site-content";
+import { env } from "cloudflare:workers";
+const settings=await getSiteSettings(env.DB);
+---
+<BaseLayout title={"Share your experience | "+settings.business_name} description={"Share feedback about your experience with "+settings.business_name}>
+  <SiteHeader />
+  <main class="inner-page section-pad">
+    <section class="page-hero"><p class="eyebrow">YOUR EXPERIENCE MATTERS</p><h1>Share your <em>experience.</em></h1><p>Your feedback helps others understand the care and service they can expect.</p></section>
+    {settings.review_submission_enabled==="true" ? <form id="review-form" class="review-form"><label>Your name<input name="name" maxlength="100" required /></label><label>Your review<textarea name="quote" rows="6" maxlength="1500" required minlength="12"></textarea></label><label class="hp-field" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label><button class="button button-dark" type="submit">Submit review ↗</button><p class="fine-print">Reviews are checked by SLP before appearing on the website.</p><p id="review-status" role="status" aria-live="polite"></p></form> : <p class="fine-print">Customer review submissions are currently closed. Please contact SLP if you would like to share feedback privately.</p>}
+  </main>
+  <SiteFooter />
+  <script>
+    const form=document.querySelector<HTMLFormElement>("#review-form"),status=document.querySelector<HTMLElement>("#review-status");
+    form?.addEventListener("submit",async event=>{event.preventDefault();if(!form.reportValidity())return;const button=form.querySelector<HTMLButtonElement>("button[type=submit]");if(button){button.disabled=true;button.textContent="Submitting…";}try{const data=new FormData(form);const response=await fetch("/api/reviews",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.fromEntries(data.entries()))});const result=await response.json() as {message?:string};if(!response.ok)throw new Error(result.message||"Review submission failed.");form.reset();if(status)status.textContent=result.message||"Thank you.";}catch(error){if(status)status.textContent=error instanceof Error?error.message:"Could not submit your review.";}finally{if(button){button.disabled=false;button.textContent="Submit review ↗";}}});
+  </script>
+  <style>.review-form{max-width:650px;margin:40px auto;display:grid;gap:18px}.review-form label{display:grid;gap:8px}.review-form input,.review-form textarea{width:100%;padding:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}.review-form button{justify-self:start}</style>
+</BaseLayout>

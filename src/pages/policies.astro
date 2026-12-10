@@ -1,0 +1,24 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import { getSiteSettings } from "@/lib/site-content";
+import { env } from "cloudflare:workers";
+const settings=await getSiteSettings(env.DB);
+---
+<BaseLayout title={"Policies | "+settings.business_name} description={"Booking, cancellation, privacy and service policies for "+settings.business_name}>
+  <SiteHeader />
+  <main class="inner-page section-pad">
+    <section class="page-hero"><p class="eyebrow">IMPORTANT INFORMATION</p><h1>Our <em>policies.</em></h1><p>Clear information about appointments and how your details are handled.</p></section>
+    <section class="policy-content">
+      <article class="panel-card"><h2>Booking policy</h2><p>{settings.booking_policy}</p></article>
+      <article class="panel-card"><h2>Cancellation policy</h2><p>{settings.cancellation_policy}</p></article>
+      <article class="panel-card"><h2>Rescheduling policy</h2><p>{settings.reschedule_policy}</p></article>
+      <article class="panel-card"><h2>Privacy</h2><p>{settings.privacy_policy}</p></article>
+      <article class="panel-card"><h2>Terms and conditions</h2><p>{settings.terms_text}</p></article>
+    </section>
+    <p class="fine-print">These policies are maintained by {settings.business_name}. Contact <a href={"mailto:"+settings.email_display}>{settings.email_display}</a> if you need clarification.</p>
+  </main>
+  <SiteFooter />
+  <style>.policy-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:1000px;margin:50px auto}.policy-content article{padding:26px;background:var(--surface);border:1px solid var(--line)}.policy-content h2{font-family:var(--serif);font-weight:400}.policy-content p{line-height:1.8;color:var(--muted)}@media(max-width:650px){.policy-content{grid-template-columns:1fr}}</style>
+</BaseLayout>

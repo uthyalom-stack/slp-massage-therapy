@@ -6,10 +6,12 @@ import { env } from "cloudflare:workers";
 import { getSiteSettings } from "@/lib/site-content";
 const settings = await getSiteSettings(env.DB);
 let treatments: Array<{id:string;name:string;duration_minutes:number;price_ngn:number;description:string;category_name:string}> = [];
+let testimonials: Array<{id:string;client_name:string;quote:string}> = [];
 try {
   if (env.DB) {
     const rows = await env.DB.prepare("SELECT s.id, s.name, s.duration_minutes, s.price_ngn, s.description, c.name AS category_name FROM services s JOIN service_categories c ON c.id = s.category_id AND c.active = 1 WHERE s.active = 1 ORDER BY s.sort_order, s.name LIMIT 6").all();
     treatments = rows.results as typeof treatments;
+    try { const reviews = await env.DB.prepare("SELECT id,client_name,quote FROM testimonials WHERE published=1 ORDER BY sort_order,created_at DESC LIMIT 6").all(); testimonials = reviews.results as typeof testimonials; } catch {}
   }
 } catch { /* Keep the homepage available if D1 is temporarily unavailable. */ }
 const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
@@ -33,6 +35,7 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
       {treatments.length === 0 && <p class="fine-print">{settings.home_treatments_empty}</p>}
     </section>}
     {settings.home_show_quote === "true" && <section class="quote-band"><span class="quote-mark">“</span><p>{settings.quote_line1}<br /><em>{settings.quote_line2}</em></p><span class="eyebrow">{settings.quote_eyebrow}</span></section>}
+    {settings.home_show_testimonials === "true" && testimonials.length > 0 && <section class="treatments section-pad" id="testimonials"><div class="section-heading"><div><p class="eyebrow">CLIENT EXPERIENCES</p><h2>{settings.testimonials_heading}</h2><p>{settings.testimonials_description}</p></div></div><div class="treatment-grid">{testimonials.map((review) => <article class="treatment-card"><p>“{review.quote}”</p><div class="treatment-bottom"><strong>{review.client_name}</strong><span class="fine-print">SLP CLIENT</span></div></article>)}</div>{settings.review_submission_enabled === "true" && <p class="section-link"><a href="/review">Share your experience ↗</a></p>}</section>}
     {settings.home_show_addons === "true" && <section class="addons section-pad"><div class="addons-copy"><p class="eyebrow">{settings.home_addons_eyebrow}</p><h2>{settings.home_addons_heading} <em>{settings.home_addons_emphasis}</em></h2><p>{settings.home_addons_description}</p><a class="text-link" href="/services#add-ons">{settings.home_addons_link_label} <span>↗</span></a></div><div class="addons-photo" role="img" aria-label={settings.home_addons_eyebrow}></div><div class="addon-note"><span>OPTIONAL EXTRAS</span><strong>{settings.home_addons_note}</strong></div></section>}
     {settings.creator_enabled === "true" && <section class="creator-note"><div><p class="eyebrow light">{settings.creator_eyebrow}</p><h2>{settings.creator_heading_line1}<br /><em>{settings.creator_heading_line2}</em></h2></div><div class="creator-note-copy"><p>{settings.creator_description}</p><div class="creator-links">{settings.creator_link1_url && <a class="text-link light-link" href={settings.creator_link1_url} target="_blank" rel="noopener noreferrer">{settings.creator_link1_label} <span>↗</span></a>}{settings.creator_link2_url && <a class="text-link light-link" href={settings.creator_link2_url} target="_blank" rel="noopener noreferrer">{settings.creator_link2_label} <span>↗</span></a>}</div></div></section>}
     {settings.home_show_booking_cta === "true" && <section class="booking-cta section-pad"><p class="eyebrow">{settings.home_booking_eyebrow}</p><h2>{settings.home_booking_heading_line1}<br /><em>{settings.home_booking_heading_line2}</em></h2><a class="button button-dark" href="/book">{settings.home_booking_button} <span>↗</span></a></section>}

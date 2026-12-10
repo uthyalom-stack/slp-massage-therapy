@@ -8,6 +8,8 @@ const { title, description } = Astro.props;
 const settings = await getSiteSettings(env.DB);
 const pageTitle = title || settings.seo_title;
 const pageDescription = description || settings.seo_description;
+const structuredHours = (() => { try { const hours=JSON.parse(settings.business_hours_json||"{}") as Record<string,{open?:string;close?:string;closed?:boolean}>; const days:Record<string,string>={mon:"Monday",tue:"Tuesday",wed:"Wednesday",thu:"Thursday",fri:"Friday",sat:"Saturday",sun:"Sunday"}; return Object.entries(hours).filter(([day,h])=>days[day]&&!h.closed&&h.open&&h.close).map(([day,h])=>({"@type":"OpeningHoursSpecification",dayOfWeek:"https://schema.org/"+days[day],opens:h.open,closes:h.close})); } catch { return []; } })();
+const structuredData = {"@context":"https://schema.org","@type":"HealthAndBeautyBusiness",name:settings.business_name,url:Astro.url.origin,telephone:settings.phone_display,email:settings.email_display,image:settings.seo_image_url||settings.hero_image_url||undefined,description:settings.seo_description,address:settings.business_address?{"@type":"PostalAddress","streetAddress":settings.business_address,"addressCountry":"NG"}:undefined,areaServed:settings.service_area||undefined,sameAs:[settings.instagram_url,settings.facebook_url,settings.tiktok_url,settings.x_url].filter(Boolean),openingHoursSpecification:structuredHours.length?structuredHours:undefined};
 const headingFonts = ["Playfair Display","Cormorant Garamond","DM Serif Display","Libre Baskerville","Lora"];
 const bodyFonts = ["DM Sans","Inter","Lato","Montserrat","Open Sans"];
 const headingFont = headingFonts.includes(settings.heading_font) ? settings.heading_font : "Playfair Display";
@@ -38,6 +40,9 @@ const bodyStyle = [
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
+    <meta property="og:image" content={settings.seo_image_url || settings.hero_image_url} />
+    <link rel="canonical" href={Astro.url.href} />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <link rel="icon" href={imageValue(settings.favicon_url) || "/favicon.svg"} />
     <link rel="preconnect" href="https://images.unsplash.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
