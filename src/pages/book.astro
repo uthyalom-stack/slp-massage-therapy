@@ -27,7 +27,7 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
   <main class="inner-page">
     <section class="page-hero"><p class="eyebrow">{settings.booking_eyebrow}</p><h1>{settings.booking_title_line1}<br /><em>{settings.booking_title_line2}</em></h1><p>{settings.booking_description}</p></section>
     <section class="booking-layout section-pad">
-      <form id="booking-form" class="booking-form">
+      <form id="booking-form" class="booking-form" data-require-address={settings.booking_require_address_for_home_service !== "false"}>
         <div class="form-heading"><span class="eyebrow">APPOINTMENT REQUEST</span><span class="form-step">01 / 01</span></div>
         <label class="hp-field" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label>
         <label>{settings.booking_name_label}<input name="name" autocomplete="name" required maxlength="90" placeholder="How should we address you?" /></label>
@@ -36,12 +36,12 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
         <label id="option-field" hidden>{settings.booking_option_label}<select name="treatment_option" id="option-select"><option value="">Choose a style</option></select></label>
         <fieldset class="addon-fieldset"><legend>{settings.booking_addons_label} <span>(you can choose more than one)</span></legend>{addons.map((addon) => <label class="addon-choice"><input type="checkbox" name="addons" value={addon.id} data-price={addon.price_ngn} /><span><strong>{addon.name}</strong><small>{addon.description}</small></span><b>{money(addon.price_ngn)}</b></label>)}{addons.length===0 && <p class="form-hint">No add-ons are currently available.</p>}</fieldset>
         <div class="booking-total"><span>{settings.booking_estimate_label}</span><strong id="estimated-total">Select a treatment</strong><small>Final details will be confirmed by SLP.</small></div>
-        <div class="form-two"><label>{settings.booking_date_label}<input name="date" type="date" required min={new Date().toISOString().slice(0,10)} /></label><label>{settings.booking_time_label}<input name="time" type="time" required /></label></div>
-        <label>{settings.booking_location_label}<select name="location" required><option value="">{settings.booking_choose_location}</option><option value="home">{settings.booking_location_slp}</option><option value="client_location">{settings.booking_location_client}</option><option value="discuss">{settings.booking_location_discuss}</option></select></label>
-        <label>{settings.booking_address_label}<input name="address" maxlength="180" placeholder="Your area or preferred service address" /></label>
+        <div class="form-two"><label>{settings.booking_date_label}<input name="date" type="date" required min={new Date().toISOString().slice(0,10)} /></label><label>{settings.booking_time_label}{settings.booking_schedule_enabled === "true" ? <select name="time" id="available-time" required><option value="">Choose a date and service first</option></select> : <input name="time" type="time" required />}</label></div>
+        <label>{settings.booking_location_label}<select name="location" id="booking-location" required><option value="">{settings.booking_choose_location}</option><option value="home">{settings.booking_location_slp}</option><option value="client_location">{settings.booking_location_client}</option><option value="discuss">{settings.booking_location_discuss}</option></select></label>
+        <label>{settings.booking_address_label}<input name="address" id="booking-address" maxlength="300" placeholder="Your area or preferred service address" /></label>
         <label>{settings.booking_notes_label}<textarea name="notes" rows="3" maxlength="800" placeholder="Anything SLP should know before replying."></textarea></label>
         <button class="button button-dark submit-button" type="submit" disabled={services.length===0}>{settings.booking_submit_label} ↗</button>
-        <p class="form-legal">{settings.booking_legal}</p><p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        <p class="form-legal">{settings.booking_legal} <a href="/policies">Read our booking and privacy policies</a>.</p><p id="form-status" class="form-status" role="status" aria-live="polite"></p>
       </form>
       <aside class="booking-aside"><p class="eyebrow">{settings.booking_aside_eyebrow}</p><h2>{settings.booking_aside_heading_line1}<br /><em>{settings.booking_aside_heading_line2}</em></h2><p>{settings.booking_aside_description}</p><p class="booking-notice">{settings.booking_notice}</p><div class="aside-rule"></div><p class="aside-label">{settings.booking_contact_prompt}</p>{whatsappHref && <a href={whatsappHref} target="_blank" rel="noopener noreferrer">{settings.booking_whatsapp_label} ↗</a>}{settings.phone_display && <a href={phoneHref}>{settings.phone_display}</a>}{settings.email_display && <a href={"mailto:" + settings.email_display}>{settings.email_display}</a>}{settings.service_area && <p>{settings.service_area}</p>}</aside>
     </section>
@@ -75,9 +75,36 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
       }
       refreshEstimate();
     }
-    serviceSelect?.addEventListener("change", refreshOptions);
+    const dateInput = form?.querySelector<HTMLInputElement>('input[name="date"]');
+    const timeSelect = document.querySelector<HTMLSelectElement>("#available-time");
+    const locationSelect = document.querySelector<HTMLSelectElement>("#booking-location");
+    const addressInput = document.querySelector<HTMLInputElement>("#booking-address");
+    function syncAddressRequirement() {
+      if (!addressInput || !locationSelect) return;
+      const required = form?.dataset.requireAddress === "true" && locationSelect.value === "client_location";
+      addressInput.required = required;
+      addressInput.placeholder = required ? "Required for home-service appointments" : "Your area or preferred service address";
+    }
+    locationSelect?.addEventListener("change", syncAddressRequirement);
+    syncAddressRequirement();
+    async function loadAvailableTimes() {
+      if (!timeSelect || !serviceSelect?.value || !dateInput?.value) return;
+      timeSelect.disabled = true;
+      timeSelect.innerHTML = '<option value="">Checking availability…</option>';
+      try {
+        const response = await fetch("/api/availability?date=" + encodeURIComponent(dateInput.value) + "&service=" + encodeURIComponent(serviceSelect.value), { cache: "no-store" });
+        const data = await response.json() as { slots?: string[]; message?: string };
+        if (!response.ok) throw new Error(data.message || "Availability could not be loaded.");
+        timeSelect.innerHTML = '<option value="">Choose an available time</option>' + (data.slots || []).map(slot => '<option value="' + slot + '">' + slot + '</option>').join("");
+        if (!(data.slots || []).length) timeSelect.innerHTML = '<option value="">No available times for this date</option>';
+      } catch (error) {
+        timeSelect.innerHTML = '<option value="">' + (error instanceof Error ? error.message : "Could not load times") + '</option>';
+      } finally { timeSelect.disabled = false; }
+    }
+    dateInput?.addEventListener("change", loadAvailableTimes);
+    serviceSelect?.addEventListener("change", refreshOptions);\n    serviceSelect?.addEventListener("change", loadAvailableTimes);
     form?.querySelectorAll<HTMLInputElement>('input[name="addons"]').forEach((input) => input.addEventListener("change", refreshEstimate));
-    refreshOptions();
+    refreshOptions();\n    loadAvailableTimes();
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;

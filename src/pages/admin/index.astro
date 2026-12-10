@@ -24,8 +24,8 @@ Astro.response.headers.set("cache-control", "no-store");
 <div class="workspace"><button type="button" class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Close navigation"></button>
 <aside class="sidebar" id="admin-sidebar"><nav class="sidebar-nav" aria-label="Admin navigation">
 <div class="nav-group"><p>OVERVIEW</p><button class="nav-item active" data-view="overview"><span class="nav-symbol">⌂</span><span>Dashboard</span></button></div>
-<div class="nav-group"><p>OPERATIONS</p><button class="nav-item" data-view="bookings"><span class="nav-symbol">▤</span><span>Bookings</span></button></div>
-<div class="nav-group"><p>SERVICE MENU</p><button class="nav-item" data-view="categories"><span class="nav-symbol">▦</span><span>Categories</span></button><button class="nav-item" data-view="services"><span class="nav-symbol">✳</span><span>Services</span></button><button class="nav-item" data-view="addons"><span class="nav-symbol">＋</span><span>Add-ons</span></button></div>
+<div class="nav-group"><p>OPERATIONS</p><button class="nav-item" data-view="bookings"><span class="nav-symbol">▤</span><span>Bookings</span></button><button class="nav-item" data-view="customers"><span class="nav-symbol">◉</span><span>Customers</span></button><button class="nav-item" data-view="availability"><span class="nav-symbol">◷</span><span>Availability</span></button></div>
+<div class="nav-group"><p>SERVICE MENU</p><button class="nav-item" data-view="categories"><span class="nav-symbol">▦</span><span>Categories</span></button><button class="nav-item" data-view="services"><span class="nav-symbol">✳</span><span>Services</span></button><button class="nav-item" data-view="addons"><span class="nav-symbol">＋</span><span>Add-ons</span></button><button class="nav-item" data-view="testimonials"><span class="nav-symbol">☆</span><span>Testimonials</span></button></div>
 <div class="nav-group"><p>WEBSITE</p><button class="nav-item" data-view="settings"><span class="nav-symbol">⚙</span><span>Website settings</span></button></div>
 </nav><div class="sidebar-footer"><span class="sidebar-footer-mark">{settings.brand_short_name}</span><span><strong>{settings.business_name}</strong><small>Business management</small></span><a class="sidebar-site-link" href="/" target="_blank" rel="noopener">↗ View Website</a></div></aside>
 <div class="main-panel">
@@ -36,6 +36,9 @@ Astro.response.headers.set("cache-control", "no-store");
             <div class="panel-card"><div class="panel-heading"><div><p class="eyebrow">LATEST ACTIVITY</p><h2>Recent bookings</h2></div><button class="subtle-button" data-go="bookings">View all ↗</button></div><div id="overview-bookings" class="item-list"><p class="loading">Loading your workspace…</p></div></div>
             <div class="panel-card"><div class="panel-heading"><div><p class="eyebrow">YOUR MENU</p><h2>How the menu is organised</h2></div></div><p class="helper">Create categories to organise your services. Each service has its own price, duration, image and selectable options. Add-ons are managed separately and appear in the booking form.</p></div>
           </section>
+          <section class="view" id="view-customers"><div class="panel-card"><div class="panel-heading"><div><p class="eyebrow">CUSTOMER RELATIONSHIPS</p><h2>Customer records</h2></div><button class="subtle-button" id="refresh-customers">Refresh ↻</button></div><label class="search-control"><span>⌕</span><input id="customer-search" type="search" placeholder="Search customers by name, phone or email…" /></label><div id="customer-list" class="item-list"><p class="loading">Loading customers…</p></div></div></section>
+          <section class="view" id="view-availability"><div class="panel-card"><div class="panel-heading"><div><p class="eyebrow">APPOINTMENT CONTROL</p><h2>Unavailable dates and times</h2></div><button class="subtle-button" id="refresh-blocks">Refresh ↻</button></div><form id="block-date-form" class="editor-form"><label class="field">Date<input type="date" name="date" required /></label><label class="field">Reason<input name="reason" maxlength="200" placeholder="Holiday, personal day, maintenance…" /></label><label class="field"><input type="checkbox" name="all_day" checked /> Block the entire day</label><div class="form-two"><label class="field">Start time<input type="time" name="start_time" /></label><label class="field">End time<input type="time" name="end_time" /></label></div><button class="primary-button" type="submit">Save unavailable time</button></form><div id="blocked-date-list" class="item-list"><p class="loading">Loading unavailable dates…</p></div></div></section>
+          <section class="view" id="view-testimonials"><div class="panel-card"><div class="panel-heading"><div><p class="eyebrow">SOCIAL PROOF</p><h2>Manage testimonials</h2></div><button class="subtle-button" id="refresh-testimonials">Refresh ↻</button></div><form id="testimonial-form" class="editor-form"><input type="hidden" name="id" /><label class="field">Client name<input name="client_name" maxlength="100" required /></label><label class="field full">Review<textarea name="quote" rows="4" maxlength="1500" required></textarea></label><label class="field">Display order<input name="sort_order" type="number" min="0" value="0" /></label><label class="field"><input type="checkbox" name="published" /> Published on website</label><button class="primary-button" type="submit">Save testimonial</button><button class="subtle-button" type="reset">Clear form</button></form><div id="testimonial-list" class="item-list"><p class="loading">Loading testimonials…</p></div></div></section>
           <section class="view" id="view-bookings"><div class="panel-card"><div class="panel-heading"><div><p class="eyebrow">APPOINTMENTS</p><h2>Booking requests</h2></div><button class="subtle-button" id="refresh-bookings">Refresh ↻</button></div><div id="booking-list" class="item-list"><p class="loading">Loading bookings…</p></div></div></section>
           <section class="view" id="view-categories">
 <div class="service-page-heading"><div><p class="eyebrow">MENU STRUCTURE</p><h2>Manage categories</h2><p>Keep your service menu organised. Each category groups related services and controls how customers browse your offerings.</p></div><div class="service-heading-actions"><button class="primary-button" data-new="category">＋ Add New Category</button></div></div>
@@ -177,6 +180,9 @@ Astro.response.headers.set("cache-control", "no-store");
     type Catalog = { categories: Array<Record<string, any>>; services: Array<Record<string, any>>; addons: Array<Record<string, any>> };
     let catalog: Catalog = { categories: [], services: [], addons: [] };
     let bookings: Array<Record<string, any>> = [];
+    let customers: Array<Record<string, any>> = [];
+    let blockedDates: Array<Record<string, any>> = [];
+    let testimonials: Array<Record<string, any>> = [];
     let editing: { kind: string; id?: string } | null = null;
     const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
     const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[char] ?? char));
@@ -210,6 +216,23 @@ Astro.response.headers.set("cache-control", "no-store");
       const status = $("#settings-save-status"); if (status) status.textContent = "Settings loaded. Remember to save after editing.";
     }
     async function loadBookings() { const data = await request("/api/admin/bookings"); bookings = data.bookings || []; renderBookings(); renderNotifications(); updateStats(); }
+    async function loadCustomers() {
+      const q = ($("#customer-search") as HTMLInputElement | null)?.value.trim() || "";
+      const data = await request("/api/admin/customers?q="+encodeURIComponent(q));
+      customers = data.customers || [];
+      const list=$("#customer-list");
+      if(list) list.innerHTML=customers.length?customers.map(c=>'<article class="booking-item"><div><h3>'+escapeHtml(c.customer_name)+'</h3><p>'+escapeHtml(c.phone)+' · '+escapeHtml(c.email||"No email")+'</p><p>'+escapeHtml(String(c.booking_count||0))+' bookings · Last appointment: '+escapeHtml(c.last_appointment||"None")+'</p><label class="field">Internal notes<textarea data-customer-notes="'+escapeHtml(c.id)+'" rows="2">'+escapeHtml(c.notes||"")+'</textarea></label><button class="subtle-button" data-save-customer="'+escapeHtml(c.id)+'">Save notes</button></div></article>').join(""):'<p class="empty">No customer records found. Customer records are created when someone books.</p>';
+    }
+    async function loadBlocks() {
+      const data=await request("/api/admin/blocked-dates");blockedDates=data.blocks||[];
+      const list=$("#blocked-date-list");
+      if(list)list.innerHTML=blockedDates.length?blockedDates.map(b=>'<article class="booking-item"><div><h3>'+escapeHtml(b.block_date)+'</h3><p>'+escapeHtml(b.all_day?"All day":(b.start_time||"")+" – "+(b.end_time||""))+'</p><p>'+escapeHtml(b.reason||"Unavailable")+'</p></div><button class="subtle-button" data-remove-block="'+escapeHtml(b.id)+'">Remove</button></article>').join(""):'<p class="empty">No unavailable dates or times configured.</p>';
+    }
+    async function loadTestimonials() {
+      const data=await request("/api/admin/testimonials");testimonials=data.testimonials||[];
+      const list=$("#testimonial-list");
+      if(list)list.innerHTML=testimonials.length?testimonials.map(t=>'<article class="booking-item"><div><h3>'+escapeHtml(t.client_name)+'</h3><p>'+escapeHtml(t.quote)+'</p><span class="status-pill '+(t.published?"ok":"missing")+'">'+(t.published?"Published":"Hidden")+'</span></div><div class="booking-controls"><button class="subtle-button" data-edit-testimonial="'+escapeHtml(t.id)+'">Edit</button><button class="subtle-button" data-delete-testimonial="'+escapeHtml(t.id)+'">Delete</button></div></article>').join(""):'<p class="empty">No testimonials added yet.</p>';
+    }
     function renderNotifications() {
       const pending = bookings.filter((booking) => booking.status === "pending");
       const count = $("#notification-count");
@@ -284,7 +307,7 @@ Astro.response.headers.set("cache-control", "no-store");
       const list = $("#booking-list"); if (list) list.innerHTML = bookings.length ? bookings.map(renderBookingItem).join("") : '<p class="empty">No appointment requests yet.</p>';
       const recent = $("#overview-bookings"); if (recent) recent.innerHTML = bookings.length ? bookings.slice(0,4).map(renderBookingItem).join("") : '<p class="empty">No appointment requests yet.</p>';
     }
-    const views: Record<string, [string,string]> = { overview:["Dashboard","A clear view of bookings and your service menu."], bookings:["Bookings","Review appointment requests and update their status."], categories:["Categories","Organise the services customers can book."], services:["Services","Manage service names, descriptions, photos, prices and options."], addons:["Add-ons","Manage optional extras and their prices."], settings:["Website settings","Edit your brand identity, website content, contact details and appearance."] };
+    const views: Record<string, [string,string]> = { overview:["Dashboard","A clear view of bookings and your service menu."], bookings:["Bookings","Review appointment requests and update their status."], customers:["Customers","Review customer profiles, history and internal notes."], availability:["Availability","Block dates or time ranges when appointments cannot be accepted."], testimonials:["Testimonials","Review, edit and publish customer feedback."], categories:["Categories","Organise the services customers can book."], services:["Services","Manage service names, descriptions, photos, prices and options."], addons:["Add-ons","Manage optional extras and their prices."], settings:["Website settings","Edit your brand identity, website content, contact details and appearance."] };
     function showView(name: string) {
       document.querySelectorAll<HTMLElement>(".view").forEach((el) => el.classList.toggle("active", el.id === "view-" + name));
       document.querySelectorAll<HTMLElement>(".nav-item[data-view]").forEach((el) => el.classList.toggle("active", el.dataset.view === name));
@@ -309,7 +332,8 @@ Astro.response.headers.set("cache-control", "no-store");
         if (!catalog.categories.some((category) => category.active)) { message("Create or activate a category first, then add a service to it."); showView("categories"); return; }
         let options = []; try { options = JSON.parse(item?.options_json || "[]"); } catch {}
         const categoryOptions = catalog.categories.filter((c) => c.active || c.id === item?.category_id).map((c) => `<option value="${escapeHtml(c.id)}" ${item?.category_id===c.id?"selected":""}>${escapeHtml(c.name)}</option>`).join("");
-        fields = `<label class="field full">Category<select name="category_id" required><option value="">Choose category</option>${categoryOptions}</select></label>` + field("Service name","name",item?.name || "", "text",true) + field("Short tagline","tagline",item?.tagline || "") + field("Duration (minutes)","duration_minutes",item?.duration_minutes ?? "60","number") + field("Price (₦)","price_ngn",item?.price_ngn ?? "0","number") + `<label class="field full image-editor-field">Service image<div class="media-input-row"><input name="image_url" type="url" value="${escapeHtml(item?.image_url || "")}" placeholder="Paste an image URL or upload a file" /><span class="upload-control">Upload image<input type="file" accept="image/jpeg,image/png,image/webp" data-image-upload data-target="image_url" data-folder="services" /></span></div><img id="service-image-preview" class="media-preview" src="${escapeHtml(item?.image_url || "")}" ${item?.image_url ? "" : "hidden"} alt="" /></label>` + `<label class="field full">Service description<textarea name="description" rows="4" maxlength="600" placeholder="Describe what the customer can expect from this service.">${escapeHtml(item?.description || "")}</textarea></label>` + `<label class="field full">Booking options<textarea name="options" rows="4" placeholder="One option per line">${escapeHtml(options.join("\n"))}</textarea><small>Each line becomes a selectable option in the booking form. Leave empty if no selection is needed.</small></label>` + field("Display order","sort_order",item?.sort_order ?? "0","number") + (item ? `<label class="field-check"><input name="active" type="checkbox" ${item.active?"checked":""}/> Show service to customers</label>` : "");
+        fields = `<label class="field full">Category<select name="category_id" required><option value="">Choose category</option>${categoryOptions}</select></label>` + field("Service name","name",item?.name || "", "text",true) + field("Short tagline","tagline",item?.tagline || "") + field("Duration (minutes)","duration_minutes",item?.duration_minutes ?? "60","number") + field("Price (₦)","price_ngn",item?.price_ngn ?? "0","number") + `<label class="field full image-editor-field">Service image<div class="media-input-row"><input name="image_url" type="url" value="${escapeHtml(item?.image_url || "")}" placeholder="Paste an image URL or upload a file" /><span class="upload-control">Upload image<input type="file" accept="image/jpeg,image/png,image/webp" data-image-upload data-target="image_url" data-folder="services" /></span></div><img id="service-image-preview" class="media-preview" src="${escapeHtml(item?.image_url || "")}" ${item?.image_url ? "" : "hidden"} alt="" /></label>` + `<label class="field full">Service description<textarea name="description" rows="4" maxlength="600" placeholder="Describe what the customer can expect from this service.">${escapeHtml(item?.description || "")}</textarea></label>` + `<label class="field full">Booking options<textarea name="options" rows="4" placeholder="One option per line">${escapeHtml(options.join("
+"))}</textarea><small>Each line becomes a selectable option in the booking form. Leave empty if no selection is needed.</small></label>` + field("Display order","sort_order",item?.sort_order ?? "0","number") + (item ? `<label class="field-check"><input name="active" type="checkbox" ${item.active?"checked":""}/> Show service to customers</label>` : "");
       }
       if (kind === "addon") fields = field("Add-on name","name",item?.name || "", "text",true) + field("Price (₦)","price_ngn",item?.price_ngn ?? "0","number") + field("Description","description",item?.description || "", "text",true) + field("Display order","sort_order",item?.sort_order ?? "0","number") + (item ? `<label class="field-check"><input name="active" type="checkbox" ${item.active?"checked":""}/> Show add-on to customers</label>` : "");
       const host = $("#editor-fields"); if (host) host.innerHTML = fields;
@@ -344,6 +368,14 @@ Astro.response.headers.set("cache-control", "no-store");
         try { await request("/api/admin/catalog","PATCH",body); await loadCatalog(); message("Menu visibility updated."); } catch (error) { message(error instanceof Error ? error.message : "Update failed."); }
         return;
       }
+      const removeBlock=target.closest<HTMLElement>("[data-remove-block]");
+      if(removeBlock){try{await request("/api/admin/blocked-dates","DELETE",{id:removeBlock.dataset.removeBlock});await loadBlocks();message("Unavailable time removed.");}catch(e){message(e instanceof Error?e.message:"Could not remove block.");}return;}
+      const saveCustomer=target.closest<HTMLElement>("[data-save-customer]");
+      if(saveCustomer){const id=saveCustomer.dataset.saveCustomer||"",notes=document.querySelector<HTMLTextAreaElement>('[data-customer-notes="'+CSS.escape(id)+'"]')?.value||"";try{await request("/api/admin/customers","PATCH",{id,notes});message("Customer notes saved.");}catch(e){message(e instanceof Error?e.message:"Could not save notes.");}return;}
+      const editTestimonial=target.closest<HTMLElement>("[data-edit-testimonial]");
+      if(editTestimonial){const item=testimonials.find(t=>t.id===editTestimonial.dataset.editTestimonial);const form=$("#testimonial-form") as HTMLFormElement|null;if(item&&form){(form.elements.namedItem("id") as HTMLInputElement).value=item.id;(form.elements.namedItem("client_name") as HTMLInputElement).value=item.client_name;(form.elements.namedItem("quote") as HTMLTextAreaElement).value=item.quote;(form.elements.namedItem("sort_order") as HTMLInputElement).value=String(item.sort_order);(form.elements.namedItem("published") as HTMLInputElement).checked=!!item.published;form.scrollIntoView({behavior:"smooth",block:"center"});}return;}
+      const deleteTestimonial=target.closest<HTMLElement>("[data-delete-testimonial]");
+      if(deleteTestimonial){try{await request("/api/admin/testimonials","DELETE",{id:deleteTestimonial.dataset.deleteTestimonial});await loadTestimonials();message("Testimonial deleted.");}catch(e){message(e instanceof Error?e.message:"Could not delete testimonial.");}return;}
       const save = target.closest<HTMLElement>("[data-save-booking]");
       if (save) {
         const id = save.dataset.saveBooking || "", select = document.querySelector<HTMLSelectElement>(`[data-status-for="${CSS.escape(id)}"]`);
@@ -363,7 +395,8 @@ $("#editor-form")?.addEventListener("submit", async (event) => {
       const form = event.currentTarget as HTMLFormElement, data = new FormData(form);
       const body: Record<string, any> = { kind: editing.kind, name: data.get("name"), description: data.get("description") || "", sort_order: data.get("sort_order") || 0, active: form.querySelector<HTMLInputElement>('[name="active"]')?.checked ?? true };
       if (editing.id) body.id = editing.id;
-      if (editing.kind === "treatment") Object.assign(body,{category_id:data.get("category_id"),tagline:data.get("tagline") || "",duration_minutes:data.get("duration_minutes"),price_ngn:data.get("price_ngn"),image_url:data.get("image_url") || "",options:String(data.get("options") || "").split("\n").map((x)=>x.trim()).filter(Boolean)});
+      if (editing.kind === "treatment") Object.assign(body,{category_id:data.get("category_id"),tagline:data.get("tagline") || "",duration_minutes:data.get("duration_minutes"),price_ngn:data.get("price_ngn"),image_url:data.get("image_url") || "",options:String(data.get("options") || "").split("
+").map((x)=>x.trim()).filter(Boolean)});
       if (editing.kind === "addon") body.price_ngn = data.get("price_ngn");
       const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]'); if (submit) submit.disabled = true;
       try { await request("/api/admin/catalog",editing.id?"PATCH":"POST",body); ($("#editor") as HTMLDialogElement | null)?.close(); await loadCatalog(); message("Saved. The customer-facing menu has been updated."); }
@@ -373,6 +406,19 @@ $("#editor-form")?.addEventListener("submit", async (event) => {
     $("#close-editor")?.addEventListener("click", () => ($("#editor") as HTMLDialogElement | null)?.close());
     $("#cancel-editor")?.addEventListener("click", () => ($("#editor") as HTMLDialogElement | null)?.close());
     $("#refresh-bookings")?.addEventListener("click", async () => { try { await loadBookings(); message("Bookings refreshed."); } catch (error) { message(error instanceof Error ? error.message : "Refresh failed."); } });
+    $("#refresh-customers")?.addEventListener("click",()=>loadCustomers().catch(e=>message(e.message)));
+    $("#customer-search")?.addEventListener("input",()=>loadCustomers().catch(e=>message(e.message)));
+    $("#refresh-blocks")?.addEventListener("click",()=>loadBlocks().catch(e=>message(e.message)));
+    $("#refresh-testimonials")?.addEventListener("click",()=>loadTestimonials().catch(e=>message(e.message)));
+    $("#block-date-form")?.addEventListener("submit",async(event)=>{
+      event.preventDefault();const form=event.currentTarget as HTMLFormElement,data=new FormData(form);
+      try{await request("/api/admin/blocked-dates","POST",{date:data.get("date"),reason:data.get("reason"),all_day:data.get("all_day")==="on",start_time:data.get("start_time"),end_time:data.get("end_time")});form.reset();await loadBlocks();message("Unavailable time saved.");}catch(e){message(e instanceof Error?e.message:"Could not save unavailable time.");}
+    });
+    $("#testimonial-form")?.addEventListener("submit",async(event)=>{
+      event.preventDefault();const form=event.currentTarget as HTMLFormElement,data=new FormData(form),id=String(data.get("id")||"");
+      const payload={id,client_name:data.get("client_name"),quote:data.get("quote"),sort_order:data.get("sort_order"),published:data.get("published")==="on"};
+      try{await request("/api/admin/testimonials",id?"PATCH":"POST",payload);form.reset();await loadTestimonials();message("Testimonial saved.");}catch(e){message(e instanceof Error?e.message:"Could not save testimonial.");}
+    });
     $("#refresh-settings")?.addEventListener("click", async () => { try { await loadSettings(); message("System status refreshed."); } catch (error) { message(error instanceof Error ? error.message : "Refresh failed."); } });
     $("#category-search")?.addEventListener("input", renderCatalog);
     $("#category-status-filter")?.addEventListener("change", renderCatalog);

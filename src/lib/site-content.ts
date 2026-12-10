@@ -18,13 +18,38 @@ export const SITE_DEFAULTS: Record<string, string> = {
   service_area: "To be confirmed",
   business_address: "",
   booking_notice: "Appointments are requests until SLP confirms your preferred time.",
+  booking_schedule_enabled: "false",
+  business_timezone: "Africa/Lagos",
+  business_hours_json: "{}",
+  booking_min_notice_hours: "0",
+  booking_max_days_ahead: "365",
+  booking_buffer_minutes: "0",
+  booking_slot_interval_minutes: "30",
+  booking_require_address_for_home_service: "true",
+  booking_request_limit_per_hour: "5",
+  booking_policy: "Please wait for SLP to confirm your appointment request.",
+  cancellation_policy: "Contact SLP directly if you need to cancel or reschedule.",
+  reschedule_policy: "Contact SLP directly to request a new appointment time.",
+  privacy_policy: "Your booking details are used only to manage and respond to your appointment request.",
+  terms_text: "Appointments are subject to confirmation by SLP.",
+  reminder_hours_before: "24",
+  email_from_address: "",
+  email_booking_received_subject: "We received your SLP appointment request",
+  email_booking_received_body: "Hello {{customer_name}}, we have received your appointment request for {{service_name}} on {{date}} at {{time}}. This is not confirmed yet. SLP will contact you shortly.",
+  email_booking_confirmed_subject: "Your SLP appointment is confirmed",
+  email_booking_confirmed_body: "Hello {{customer_name}}, your {{service_name}} appointment on {{date}} at {{time}} is confirmed. We look forward to seeing you.",
+  email_booking_cancelled_subject: "Update to your SLP appointment",
+  email_booking_cancelled_body: "Hello {{customer_name}}, your appointment request for {{date}} at {{time}} has been cancelled. Please contact SLP if you need assistance.",
+  email_reschedule_subject: "Your SLP appointment has been updated",
+  email_reschedule_body: "Hello {{customer_name}}, your appointment details have been updated. New date: {{date}}, new time: {{time}}.",
+  review_submission_enabled: "false",
   instagram_url: "",
   facebook_url: "",
   tiktok_url: "",
   x_url: "",
   nav_experience_label: "The experience",
   nav_experience_url: "/#experience",
-  nav_treatments_label: "Treatments",
+  nav_treatments_label: "Services",
   nav_treatments_url: "/services",
   nav_about_label: "About SLP",
   nav_about_url: "/#about",
@@ -35,12 +60,15 @@ export const SITE_DEFAULTS: Record<string, string> = {
   home_show_experience: "true",
   home_show_treatments: "true",
   home_show_quote: "true",
+  home_show_testimonials: "true",
+  testimonials_heading: "Kind words from our clients.",
+  testimonials_description: "A few words from people who have experienced SLP.",
   home_show_addons: "true",
   home_show_booking_cta: "true",
-  home_treatments_eyebrow: "FIND YOUR RESET",
+  home_treatments_eyebrow: "EXPLORE OUR SERVICES",
   home_treatments_heading: "Choose your",
   home_treatments_emphasis: "moment.",
-  home_treatments_link_label: "View all treatments",
+  home_treatments_link_label: "View all services",
   home_treatments_empty: "The treatment menu is being updated. Please contact SLP directly for current availability.",
   home_addons_link_label: "Explore add-ons",
   hero_eyebrow: "MASSAGE · BEAUTY · SELF-CARE",
@@ -164,6 +192,10 @@ export const SITE_SETTING_GROUPS = [
   { title: "Colours & appearance", description: "Change the website's main colours. Use six-digit hex colours, for example #59392c.", fields: [
     ["theme_primary","Primary brand colour","color"],["theme_background","Page background","color"],["theme_surface","Section background","color"],["theme_text","Main text colour","color"],["theme_accent","Accent colour","color"]
   ]},
+  { title: "Appointment rules", description: "Control booking availability, business hours, lead time, booking window and appointment policies. Enable scheduling only after setting your real hours.", fields: [
+    ["booking_schedule_enabled","Enforce configured appointment hours","checkbox"],["business_timezone","Business timezone (IANA)","text"],["business_hours_json","Weekly hours JSON (mon–sun)","textarea"],["booking_min_notice_hours","Minimum booking notice (hours)","number"],["booking_max_days_ahead","Maximum days ahead customers can book","number"],["booking_buffer_minutes","Buffer after each appointment (minutes)","number"],["booking_slot_interval_minutes","Appointment start interval (minutes)","number"],["booking_require_address_for_home_service","Require address for home-service bookings","checkbox"]
+  ]},
+  { title: "Business policies", description: "Edit the policy wording shown to customers. Review these before publishing.", fields: [["booking_policy","Booking policy","textarea"],["cancellation_policy","Cancellation policy","textarea"],["reschedule_policy","Rescheduling policy","textarea"],["privacy_policy","Privacy policy","textarea"],["terms_text","Terms and conditions","textarea"]] },
   { title: "Contact & business details", description: "These details are used in the header, booking page and footer.", fields: [
     ["phone_display","Phone number","text"],["email_display","Public email address","email"],["whatsapp_number","WhatsApp number (international digits)","text"],["service_area","Service area","text"],["business_address","Business address","textarea"],["booking_notice","Booking notice","textarea"],["instagram_url","Instagram profile URL","url"],["facebook_url","Facebook page URL","url"],["tiktok_url","TikTok profile URL","url"],["x_url","X profile URL","url"]
   ]},
@@ -173,7 +205,7 @@ export const SITE_SETTING_GROUPS = [
   { title: "Search & sharing", description: "The page title and description shown in search results and link previews.", fields: [
     ["seo_title","Website title","text"],["seo_description","Website description","textarea"]
   ]},
-  { title: "Homepage · Sections", description: "Choose which homepage sections appear, and edit the treatment section heading.", fields: [["home_show_intro","Show introduction section","checkbox"],["home_show_experience","Show experience section","checkbox"],["home_show_treatments","Show treatment preview section","checkbox"],["home_show_quote","Show quote section","checkbox"],["home_show_addons","Show add-ons feature section","checkbox"],["home_show_booking_cta","Show final booking prompt","checkbox"],["home_treatments_eyebrow","Treatments small heading","text"],["home_treatments_heading","Treatments heading","text"],["home_treatments_emphasis","Treatments emphasized heading","text"],["home_treatments_link_label","Treatments link label","text"],["home_treatments_empty","Empty treatment menu note","text"],["home_addons_link_label","Add-ons link label","text"]] },
+  { title: "Homepage · Sections", description: "Choose which homepage sections appear, and edit the treatment section heading.", fields: [["home_show_intro","Show introduction section","checkbox"],["home_show_experience","Show experience section","checkbox"],["home_show_treatments","Show treatment preview section","checkbox"],["home_show_quote","Show quote section","checkbox"],["home_show_testimonials","Show testimonials section","checkbox"],["testimonials_heading","Testimonials heading","text"],["testimonials_description","Testimonials introduction","textarea"],["home_show_addons","Show add-ons feature section","checkbox"],["home_show_booking_cta","Show final booking prompt","checkbox"],["home_treatments_eyebrow","Treatments small heading","text"],["home_treatments_heading","Treatments heading","text"],["home_treatments_emphasis","Treatments emphasized heading","text"],["home_treatments_link_label","Treatments link label","text"],["home_treatments_empty","Empty treatment menu note","text"],["home_addons_link_label","Add-ons link label","text"]] },
   { title: "Homepage · Hero", description: "The first section visitors see when they open the website.", fields: [
     ["hero_eyebrow","Small heading","text"],["hero_kicker","Intro line","text"],["hero_title_line1","Main heading · first line","text"],["hero_title_line2","Main heading · emphasized line","text"],["hero_description","Hero description","textarea"],["hero_image_url","Hero background image URL","url"],["hero_caption","Bottom caption","text"],["hero_vertical_label","Side label","text"]
   ]},
@@ -198,6 +230,7 @@ export const SITE_SETTING_GROUPS = [
   { title: "Booking page", description: "Change the booking page headings, helper text and confirmation wording.", fields: [
     ["booking_eyebrow","Small heading","text"],["booking_title_line1","Heading · first line","text"],["booking_title_line2","Heading · emphasized line","text"],["booking_description","Page description","textarea"],["booking_aside_eyebrow","Booking note heading","text"],["booking_aside_heading_line1","Booking note · first line","text"],["booking_aside_heading_line2","Booking note · second line","text"],["booking_aside_description","Booking note description","textarea"],["booking_submit_label","Submit button label","text"],["booking_legal","Privacy and confirmation note","textarea"],["booking_name_label","Name field label","text"],["booking_phone_label","Phone field label","text"],["booking_email_label","Email field label","text"],["booking_treatment_label","Treatment field label","text"],["booking_option_label","Treatment style field label","text"],["booking_addons_label","Add-ons heading","text"],["booking_date_label","Date field label","text"],["booking_time_label","Time field label","text"],["booking_location_label","Location field label","text"],["booking_address_label","Address field label","text"],["booking_notes_label","Notes field label","text"],["booking_estimate_label","Estimated total label","text"],["booking_choose_location","Location placeholder","text"],["booking_location_slp","SLP location option","text"],["booking_location_client","Customer location option","text"],["booking_location_discuss","Discuss location option","text"],["booking_whatsapp_label","WhatsApp link label","text"],["booking_contact_prompt","Contact prompt","text"]
   ]},
+  { title: "Customer email notifications", description: "Configure customer email wording. Sending requires the RESEND_API_KEY Worker secret and a verified sender address.", fields: [["email_from_address","Verified sender email address","email"],["email_booking_received_subject","Request received subject","text"],["email_booking_received_body","Request received message","textarea"],["email_booking_confirmed_subject","Appointment confirmed subject","text"],["email_booking_confirmed_body","Appointment confirmed message","textarea"],["email_booking_cancelled_subject","Appointment cancelled subject","text"],["email_booking_cancelled_body","Appointment cancelled message","textarea"],["email_reschedule_subject","Rescheduled appointment subject","text"],["email_reschedule_body","Rescheduled appointment message","textarea"],["reminder_hours_before","Reminder lead time (hours)","number"]] },
   { title: "Telegram booking alerts", description: "Send a private Telegram message when a customer submits a new booking request. The bot token is encrypted before it is stored; it is never displayed again.", fields: [
     ["telegram_chat_id","Telegram admin chat ID","text"]
   ]},

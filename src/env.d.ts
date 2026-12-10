@@ -26,6 +26,7 @@ interface Env {
   MEDIA?: R2MediaBucket;
   ADMIN_PASSWORD?: string;
   SESSION_SECRET?: string;
+  RESEND_API_KEY?: string;
 }
 
 declare module "cloudflare:workers" {
