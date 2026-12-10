@@ -60,4 +60,4 @@ Cloudflare D1 Time Travel is also available for point-in-time recovery. Keep the
 
 ## Deployment verification
 
-A release is not complete until the GitHub CI checks pass, the D1 migration is applied, the Worker deployment reaches 100% traffic, and the public booking journey plus authenticated admin operations are checked against production.
+Cloudflare Workers Builds is connected to the repository and deploys pushes to main. A release is not complete until GitHub CI passes, the D1 migration is applied, the new Worker version receives 100% traffic, and the public booking journey plus authenticated admin operations are checked against production. D1 migrations are applied separately with the Wrangler command above; the application deployment does not replace that step.
