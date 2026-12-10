@@ -8,6 +8,11 @@ const { title, description } = Astro.props;
 const settings = await getSiteSettings(env.DB);
 const pageTitle = title || settings.seo_title;
 const pageDescription = description || settings.seo_description;
+const headingFonts = ["Playfair Display","Cormorant Garamond","DM Serif Display","Libre Baskerville","Lora"];
+const bodyFonts = ["DM Sans","Inter","Lato","Montserrat","Open Sans"];
+const headingFont = headingFonts.includes(settings.heading_font) ? settings.heading_font : "Playfair Display";
+const bodyFont = bodyFonts.includes(settings.body_font) ? settings.body_font : "DM Sans";
+const fontHref = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(bodyFont).replace(/%20/g, "+") + "&family=" + encodeURIComponent(headingFont).replace(/%20/g, "+") + "&display=swap";
 const imageValue = (value: string) => value && (value.startsWith("/") && !value.startsWith("//") || /^https:\/\//i.test(value)) ? value : "";
 const cssImage = (value: string) => imageValue(value) ? `url("${imageValue(value).replace(/["\\\\]/g, "")}")` : "none";
 const bodyStyle = [
@@ -16,6 +21,8 @@ const bodyStyle = [
   `--cream:${settings.theme_surface}`,
   `--ink:${settings.theme_text}`,
   `--sage:${settings.theme_accent}`,
+  `--serif:'${headingFont}',Georgia,serif`,
+  `--sans:'${bodyFont}',Arial,sans-serif`,
   `--hero-image:${cssImage(settings.hero_image_url)}`,
   `--experience-image:${cssImage(settings.experience_image_url)}`,
   `--addons-image:${cssImage(settings.home_addons_image_url)}`
@@ -35,7 +42,7 @@ const bodyStyle = [
     <link rel="preconnect" href="https://images.unsplash.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href={fontHref} rel="stylesheet" />
     <title>{pageTitle}</title>
   </head>
   <body style={bodyStyle}>
