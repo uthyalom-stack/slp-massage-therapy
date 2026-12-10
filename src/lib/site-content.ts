@@ -54,7 +54,7 @@ export const SITE_DEFAULTS: Record<string, string> = {
   nav_treatments_label: "Services",
   nav_treatments_url: "/services",
   nav_about_label: "About SLP",
-  nav_about_url: "/#about",
+  nav_about_url: "/about",
   nav_book_label: "Book a session",
   seo_title: "SLP Massage Therapy | Massage, Beauty & Self-care",
   seo_description: "Bespoke massage experiences designed to help you relax, restore and reconnect with yourself.",
@@ -106,10 +106,10 @@ export const SITE_DEFAULTS: Record<string, string> = {
   home_addons_image_url: "https://images.unsplash.com/photo-1600334129128-685c5582fd35?auto=format&fit=crop&w=1400&q=85",
   home_addons_note: "Oils, candles & massage tools",
   creator_enabled: "false",
-  creator_eyebrow: "A LITTLE MORE OF SLP",
-  creator_heading_line1: "Wellness is one part",
-  creator_heading_line2: "of the story.",
-  creator_description: "Find SLP beyond the studio and explore her public updates and personal creative world.",
+  creator_eyebrow: "INDEPENDENT CREATOR · 18+",
+  creator_heading_line1: "Another side of",
+  creator_heading_line2: "SLP.",
+  creator_description: "SLP also has an independent adult creator presence. That side of her work lives on external platforms and is separate from massage appointments. External creator links are intended for adults aged 18 and over.",
   creator_link1_label: "Visit the public profile",
   creator_link1_url: "",
   creator_link2_label: "More from SLP",
@@ -221,7 +221,7 @@ export const SITE_SETTING_GROUPS = [
   { title: "Homepage · Quote & extras", description: "The quote and add-on feature section.", fields: [
     ["quote_line1","Quote · first line","text"],["quote_line2","Quote · emphasized line","text"],["quote_eyebrow","Quote caption","text"],["home_addons_eyebrow","Add-ons small heading","text"],["home_addons_heading","Add-ons heading","text"],["home_addons_emphasis","Add-ons emphasized heading","text"],["home_addons_description","Add-ons description","textarea"],["home_addons_image_url","Add-ons image URL","url"],["home_addons_note","Add-ons image caption","text"]
   ]},
-  { title: "Homepage · Optional creator section", description: "This section is hidden by default. Enable it only if you want it on the public homepage.", fields: [
+  { title: "Homepage · Optional creator section", description: "Optional, separate 18+ creator profile. Links lead to external platforms; adult material is not hosted in the massage booking journey. Enable only with the owner’s approval and add verified profile URLs.", fields: [
     ["creator_enabled","Show creator section","checkbox"],["creator_eyebrow","Small heading","text"],["creator_heading_line1","Heading · first line","text"],["creator_heading_line2","Heading · second line","text"],["creator_description","Description","textarea"],["creator_link1_label","First link label","text"],["creator_link1_url","First link URL","url"],["creator_link2_label","Second link label","text"],["creator_link2_url","Second link URL","url"]
   ]},
   { title: "Homepage · Booking call-to-action", description: "The final booking prompt on the homepage.", fields: [
