@@ -5,7 +5,7 @@ import { env } from "cloudflare:workers";
 let treatments: Array<{id:string;name:string;duration_minutes:number;price_ngn:number;description:string;category_name:string}> = [];
 try {
   if (env.DB) {
-    const rows = await env.DB.prepare("SELECT s.id, s.name, s.duration_minutes, s.price_ngn, s.description, c.name AS category_name FROM services s LEFT JOIN service_categories c ON c.id = s.category_id WHERE s.active = 1 ORDER BY s.sort_order, s.name LIMIT 6").all();
+    const rows = await env.DB.prepare("SELECT s.id, s.name, s.duration_minutes, s.price_ngn, s.description, c.name AS category_name FROM services s JOIN service_categories c ON c.id = s.category_id AND c.active = 1 WHERE s.active = 1 ORDER BY s.sort_order, s.name LIMIT 6").all();
     treatments = rows.results as typeof treatments;
   }
 } catch { /* The rest of the homepage remains available if D1 is temporarily unavailable. */ }
