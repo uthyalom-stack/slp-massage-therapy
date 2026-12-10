@@ -1,12 +1,12 @@
 # SLP Massage Therapy
 
-A lightweight, mobile-first website for SLP Massage Therapy, built with Astro and Cloudflare Workers.
+A lightweight, mobile-first website concept for SLP Massage Therapy, built with Astro and Cloudflare Workers.
 
 ## Stack
 - Astro 6 + TypeScript
-- Cloudflare Workers (Astro Cloudflare adapter)
-- Cloudflare D1 for booking requests and site content
-- Static assets for the initial photography; no R2 dependency
+- Cloudflare Workers using the official Astro adapter
+- Cloudflare D1 for appointment requests and editable site data
+- Static image assets initially; no R2 dependency
 
 ## Local development
 ```bash
@@ -21,12 +21,27 @@ npm run build
 npm run preview
 ```
 
-## Cloudflare setup
-1. Create a D1 database named `slp-massage-db`.
-2. Add its database ID to `wrangler.jsonc` under the `DB` binding.
-3. Apply the schema: `npm run db:migrate:local` locally, or `npm run db:migrate:remote` for the production database.
-4. Set `BOOKING_NOTIFY_EMAIL` only if an email provider is added later. The first release sends booking requests to the admin dashboard and offers WhatsApp contact; it does not claim that email or WhatsApp notifications were sent automatically.
-5. Set the admin password hash and session secret as Worker secrets before enabling the admin dashboard.
+## Cloudflare resources
+The D1 database `slp-massage-db` has been created in the connected Cloudflare account and is bound as `DB` in `wrangler.jsonc`.
+
+Apply schema changes:
+```bash
+npm run db:migrate:local
+npm run db:migrate:remote
+```
+
+The first migration is idempotent and the initial service rows have already been seeded in the D1 database.
+
+## Admin access
+The private dashboard is at `/admin`. Before deploying a live admin login, set two Worker secrets:
+```bash
+npx wrangler secret put ADMIN_PASSWORD
+npx wrangler secret put SESSION_SECRET
+```
+Use a unique, strong admin password and a separate random session secret (for example, generate one locally with `openssl rand -hex 32`). Do not commit either value. Admin login remains unavailable until both secrets are configured.
+
+## Booking behavior
+Appointment requests are stored in D1 and remain pending until SLP confirms them. The form offers WhatsApp as a direct alternative. It does not claim to send automatic WhatsApp or email notifications.
 
 ## Demo-content note
-Service descriptions and prices are based on the supplied SLP price-list artwork. The business should confirm all details before launch. Photography is temporary licensed/editorial placeholder imagery and must be replaced with approved brand assets before public production use.
+The treatment names, options, durations, prices and contact details are based on the supplied SLP promotional artwork. SLP should confirm them before launch. Photography is temporary remote editorial imagery and must be replaced with brand-approved or properly licensed assets before public production use. The SLP wordmark is a text-based placeholder pending the original logo asset.
