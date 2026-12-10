@@ -8,7 +8,7 @@ let addons: Array<{id:string;name:string;description:string;price_ngn:number}> =
 try {
   if (env.DB) {
     const [serviceRows, addonRows] = await Promise.all([
-      env.DB.prepare("SELECT id, name, duration_minutes, price_ngn, options_json FROM services s JOIN service_categories c ON c.id = s.category_id AND c.active = 1 WHERE s.active = 1 ORDER BY s.sort_order, s.name").all(),
+      env.DB.prepare("SELECT s.id, s.name, s.duration_minutes, s.price_ngn, s.options_json FROM services s JOIN service_categories c ON c.id = s.category_id AND c.active = 1 WHERE s.active = 1 ORDER BY s.sort_order, s.name").all(),
       env.DB.prepare("SELECT id, name, description, price_ngn FROM add_ons WHERE active = 1 ORDER BY sort_order, name").all()
     ]);
     services = serviceRows.results.map((row) => { let options:string[]=[]; try { const parsed=JSON.parse(String(row.options_json || "[]")); if(Array.isArray(parsed)) options=parsed.filter((v):v is string=>typeof v==="string"); } catch {} return {...row,options} as typeof services[number]; });
