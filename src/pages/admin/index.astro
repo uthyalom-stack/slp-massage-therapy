@@ -273,10 +273,12 @@ $("#editor-form")?.addEventListener("submit", async (event) => {
       form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>("[data-setting]").forEach((input) => {
         settings[input.dataset.setting || ""] = input instanceof HTMLInputElement && input.type === "checkbox" ? input.checked : input.value;
       });
+      const telegramToken = $("#telegram-token") as HTMLInputElement | null;
+      const clearTelegram = $("#telegram-token-clear") as HTMLInputElement | null;
       const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
       if (submit) { submit.disabled = true; submit.textContent = "Saving settings…"; }
       const status = $("#settings-save-status"); if (status) status.textContent = "Saving your website settings…";
-      try { const result = await request("/api/admin/settings", "PUT", { settings }); if (status) status.textContent = result.message || "Settings saved."; message("Website settings saved."); await loadSettings(); }
+      try { const result = await request("/api/admin/settings", "PUT", { settings, telegramBotToken: telegramToken?.value || "", clearTelegramBotToken: !!clearTelegram?.checked }); if (status) status.textContent = result.message || "Settings saved."; message("Website settings saved."); if (telegramToken) telegramToken.value = ""; if (clearTelegram) clearTelegram.checked = false; await loadSettings(); }
       catch (error) { if (status) status.textContent = error instanceof Error ? error.message : "Could not save settings."; message(error instanceof Error ? error.message : "Could not save settings."); }
       finally { if (submit) { submit.disabled = false; submit.textContent = "Save all website settings ↗"; } }
     });
