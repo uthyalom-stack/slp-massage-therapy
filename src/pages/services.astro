@@ -44,13 +44,13 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
       {categories.length === 0 && <div class="menu-empty">The treatment menu is being updated. Please contact SLP directly for current availability.</div>}
       <p class="fine-print">{settings.service_price_note}</p>
     </section>
-    <section class="modalities section-pad" id="massage-styles">
-      <div class="section-heading"><div><p class="eyebrow">THE ART OF TOUCH</p><h2>{settings.modalities_heading}</h2></div></div>
+    {settings.services_show_modalities === "true" && <section class="modalities section-pad" id="massage-styles">
+      <div class="section-heading"><div><p class="eyebrow">{settings.modalities_eyebrow}</p><h2>{settings.modalities_heading}</h2></div></div>
       <p class="modalities-intro">{settings.modalities_description}</p>
       <div class="modality-grid"><article><span>01</span><h3>{settings.modality1_title}</h3><p>{settings.modality1_description}</p></article><article><span>02</span><h3>{settings.modality2_title}</h3><p>{settings.modality2_description}</p></article><article><span>03</span><h3>{settings.modality3_title}</h3><p>{settings.modality3_description}</p></article><article><span>04</span><h3>{settings.modality4_title}</h3><p>{settings.modality4_description}</p></article></div>
-    </section>
-    <section class="addons-detail section-pad" id="add-ons"><div><p class="eyebrow">{settings.home_addons_eyebrow}</p><h2>{settings.services_addons_heading} <em>{settings.services_addons_emphasis}</em></h2><p>{settings.services_addons_description}</p></div><div class="addon-price-list">{addons.map((addon) => <div><span>{addon.name}<small>{addon.description}</small></span><strong>{money(addon.price_ngn)}</strong></div>)}{addons.length === 0 && <p class="menu-empty">No add-ons are currently listed.</p>}</div></section>
-    <section class="booking-cta section-pad"><p class="eyebrow">{settings.home_booking_eyebrow}</p><h2>{settings.services_booking_heading1}<br /><em>{settings.services_booking_heading2}</em></h2><a class="button button-dark" href="/book">{settings.services_booking_button} ↗</a></section>
+    </section>}
+    {settings.services_show_addons === "true" && <section class="addons-detail section-pad" id="add-ons"><div><p class="eyebrow">{settings.services_addons_eyebrow}</p><h2>{settings.services_addons_heading} <em>{settings.services_addons_emphasis}</em></h2><p>{settings.services_addons_description}</p></div><div class="addon-price-list">{addons.map((addon) => <div><span>{addon.name}<small>{addon.description}</small></span><strong>{money(addon.price_ngn)}</strong></div>)}{addons.length === 0 && <p class="menu-empty">No add-ons are currently listed.</p>}</div></section>}
+    {settings.services_show_booking_cta === "true" && <section class="booking-cta section-pad"><p class="eyebrow">{settings.services_booking_eyebrow}</p><h2>{settings.services_booking_heading1}<br /><em>{settings.services_booking_heading2}</em></h2><a class="button button-dark" href="/book">{settings.services_booking_button} ↗</a></section>}
   </main>
   <SiteFooter />
   <style>
