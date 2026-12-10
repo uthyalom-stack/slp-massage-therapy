@@ -57,5 +57,5 @@ INSERT OR IGNORE INTO site_settings (key, value) VALUES
 ('phone_display', '0812 270 1228'),
 ('email_display', 'slpmassage@yahoo.com'),
 ('whatsapp_number', '2348122701228'),
-('service_area', 'Lagos, Nigeria'),
+('service_area', 'To be confirmed'),
 ('booking_notice', 'Appointments are requests until SLP confirms your preferred time.');
