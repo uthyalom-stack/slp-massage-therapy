@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import { isAdminRequest } from "@/lib/admin-auth";
 import { SITE_DEFAULTS } from "@/lib/site-content";
+import { encryptTelegramToken } from "@/lib/telegram";
 
 export const prerender = false;
 
@@ -17,7 +18,8 @@ export const GET: APIRoute = async ({ request }) => {
   ]);
   const settings = { ...SITE_DEFAULTS };
   for (const row of rows.results) if (row.key in settings) settings[row.key] = String(row.value ?? "");
-  return Response.json({ settings, system: secrets }, { headers: { "cache-control": "no-store" } });
+  const telegramToken = rows.results.find((row) => row.key === "telegram_bot_token_encrypted")?.value;
+  return Response.json({ settings, system: { ...secrets, telegramBotToken: !!telegramToken, telegramChatId: !!settings.telegram_chat_id } }, { headers: { "cache-control": "no-store" } });
 };
 
 export const PUT: APIRoute = async ({ request }) => {
@@ -25,7 +27,7 @@ export const PUT: APIRoute = async ({ request }) => {
   if (!env.DB) return Response.json({ message: "Database is not connected." }, { status: 503 });
   const origin = request.headers.get("origin");
   if (origin && origin !== new URL(request.url).origin) return Response.json({ message: "Request rejected." }, { status: 403 });
-  let body: { settings?: Record<string, unknown> };
+  let body: { settings?: Record<string, unknown>; telegramBotToken?: unknown; clearTelegramBotToken?: boolean };
   try { body = await request.json() as { settings?: Record<string, unknown> }; }
   catch { return Response.json({ message: "Invalid settings request." }, { status: 400 }); }
   if (!body.settings || typeof body.settings !== "object" || Array.isArray(body.settings)) return Response.json({ message: "No settings were supplied." }, { status: 400 });
@@ -42,10 +44,21 @@ export const PUT: APIRoute = async ({ request }) => {
     if (key === "whatsapp_number" && value && !/^\+?[0-9]{8,16}$/.test(value.replace(/[\s()-]/g, ""))) return Response.json({ message: "Enter the WhatsApp number using international digits." }, { status: 400 });
     entries.push([key, value]);
   }
+  const telegramToken = typeof body.telegramBotToken === "string" ? body.telegramBotToken.trim() : "";
+  if (telegramToken && (telegramToken.length > 200 || !/^\d{5,15}:[A-Za-z0-9_-]{20,}$/.test(telegramToken))) return Response.json({ message: "Enter a valid Telegram bot token from BotFather." }, { status: 400 });
+  if (body.clearTelegramBotToken === true) entries.push(["telegram_bot_token_encrypted", ""]);
+  if (telegramToken) {
+    if (!env.SESSION_SECRET) return Response.json({ message: "SESSION_SECRET is required before Telegram credentials can be saved securely." }, { status: 503 });
+    try { entries.push(["telegram_bot_token_encrypted", await encryptTelegramToken(telegramToken, env.SESSION_SECRET)]); }
+    catch { return Response.json({ message: "The Telegram bot token could not be protected. Please try again." }, { status: 500 }); }
+  }
+  const chatId = entries.find(([key]) => key === "telegram_chat_id")?.[1] || "";
+  if (chatId && !/^-?\d{1,25}$/.test(chatId) && !/^@[A-Za-z0-9_]{5,}$/.test(chatId)) return Response.json({ message: "Enter a numeric Telegram chat ID or a public channel username beginning with @." }, { status: 400 });
   if (!entries.length) return Response.json({ message: "No recognised settings were supplied." }, { status: 400 });
   try {
     const statements = entries.map(([key,value]) => env.DB!.prepare("INSERT INTO site_settings (key, value, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP").bind(key,value));
     await env.DB.batch(statements);
+    if (body.clearTelegramBotToken === true && !telegramToken) await env.DB.prepare("DELETE FROM site_settings WHERE key = ?").bind("telegram_bot_token_encrypted").run();
     return Response.json({ message: "Website settings saved. The public website now uses your changes.", saved: entries.length }, { headers: { "cache-control": "no-store" } });
   } catch {
     return Response.json({ message: "We couldn't save the website settings. Please try again." }, { status: 500 });
