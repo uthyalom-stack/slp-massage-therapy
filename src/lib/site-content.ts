@@ -14,6 +14,7 @@ export const SITE_DEFAULTS: Record<string, string> = {
   phone_display: "0812 270 1228",
   email_display: "slpmassage@yahoo.com",
   whatsapp_number: "2348122701228",
+  telegram_chat_id: "",
   service_area: "To be confirmed",
   business_address: "",
   booking_notice: "Appointments are requests until SLP confirms your preferred time.",
@@ -196,6 +197,9 @@ export const SITE_SETTING_GROUPS = [
   ]},
   { title: "Booking page", description: "Change the booking page headings, helper text and confirmation wording.", fields: [
     ["booking_eyebrow","Small heading","text"],["booking_title_line1","Heading · first line","text"],["booking_title_line2","Heading · emphasized line","text"],["booking_description","Page description","textarea"],["booking_aside_eyebrow","Booking note heading","text"],["booking_aside_heading_line1","Booking note · first line","text"],["booking_aside_heading_line2","Booking note · second line","text"],["booking_aside_description","Booking note description","textarea"],["booking_submit_label","Submit button label","text"],["booking_legal","Privacy and confirmation note","textarea"],["booking_name_label","Name field label","text"],["booking_phone_label","Phone field label","text"],["booking_email_label","Email field label","text"],["booking_treatment_label","Treatment field label","text"],["booking_option_label","Treatment style field label","text"],["booking_addons_label","Add-ons heading","text"],["booking_date_label","Date field label","text"],["booking_time_label","Time field label","text"],["booking_location_label","Location field label","text"],["booking_address_label","Address field label","text"],["booking_notes_label","Notes field label","text"],["booking_estimate_label","Estimated total label","text"],["booking_choose_location","Location placeholder","text"],["booking_location_slp","SLP location option","text"],["booking_location_client","Customer location option","text"],["booking_location_discuss","Discuss location option","text"],["booking_whatsapp_label","WhatsApp link label","text"],["booking_contact_prompt","Contact prompt","text"]
+  ]},
+  { title: "Telegram booking alerts", description: "Send a private Telegram message when a customer submits a new booking request. The bot token is encrypted before it is stored; it is never displayed again.", fields: [
+    ["telegram_chat_id","Telegram admin chat ID","text"]
   ]},
   { title: "Footer", description: "The closing brand statement and footer links.", fields: [
     ["footer_tagline","Footer tagline","text"],["footer_copyright","Footer closing line","text"],["footer_link1_label","Link one label","text"],["footer_link1_url","Link one URL","text"],["footer_link2_label","Link two label","text"],["footer_link2_url","Link two URL","text"],["footer_link3_label","Link three label","text"],["footer_link3_url","Link three URL","text"]

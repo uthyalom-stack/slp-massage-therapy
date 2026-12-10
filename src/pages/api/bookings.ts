@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
+import { notifyTelegramBooking } from "@/lib/telegram";
 
 export const prerender = false;
 const allowedLocations = new Set(["home", "client_location", "discuss"]);
@@ -41,9 +42,17 @@ export const POST: APIRoute = async ({ request }) => {
       addonTotal = result.results.reduce((sum, item) => sum + Number(item.price_ngn), 0);
       addonNames = result.results.map((item) => String(item.name));
     }
+    const bookingId = crypto.randomUUID();
     await env.DB.prepare(
       "INSERT INTO bookings (id, customer_name, phone, email, service_id, preferred_date, preferred_time, location_type, address, notes, treatment_option, addon_ids_json, addon_total_ngn, service_name_snapshot, service_price_snapshot, service_duration_snapshot, addon_names_snapshot) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
-    ).bind(crypto.randomUUID(), name, phone, email || null, service, date, time, location, address || null, notes || null, option, JSON.stringify(addonIds), addonTotal, treatment.name, Number(treatment.price_ngn), Number(treatment.duration_minutes), addonNames.join(", ")).run();
+    ).bind(bookingId, name, phone, email || null, service, date, time, location, address || null, notes || null, option, JSON.stringify(addonIds), addonTotal, treatment.name, Number(treatment.price_ngn), Number(treatment.duration_minutes), addonNames.join(", ")).run();
+    await notifyTelegramBooking(env.DB, env.SESSION_SECRET || "", {
+      customerName: name, phone, email, serviceName: treatment.name, option,
+      addons: addonNames, servicePrice: Number(treatment.price_ngn), addonTotal,
+      date, time,
+      location: location === "home" ? "At SLP's location" : location === "client_location" ? "At customer's location" : "To be discussed",
+      address, notes
+    });
     return Response.json({ message: "Your appointment request has been received. SLP will contact you to confirm your preferred time and location." }, { status: 201 });
   } catch {
     return Response.json({ message: "We couldn't save your request just now. Please contact SLP on WhatsApp instead." }, { status: 500 });
