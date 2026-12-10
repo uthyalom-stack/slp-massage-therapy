@@ -1,5 +1,7 @@
 PRAGMA foreign_keys = ON;
 
+ALTER TABLE bookings ADD COLUMN reminder_sent_at TEXT;
+
 CREATE TABLE IF NOT EXISTS customers (
   id TEXT PRIMARY KEY,
   phone_normalized TEXT NOT NULL UNIQUE,
