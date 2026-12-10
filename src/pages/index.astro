@@ -21,7 +21,7 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
       <p class="eyebrow light">{settings.hero_eyebrow}</p><p class="hero-kicker">{settings.hero_kicker}</p><h1>{settings.hero_title_line1}<br /><em>{settings.hero_title_line2}</em></h1>
       <p class="hero-copy">{settings.hero_description}</p>
       <div class="hero-actions"><a class="button button-light" href="/book">{settings.nav_book_label} <span>↗</span></a><a class="text-link light-link" href="/services">{settings.nav_treatments_label} <span>→</span></a></div>
-    </div><div class="hero-caption"><span>SLP MASSAGE THERAPY</span><span>{settings.hero_caption}</span></div><div class="hero-vertical">{settings.hero_vertical_label}</div></section>
+    </div><div class="hero-caption"><span>{settings.business_name}</span><span>{settings.hero_caption}</span></div><div class="hero-vertical">{settings.hero_vertical_label}</div></section>
     {settings.home_show_intro === "true" && <section class="intro section-pad" id="about"><div class="intro-label"><span class="eyebrow">{settings.intro_eyebrow}</span><span class="line"></span></div><div class="intro-grid">
       <h2>{settings.intro_heading_line1}<br /><em>{settings.intro_heading_emphasis}</em></h2><div class="intro-copy"><p>{settings.intro_body1}</p><p>{settings.intro_body2}</p><a class="text-link" href={settings.nav_experience_url}>{settings.intro_link_label} <span>↗</span></a></div>
     </div></section>}
