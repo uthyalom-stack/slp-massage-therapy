@@ -12,8 +12,18 @@ interface D1Database {
   batch<T = unknown>(statements: D1PreparedStatement[]): Promise<T[]>;
 }
 
+interface R2MediaObject {
+  body: ReadableStream;
+  httpMetadata?: { contentType?: string; cacheControl?: string };
+  httpEtag?: string;
+}
+interface R2MediaBucket {
+  put(key: string, value: Uint8Array, options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }): Promise<unknown>;
+  get(key: string): Promise<R2MediaObject | null>;
+}
 interface Env {
   DB?: D1Database;
+  MEDIA?: R2MediaBucket;
   ADMIN_PASSWORD?: string;
   SESSION_SECRET?: string;
 }
