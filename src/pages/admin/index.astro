@@ -16,7 +16,7 @@ Astro.response.headers.set("cache-control", "no-store");
       <section class="admin-app">
 <header class="admin-topbar"><div class="topbar-left">
 <button type="button" id="mobile-menu-toggle" class="topbar-icon mobile-only" aria-label="Open navigation" aria-expanded="false"><svg class="topbar-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-<button type="button" id="sidebar-toggle" class="topbar-icon desktop-only" aria-label="Collapse navigation" aria-pressed="false"><svg class="topbar-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/></svg></button>
+
 <a class="topbar-brand" href="/admin">{logoUrl ? <img src={logoUrl} alt={settings.business_name} /> : <span class="topbar-brand-mark">{settings.brand_short_name}</span>}<span><strong>{settings.business_name}</strong><small>ADMIN WORKSPACE</small></span></a></div>
 <div class="topbar-actions"><span class="topbar-context">Administrator workspace</span>
 <div class="notification-wrap"><button type="button" id="notifications-toggle" class="topbar-icon notification-toggle" aria-label="Notifications" aria-expanded="false"><svg class="topbar-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span id="notification-count" class="notification-count" hidden>0</span></button><div id="notifications-popover" class="notifications-popover" hidden><div class="notification-heading"><strong>New booking requests</strong><span id="notification-heading-count">0</span></div><div id="notification-list" class="notification-list"><p class="empty">No pending requests.</p></div><button type="button" id="notification-view-all" class="notification-view-all">View all bookings →</button></div></div>
@@ -104,6 +104,34 @@ Astro.response.headers.set("cache-control", "no-store");
 @media(max-width:760px){.catalog-list-row,.category-list-row{grid-template-columns:minmax(0,1fr) auto;gap:9px 12px;padding:14px}.catalog-list-row .service-identity,.catalog-list-row .catalog-item-main{grid-column:1;grid-row:1}.catalog-list-row>.category-chip,.catalog-list-row>.category-mark{grid-column:1;grid-row:2}.catalog-list-row>.catalog-meta{grid-column:2;grid-row:1;text-align:right}.catalog-list-row>.catalog-price{grid-column:1;grid-row:3}.catalog-list-row>.service-status{grid-column:2;grid-row:2;justify-self:end}.catalog-list-row>.catalog-row-action{grid-column:1;grid-row:4}.catalog-list-row>.catalog-visibility{grid-column:2;grid-row:4;justify-self:end}.category-list-row .category-mark{grid-column:1;grid-row:1}.category-list-row .catalog-item-main{grid-column:2;grid-row:1}.category-list-row .catalog-meta:nth-of-type(1){grid-column:1;grid-row:2;text-align:left}.category-list-row .catalog-meta:nth-of-type(2){grid-column:2;grid-row:2;text-align:right}.category-list-row .service-status{grid-column:1;grid-row:3;justify-self:start}.category-list-row .catalog-row-action{grid-column:1;grid-row:4}.category-list-row .catalog-visibility{grid-column:2;grid-row:4;justify-self:end}}
 
 @media(max-width:760px){.service-list-row>.service-identity{grid-column:1/-1;grid-row:1}.service-list-row>.category-chip{grid-column:1;grid-row:2}.service-list-row>.catalog-meta:nth-child(3){grid-column:2;grid-row:2;text-align:right}.service-list-row>.catalog-price{grid-column:1;grid-row:3}.service-list-row>.catalog-meta:nth-child(5){grid-column:2;grid-row:3;text-align:right}.service-list-row>.service-status{grid-column:1;grid-row:4;justify-self:start}.service-list-row>.catalog-row-action{grid-column:1;grid-row:5}.service-list-row>.catalog-visibility{grid-column:2;grid-row:5;justify-self:end}.category-list-row>.catalog-meta:nth-child(3){grid-column:1;grid-row:2;text-align:left}.category-list-row>.catalog-meta:nth-child(4){grid-column:2;grid-row:2;text-align:right}}
+
+/* Individual selectable management cards: the list identifies an item; its editor contains the full record. */
+.management-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:18px}
+.management-card{position:relative;display:flex;flex-direction:column;min-width:0;min-height:225px;padding:18px;border:1px solid #e8dfd4;border-radius:13px;background:#fffdfa;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.management-card:hover,.management-card:focus-visible{transform:translateY(-2px);border-color:#c8ad94;box-shadow:0 10px 24px #33261c0c;outline:none}
+.management-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.management-card-top .category-mark{width:44px;height:44px}
+.management-card-copy{min-width:0}
+.management-card-kicker{margin:0 0 6px;color:#9a8069;font-size:8px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.management-card-copy h3{margin:0 0 6px;color:#332a24;font:500 20px var(--serif);overflow-wrap:anywhere}
+.management-card-copy>p:last-child{margin:0;color:#8e8175;font-size:10px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.management-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:auto;padding:15px 0 12px;color:#817366;font-size:9px}
+.management-card-meta strong{margin-left:auto;color:#47372b;font:500 17px var(--serif)}
+.management-card-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #eee6dd;padding-top:12px;color:#795b43;font-size:9px;font-weight:700}
+.management-card-footer span:last-child{font-size:14px}
+.management-visibility{align-self:flex-start;margin-top:10px;padding:0;border:0;background:transparent;color:#9a7860;font:600 9px var(--sans);cursor:pointer}
+.management-visibility:hover{text-decoration:underline}
+.service-management-card .management-card-top{align-items:flex-start}
+.service-management-card .service-thumb{width:54px;height:54px;border-radius:12px}
+.management-card .service-status{flex-shrink:0}
+.category-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.category-management-card{min-height:210px}
+.category-management-card .management-card-meta{justify-content:space-between}
+.category-management-card .management-card-meta span:last-child{margin-left:auto}
+.service-result-count{padding:12px 18px;margin:0;color:#9b8e82;font-size:9px;border-top:1px solid #f0e8df}
+@media(max-width:1100px){.management-card-grid,.category-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.management-card-grid,.category-card-grid{grid-template-columns:1fr;padding:12px}.management-card{min-height:0;padding:16px}.management-card-copy h3{font-size:19px}.management-card-meta{padding:12px 0 10px}}
+@media(max-width:390px){.management-card-meta{gap:7px}.management-card-meta strong{font-size:15px}}
 </style>
   <script>
     const loginForm = document.querySelector<HTMLFormElement>("#login-form");
@@ -192,9 +220,9 @@ Astro.response.headers.set("cache-control", "no-store");
         const category = catalog.categories.find((cat) => cat.id === item.category_id);
         const image = item.image_url ? `<img class="service-thumb-image" src="${escapeHtml(item.image_url)}" alt="" loading="lazy" />` : `<span class="service-thumb-fallback">SLP</span>`;
         let options: string[] = []; try { const parsed=JSON.parse(item.options_json || "[]"); if(Array.isArray(parsed)) options=parsed.filter((v):v is string=>typeof v==="string"); } catch {}
-        return `<article class="catalog-list-row service-list-row" role="button" tabindex="0" data-edit="treatment" data-id="${escapeHtml(item.id)}" aria-label="Edit ${escapeHtml(item.name)}"><div class="service-identity"><div class="service-thumb">${image}</div><div><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.tagline || category?.name || "Service details")}</small></div></div><span class="category-chip">${escapeHtml(category?.name || "Uncategorised")}</span><span class="catalog-meta">${Number(item.duration_minutes)} min</span><strong class="catalog-price">${money(item.price_ngn)}</strong><span class="catalog-meta">${options.length ? options.length + " options" : "No options"}</span><span class="service-status ${item.active ? "active" : "hidden"}">${item.active ? "Active" : "Hidden"}</span><span class="catalog-row-action">Edit <span aria-hidden="true">→</span></span><button class="catalog-visibility" type="button" data-toggle="treatment" data-id="${escapeHtml(item.id)}" data-active="${item.active ? "1" : "0"}" aria-label="${item.active ? "Hide" : "Publish"} ${escapeHtml(item.name)}">${item.active ? "Hide" : "Publish"}</button></article>`;
+        return `<article class="management-card service-management-card" role="button" tabindex="0" data-edit="treatment" data-id="${escapeHtml(item.id)}" aria-label="Open ${escapeHtml(item.name)} details"><div class="management-card-top"><div class="service-thumb">${image}</div><span class="service-status ${item.active ? "active" : "hidden"}">${item.active ? "Active" : "Hidden"}</span></div><div class="management-card-copy"><p class="management-card-kicker">${escapeHtml(category?.name || "Uncategorised")}</p><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.tagline || "Manage this service and its booking details.")}</p></div><div class="management-card-meta"><span>${Number(item.duration_minutes)} min</span><span>${options.length ? options.length + " booking options" : "No options"}</span><strong>${money(item.price_ngn)}</strong></div><div class="management-card-footer"><span>View and edit service</span><span aria-hidden="true">↗</span></div><button class="management-visibility" type="button" data-toggle="treatment" data-id="${escapeHtml(item.id)}" data-active="${item.active ? "1" : "0"}" aria-label="${item.active ? "Hide" : "Publish"} ${escapeHtml(item.name)}">${item.active ? "Hide from website" : "Publish to website"}</button></article>`;
       }).join("");
-      list.innerHTML = services.length ? `<div class="catalog-list service-catalog-list">${rows}</div><p class="service-result-count">Showing ${services.length} of ${catalog.services.length} services</p>` : `<div class="service-empty"><span>✳</span><h3>${catalog.services.length ? "No matching services" : "Your service catalogue is empty"}</h3><p>${catalog.services.length ? "Try changing the search or filters." : "Create your first service and add its category, duration, price, image and customer options."}</p>${catalog.services.length ? "" : '<button type="button" class="primary-button" data-new="treatment">＋ Add New Service</button>'}</div>`;
+      list.innerHTML = services.length ? `<div class="management-card-grid service-card-grid">${rows}</div><p class="service-result-count">Showing ${services.length} of ${catalog.services.length} services</p>` : `<div class="service-empty"><span>✳</span><h3>${catalog.services.length ? "No matching services" : "Your service catalogue is empty"}</h3><p>${catalog.services.length ? "Try changing the search or filters." : "Create your first service and add its category, duration, price, image and customer options."}</p>${catalog.services.length ? "" : '<button type="button" class="primary-button" data-new="treatment">＋ Add New Service</button>'}</div>`;
     }
     function renderCatalog() {
       const cats = catalog.categories || [], services = catalog.services || [], addons = catalog.addons || [];
@@ -209,9 +237,9 @@ Astro.response.headers.set("cache-control", "no-store");
       });
       const categoryRows = visibleCategories.map((cat) => {
         const serviceCount = services.filter((item) => item.category_id === cat.id).length;
-        return `<article class="catalog-list-row category-list-row" role="button" tabindex="0" data-edit="category" data-id="${escapeHtml(cat.id)}" aria-label="Edit ${escapeHtml(cat.name)}"><span class="category-mark">${escapeHtml(String(cat.name || "C").trim().charAt(0).toUpperCase())}</span><div class="catalog-item-main"><strong>${escapeHtml(cat.name)}</strong><small>${escapeHtml(cat.description || "No description added")}</small></div><span class="catalog-meta">${serviceCount} ${serviceCount === 1 ? "service" : "services"}</span><span class="catalog-meta">Order ${Number(cat.sort_order ?? 0)}</span><span class="service-status ${cat.active ? "active" : "hidden"}">${cat.active ? "Active" : "Hidden"}</span><span class="catalog-row-action">Edit <span aria-hidden="true">→</span></span><button class="catalog-visibility" type="button" data-toggle="category" data-id="${escapeHtml(cat.id)}" data-active="${cat.active ? "1" : "0"}" aria-label="${cat.active ? "Hide" : "Publish"} ${escapeHtml(cat.name)}">${cat.active ? "Hide" : "Publish"}</button></article>`;
+        return `<article class="management-card category-management-card" role="button" tabindex="0" data-edit="category" data-id="${escapeHtml(cat.id)}" aria-label="Open ${escapeHtml(cat.name)} details"><div class="management-card-top"><span class="category-mark">${escapeHtml(String(cat.name || "C").trim().charAt(0).toUpperCase())}</span><span class="service-status ${cat.active ? "active" : "hidden"}">${cat.active ? "Active" : "Hidden"}</span></div><div class="management-card-copy"><p class="management-card-kicker">SERVICE CATEGORY</p><h3>${escapeHtml(cat.name)}</h3><p>${escapeHtml(cat.description || "Add a description for this category.")}</p></div><div class="management-card-meta"><span>${serviceCount} ${serviceCount === 1 ? "service" : "services"}</span><span>Display order ${Number(cat.sort_order ?? 0)}</span></div><div class="management-card-footer"><span>View and edit category</span><span aria-hidden="true">↗</span></div><button class="management-visibility" type="button" data-toggle="category" data-id="${escapeHtml(cat.id)}" data-active="${cat.active ? "1" : "0"}" aria-label="${cat.active ? "Hide" : "Publish"} ${escapeHtml(cat.name)}">${cat.active ? "Hide from website" : "Publish to website"}</button></article>`;
       }).join("");
-      if (categoryList) categoryList.innerHTML = visibleCategories.length ? `<div class="catalog-list category-catalog-list">${categoryRows}</div><p class="service-result-count">Showing ${visibleCategories.length} of ${cats.length} categories</p>` : `<div class="service-empty"><span>✳</span><h3>${cats.length ? "No matching categories" : "No categories yet"}</h3><p>${cats.length ? "Try another search term or status filter." : "Create your first category to organise the services customers can book."}</p>${cats.length ? "" : '<button type="button" class="primary-button" data-new="category">＋ Add New Category</button>'}</div>`;
+      if (categoryList) categoryList.innerHTML = visibleCategories.length ? `<div class="management-card-grid category-card-grid">${categoryRows}</div><p class="service-result-count">Showing ${visibleCategories.length} of ${cats.length} categories</p>` : `<div class="service-empty"><span>✳</span><h3>${cats.length ? "No matching categories" : "No categories yet"}</h3><p>${cats.length ? "Try another search term or status filter." : "Create your first category to organise the services customers can book."}</p>${cats.length ? "" : '<button type="button" class="primary-button" data-new="category">＋ Add New Category</button>'}</div>`;
 
       setCount("category-total-count",cats.length);setCount("category-active-count",cats.filter((cat)=>cat.active).length);setCount("category-hidden-count",cats.length-cats.filter((cat)=>cat.active).length);setCount("category-assigned-count",services.filter((item)=>cats.some((cat)=>cat.id===item.category_id)).length);
       const serviceCategory = $("#service-category-filter") as HTMLSelectElement | null;
@@ -248,7 +276,7 @@ Astro.response.headers.set("cache-control", "no-store");
     function openEditor(kind: string, id?: string) {
       const item = id ? (kind==="category" ? catalog.categories : kind==="treatment" ? catalog.services : catalog.addons).find((x) => x.id === id) : null;
       editing = { kind, id };
-      const title = $("#editor-title"); if (title) title.textContent = (item ? "Edit " : "Create New ") + (kind==="addon" ? "add-on" : kind==="treatment" ? "Service" : kind==="category" ? "Category" : kind); const saveButton = $("#editor-form button[type=submit]") as HTMLButtonElement | null; if(saveButton)saveButton.textContent=item?"Save Service Changes":kind==="treatment"?"Create Service":"Save Changes";
+      const title = $("#editor-title"); if (title) title.textContent = (item ? "Edit " : "Create New ") + (kind==="addon" ? "add-on" : kind==="treatment" ? "Service" : kind==="category" ? "Category" : kind); const saveButton = $("#editor-form button[type=submit]") as HTMLButtonElement | null; if(saveButton)saveButton.textContent=item?"Save Changes":kind==="treatment"?"Create Service":kind==="category"?"Create Category":"Create Add-on";
       let fields = "";
       if (kind === "category") fields = field("Category name","name",item?.name || "", "text",true) + field("Short description","description",item?.description || "", "text",true) + field("Display order","sort_order",item?.sort_order ?? "0","number") + (item ? `<label class="field-check"><input name="active" type="checkbox" ${item.active?"checked":""}/> Show category to customers</label>` : "");
       if (kind === "treatment") {
@@ -268,7 +296,7 @@ Astro.response.headers.set("cache-control", "no-store");
       if (event.key !== "Enter" && event.key !== " ") return;
       const target = event.target;
       if (!(target instanceof HTMLElement) || target.closest("button") || target.closest("[data-toggle]")) return;
-      const row = target.closest<HTMLElement>(".catalog-list-row[data-edit]");
+      const row = target.closest<HTMLElement>(".management-card[data-edit]");
       if (!row) return;
       event.preventDefault();
       openEditor(row.dataset.edit || "category", row.dataset.id);
@@ -376,7 +404,7 @@ $("#editor-form")?.addEventListener("submit", async (event) => {
     const app=$(".admin-app");
 $("#mobile-menu-toggle")?.addEventListener("click",()=>{const open=app?.classList.toggle("mobile-nav-open") ?? false;$("#mobile-menu-toggle")?.setAttribute("aria-expanded",String(open));});
 $("#sidebar-backdrop")?.addEventListener("click",()=>{app?.classList.remove("mobile-nav-open");$("#mobile-menu-toggle")?.setAttribute("aria-expanded","false");});
-$("#sidebar-toggle")?.addEventListener("click",()=>{const collapsed=$(".workspace")?.classList.toggle("sidebar-collapsed") ?? false;$("#sidebar-toggle")?.setAttribute("aria-pressed",String(collapsed));});
+
 if ($("#booking-list")) { Promise.all([loadCatalog(),loadBookings(),loadSettings()]).catch((error) => message(error instanceof Error ? error.message : "Could not load the workspace.")); }
   </script>
 </BaseLayout>
