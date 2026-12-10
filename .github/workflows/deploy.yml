@@ -42,6 +42,6 @@ jobs:
             exit 1
           fi
       - name: Apply D1 migrations
-        run: npx wrangler d1 migrations apply slp-massage-db --remote
+        run: npx wrangler d1 migrations apply slp-massage-db --remote --yes
       - name: Deploy Worker
         run: npx wrangler deploy
