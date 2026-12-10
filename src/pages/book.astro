@@ -1,8 +1,13 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import { getSiteSettings } from "@/lib/site-content";
 import { env } from "cloudflare:workers";
+const settings = await getSiteSettings(env.DB);
 const selectedService = Astro.url.searchParams.get("service") ?? "";
+const whatsappHref = settings.whatsapp_number ? "https://wa.me/" + settings.whatsapp_number.replace(/\D/g, "") : "";
+const phoneHref = "tel:" + settings.phone_display.replace(/[^+0-9]/g, "");
 let services: Array<{id:string;name:string;duration_minutes:number;price_ngn:number;options:string[]}> = [];
 let addons: Array<{id:string;name:string;description:string;price_ngn:number}> = [];
 try {
@@ -17,33 +22,33 @@ try {
 } catch { /* The contact details remain available if D1 is temporarily unavailable. */ }
 const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
 ---
-<BaseLayout title="Book a Session | SLP Massage Therapy" description="Request a massage appointment with SLP Massage Therapy.">
+<BaseLayout>
   <SiteHeader />
   <main class="inner-page">
-    <section class="page-hero"><p class="eyebrow">LET'S MAKE SOME SPACE FOR YOU</p><h1>Your time.<br /><em>Your reset.</em></h1><p>Choose your treatment, preferred style and any optional extras. SLP will reply to confirm your appointment, time and location.</p></section>
+    <section class="page-hero"><p class="eyebrow">{settings.booking_eyebrow}</p><h1>{settings.booking_title_line1}<br /><em>{settings.booking_title_line2}</em></h1><p>{settings.booking_description}</p></section>
     <section class="booking-layout section-pad">
       <form id="booking-form" class="booking-form">
         <div class="form-heading"><span class="eyebrow">APPOINTMENT REQUEST</span><span class="form-step">01 / 01</span></div>
         <label class="hp-field" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label>
-        <label>Your name<input name="name" autocomplete="name" required maxlength="90" placeholder="How should we address you?" /></label>
-        <div class="form-two"><label>Phone / WhatsApp<input name="phone" autocomplete="tel" required maxlength="30" placeholder="+234..." /></label><label>Email (optional)<input name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com" /></label></div>
-        <label>Treatment<select name="service" id="service-select" required><option value="">Select a treatment</option>{services.map((service) => <option value={service.id} selected={selectedService===service.id} data-options={JSON.stringify(service.options)} data-price={service.price_ngn} data-duration={service.duration_minutes}>{service.name} · {service.duration_minutes} min · {money(service.price_ngn)}</option>)}</select></label>
-        <label id="option-field" hidden>Preferred treatment style<select name="treatment_option" id="option-select"><option value="">Choose a style</option></select></label>
-        <fieldset class="addon-fieldset"><legend>Optional add-ons <span>(you can choose more than one)</span></legend>{addons.map((addon) => <label class="addon-choice"><input type="checkbox" name="addons" value={addon.id} data-price={addon.price_ngn} /><span><strong>{addon.name}</strong><small>{addon.description}</small></span><b>{money(addon.price_ngn)}</b></label>)}{addons.length===0 && <p class="form-hint">No add-ons are currently available.</p>}</fieldset>
-        <div class="booking-total"><span>Estimated total</span><strong id="estimated-total">Select a treatment</strong><small>Final details will be confirmed by SLP.</small></div>
-        <div class="form-two"><label>Preferred date<input name="date" type="date" required min={new Date().toISOString().slice(0,10)} /></label><label>Preferred time<input name="time" type="time" required /></label></div>
-        <label>Appointment location<select name="location" required><option value="">Choose a location</option><option value="home">At SLP's location</option><option value="client_location">At my location (home service)</option><option value="discuss">Let's discuss the location</option></select></label>
-        <label>Area or address (optional)<input name="address" maxlength="180" placeholder="Your area or preferred service address" /></label>
-        <label>Anything else? (optional)<textarea name="notes" rows="3" maxlength="800" placeholder="Anything SLP should know before replying."></textarea></label>
-        <button class="button button-dark submit-button" type="submit" disabled={services.length===0}>Send appointment request ↗</button>
-        <p class="form-legal">Your request is not confirmed until SLP replies. Your details are used only to respond to this request.</p><p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        <label>{settings.booking_name_label}<input name="name" autocomplete="name" required maxlength="90" placeholder="How should we address you?" /></label>
+        <div class="form-two"><label>{settings.booking_phone_label}<input name="phone" autocomplete="tel" required maxlength="30" placeholder="+234..." /></label><label>{settings.booking_email_label}<input name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com" /></label></div>
+        <label>{settings.booking_treatment_label}<select name="service" id="service-select" required><option value="">Select a treatment</option>{services.map((service) => <option value={service.id} selected={selectedService===service.id} data-options={JSON.stringify(service.options)} data-price={service.price_ngn} data-duration={service.duration_minutes}>{service.name} · {service.duration_minutes} min · {money(service.price_ngn)}</option>)}</select></label>
+        <label id="option-field" hidden>{settings.booking_option_label}<select name="treatment_option" id="option-select"><option value="">Choose a style</option></select></label>
+        <fieldset class="addon-fieldset"><legend>{settings.booking_addons_label} <span>(you can choose more than one)</span></legend>{addons.map((addon) => <label class="addon-choice"><input type="checkbox" name="addons" value={addon.id} data-price={addon.price_ngn} /><span><strong>{addon.name}</strong><small>{addon.description}</small></span><b>{money(addon.price_ngn)}</b></label>)}{addons.length===0 && <p class="form-hint">No add-ons are currently available.</p>}</fieldset>
+        <div class="booking-total"><span>{settings.booking_estimate_label}</span><strong id="estimated-total">Select a treatment</strong><small>Final details will be confirmed by SLP.</small></div>
+        <div class="form-two"><label>{settings.booking_date_label}<input name="date" type="date" required min={new Date().toISOString().slice(0,10)} /></label><label>{settings.booking_time_label}<input name="time" type="time" required /></label></div>
+        <label>{settings.booking_location_label}<select name="location" required><option value="">{settings.booking_choose_location}</option><option value="home">{settings.booking_location_slp}</option><option value="client_location">{settings.booking_location_client}</option><option value="discuss">{settings.booking_location_discuss}</option></select></label>
+        <label>{settings.booking_address_label}<input name="address" maxlength="180" placeholder="Your area or preferred service address" /></label>
+        <label>{settings.booking_notes_label}<textarea name="notes" rows="3" maxlength="800" placeholder="Anything SLP should know before replying."></textarea></label>
+        <button class="button button-dark submit-button" type="submit" disabled={services.length===0}>{settings.booking_submit_label} ↗</button>
+        <p class="form-legal">{settings.booking_legal}</p><p id="form-status" class="form-status" role="status" aria-live="polite"></p>
       </form>
-      <aside class="booking-aside"><p class="eyebrow">A NOTE BEFORE YOU BOOK</p><h2>We'll take it<br /><em>from here.</em></h2><p>SLP will reply to confirm availability, final details and your preferred location.</p><div class="aside-rule"></div><p class="aside-label">PREFER TO REACH OUT?</p><a href="https://wa.me/2348122701228" target="_blank" rel="noopener noreferrer">WhatsApp SLP ↗</a><a href="tel:+2348122701228">0812 270 1228</a><a href="mailto:slpmassage@yahoo.com">slpmassage@yahoo.com</a></aside>
+      <aside class="booking-aside"><p class="eyebrow">{settings.booking_aside_eyebrow}</p><h2>{settings.booking_aside_heading_line1}<br /><em>{settings.booking_aside_heading_line2}</em></h2><p>{settings.booking_aside_description}</p><p class="booking-notice">{settings.booking_notice}</p><div class="aside-rule"></div><p class="aside-label">{settings.booking_contact_prompt}</p>{whatsappHref && <a href={whatsappHref} target="_blank" rel="noopener noreferrer">{settings.booking_whatsapp_label} ↗</a>}{settings.phone_display && <a href={phoneHref}>{settings.phone_display}</a>}{settings.email_display && <a href={"mailto:" + settings.email_display}>{settings.email_display}</a>}{settings.service_area && <p>{settings.service_area}</p>}</aside>
     </section>
   </main>
-  <footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-mark">SLP</span><span class="brand-name">Massage <i>Therapy</i></span></a><p>Massage · Beauty · Self-care</p><div class="footer-links"><a href="/">Home</a><a href="/services">Treatments</a><a href="mailto:slpmassage@yahoo.com">Email SLP</a></div><small>© {new Date().getFullYear()} SLP Massage Therapy. Your wellness, our priority.</small></footer>
+  <SiteFooter />
   <style>
-    .addon-fieldset{border:1px solid var(--line);padding:16px;margin:0;display:flex;flex-direction:column;gap:0}.addon-fieldset legend{font-size:11px;color:#57483e;padding:0 7px}.addon-fieldset legend span{font-size:9px;color:#9b8e82}.addon-choice{display:grid!important;grid-template-columns:18px 1fr auto;align-items:center;gap:12px!important;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.addon-choice:last-of-type{border-bottom:0}.addon-choice input{width:15px!important;height:15px;padding:0!important;accent-color:var(--brown)}.addon-choice span{display:flex;flex-direction:column;gap:4px}.addon-choice strong{font-size:11px;font-weight:500}.addon-choice small{font-size:9px;color:#94877c}.addon-choice b{font:400 14px var(--serif);color:var(--brown)}.booking-total{background:var(--cream);padding:17px 19px;display:grid;grid-template-columns:1fr auto;gap:5px 12px}.booking-total span{font-size:10px;color:#84776b}.booking-total strong{font:400 21px var(--serif);color:var(--brown)}.booking-total small{grid-column:1/-1;font-size:9px;color:#9b8e82}.form-hint{font-size:10px;color:#938579}
+    .addon-fieldset{border:1px solid var(--line);padding:16px;margin:0;display:flex;flex-direction:column;gap:0}.addon-fieldset legend{font-size:11px;color:#57483e;padding:0 7px}.addon-fieldset legend span{font-size:9px;color:#9b8e82}.addon-choice{display:grid!important;grid-template-columns:18px 1fr auto;align-items:center;gap:12px!important;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.addon-choice:last-of-type{border-bottom:0}.addon-choice input{width:15px!important;height:15px;padding:0!important;accent-color:var(--brown)}.addon-choice span{display:flex;flex-direction:column;gap:4px}.addon-choice strong{font-size:11px;font-weight:500}.addon-choice small{font-size:9px;color:#94877c}.addon-choice b{font:400 14px var(--serif);color:var(--brown)}.booking-total{background:var(--cream);padding:17px 19px;display:grid;grid-template-columns:1fr auto;gap:5px 12px}.booking-total span{font-size:10px;color:#84776b}.booking-total strong{font:400 21px var(--serif);color:var(--brown)}.booking-total small{grid-column:1/-1;font-size:9px;color:#9b8e82}.form-hint{font-size:10px;color:#938579}.booking-notice{font-size:10px!important;color:#8d7968!important;border-left:2px solid var(--brown);padding-left:12px}
   </style>
   <script>
     const form = document.querySelector<HTMLFormElement>("#booking-form");
