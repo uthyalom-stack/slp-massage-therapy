@@ -268,7 +268,7 @@ Astro.response.headers.set("cache-control", "no-store");
       const openBookings = target.closest<HTMLElement>("[data-open-bookings]");
       if (openBookings) { showView("bookings"); return; }
       const edit = target.closest<HTMLElement>("[data-edit]");
-      if (edit) { openEditor(edit.dataset.edit || "category", edit.dataset.id); return; }
+      if (edit && !target.closest("[data-toggle]")) { openEditor(edit.dataset.edit || "category", edit.dataset.id); return; }
       const toggle = target.closest<HTMLElement>("[data-toggle]");
       if (toggle) {
         const kind = toggle.dataset.toggle || "", id = toggle.dataset.id || "";
