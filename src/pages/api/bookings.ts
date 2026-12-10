@@ -55,7 +55,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     if (!treatment) return json("That service is no longer available. Please refresh the menu.", 400);
     let options: string[] = [];
     try { const parsed=JSON.parse(treatment.options_json||"[]"); if(Array.isArray(parsed)) options=parsed.filter((v):v is string=>typeof v==="string"); } catch {}
-    if (options.length && !options.includes(option)) return json("Please choose one of the available treatment styles.", 400);
+    if (options.length && !options.includes(option)) return json("Please choose one of the available service styles.", 400);
     if (!options.length && option) return json("Please refresh the menu and choose the service again.", 400);
     let addonTotal=0, addonNames:string[]=[];
     if(addonIds.length){const q=await env.DB.prepare("SELECT id,name,price_ngn FROM add_ons WHERE active=1 AND id IN ("+addonIds.map(()=>"?").join(",")+")").bind(...addonIds).all<{id:string;name:string;price_ngn:number}>();if(q.results.length!==addonIds.length)return json("One of those add-ons is no longer available. Please refresh and try again.",400);addonTotal=q.results.reduce((s,a)=>s+Number(a.price_ngn),0);addonNames=q.results.map(a=>a.name);}
