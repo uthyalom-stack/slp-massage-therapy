@@ -1,0 +1,34 @@
+---
+const links = [
+  { href: "/#experience", label: "The experience" },
+  { href: "/services", label: "Treatments" },
+  { href: "/#about", label: "About SLP" }
+];
+---
+<header class="site-header">
+  <a class="brand" href="/" aria-label="SLP Massage Therapy home">
+    <span class="brand-mark">SLP</span>
+    <span class="brand-name">Massage <i>Therapy</i></span>
+  </a>
+  <nav class="desktop-nav" aria-label="Main navigation">
+    {links.map((link) => <a href={link.href}>{link.label}</a>)}
+  </nav>
+  <a class="header-cta" href="/book">Book a session <span aria-hidden="true">↗</span></a>
+  <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
+    <span></span><span></span>
+  </button>
+</header>
+<div class="mobile-menu" hidden>
+  {links.map((link) => <a href={link.href}>{link.label}</a>)}
+  <a href="/book">Book a session ↗</a>
+</div>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
+  const menu = document.querySelector<HTMLElement>(".mobile-menu");
+  toggle?.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") === "true";
+    toggle.setAttribute("aria-expanded", String(!open));
+    toggle.setAttribute("aria-label", open ? "Open navigation" : "Close navigation");
+    if (menu) menu.hidden = open;
+  });
+</script>
