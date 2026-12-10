@@ -50,3 +50,5 @@ ALTER TABLE bookings ADD COLUMN addon_ids_json TEXT NOT NULL DEFAULT '[]';
 ALTER TABLE bookings ADD COLUMN addon_total_ngn INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE bookings ADD COLUMN service_name_snapshot TEXT NOT NULL DEFAULT '';
 ALTER TABLE bookings ADD COLUMN service_price_snapshot INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE bookings ADD COLUMN service_duration_snapshot INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE bookings ADD COLUMN addon_names_snapshot TEXT NOT NULL DEFAULT '';
