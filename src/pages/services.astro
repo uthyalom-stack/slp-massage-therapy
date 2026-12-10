@@ -1,7 +1,10 @@
 ---
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import { getSiteSettings } from "@/lib/site-content";
 import { env } from "cloudflare:workers";
+const settings = await getSiteSettings(env.DB);
 let categories: Array<{id:string;name:string;description:string}> = [];
 let sessions: Array<{id:string;category_id:string;name:string;tagline:string;description:string;duration_minutes:number;price_ngn:number;image_url:string;options:string[]}> = [];
 let addons: Array<{id:string;name:string;description:string;price_ngn:number}> = [];
@@ -17,20 +20,16 @@ try {
     addons = addonRows.results as typeof addons;
   }
 } catch { /* Keep the page readable if the database is temporarily unavailable. */ }
-const images = [
-  "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1000&q=82",
-  "https://images.unsplash.com/photo-1600334129128-685c5582fd35?auto=format&fit=crop&w=1000&q=82",
-  "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1000&q=82"
-];
+const images = [settings.experience_image_url, settings.home_addons_image_url, settings.hero_image_url].filter(Boolean);
 const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
 ---
-<BaseLayout title="Treatments & Pricing | SLP Massage Therapy" description="Explore SLP Massage Therapy sessions, treatment options and add-ons.">
+<BaseLayout>
   <SiteHeader />
   <main class="inner-page">
-    <section class="page-hero"><p class="eyebrow">THE TREATMENT MENU</p><h1>Find the feeling<br /><em>you're looking for.</em></h1><p>Bespoke treatments designed to relax the mind, restore the body and bring out your natural glow. Choose a session and a style that feels right for you.</p></section>
+    <section class="page-hero"><p class="eyebrow">{settings.services_eyebrow}</p><h1>{settings.services_title_line1}<br /><em>{settings.services_title_line2}</em></h1><p>{settings.services_description}</p></section>
     <section class="dynamic-menu section-pad">
       {categories.map((category, categoryIndex) => <section class="menu-category" id={category.id}>
-        <div class="category-heading"><div><p class="eyebrow">0{categoryIndex + 1} · TREATMENT COLLECTION</p><h2>{category.name}</h2><p>{category.description}</p></div></div>
+        <div class="category-heading"><div><p class="eyebrow">0{categoryIndex + 1} · {settings.services_eyebrow}</p><h2>{category.name}</h2><p>{category.description}</p></div></div>
         <div class="menu-grid">
           {sessions.filter((session) => session.category_id === category.id).map((session, index) => <article class="menu-card">
             <div class="menu-image">{session.image_url ? <img src={session.image_url} alt={session.name + " massage treatment"} loading="lazy" /> : <img src={images[(categoryIndex + index) % images.length]} alt="Calm massage treatment setting" loading="lazy" />}</div>
@@ -43,17 +42,17 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
         {sessions.filter((session) => session.category_id === category.id).length === 0 && <p class="menu-empty">Treatments in this category will be listed here soon.</p>}
       </section>)}
       {categories.length === 0 && <div class="menu-empty">The treatment menu is being updated. Please contact SLP directly for current availability.</div>}
-      <p class="fine-print">Prices and options are set by SLP and may be confirmed when your appointment is arranged.</p>
+      <p class="fine-print">{settings.booking_notice}</p>
     </section>
     <section class="modalities section-pad" id="massage-styles">
-      <div class="section-heading"><div><p class="eyebrow">THE ART OF TOUCH</p><h2>Massage <em>styles.</em></h2></div></div>
-      <p class="modalities-intro">SLP's treatment approach includes a range of massage styles. Your preferred approach can be discussed when arranging a session; these are styles, not separate priced packages.</p>
-      <div class="modality-grid"><article><span>01</span><h3>Deep Tissue Massage</h3><p>Focused pressure for areas that feel tight or tense.</p></article><article><span>02</span><h3>Aromatherapy Massage</h3><p>A massage experience incorporating aromatic oils.</p></article><article><span>03</span><h3>Swedish Massage</h3><p>Gentle, flowing techniques for a soothing session.</p></article><article><span>04</span><h3>Shiatsu Massage</h3><p>A traditional pressure-based massage approach.</p></article></div>
+      <div class="section-heading"><div><p class="eyebrow">THE ART OF TOUCH</p><h2>{settings.modalities_heading}</h2></div></div>
+      <p class="modalities-intro">{settings.modalities_description}</p>
+      <div class="modality-grid"><article><span>01</span><h3>{settings.modality1_title}</h3><p>{settings.modality1_description}</p></article><article><span>02</span><h3>{settings.modality2_title}</h3><p>{settings.modality2_description}</p></article><article><span>03</span><h3>{settings.modality3_title}</h3><p>{settings.modality3_description}</p></article><article><span>04</span><h3>{settings.modality4_title}</h3><p>{settings.modality4_description}</p></article></div>
     </section>
-    <section class="addons-detail section-pad" id="add-ons"><div><p class="eyebrow">PERSONAL TOUCHES</p><h2>A little <em>extra.</em></h2><p>Optional additions can be selected when you send your booking request.</p></div><div class="addon-price-list">{addons.map((addon) => <div><span>{addon.name}<small>{addon.description}</small></span><strong>{money(addon.price_ngn)}</strong></div>)}{addons.length === 0 && <p class="menu-empty">No add-ons are currently listed.</p>}</div></section>
-    <section class="booking-cta section-pad"><p class="eyebrow">READY WHEN YOU ARE</p><h2>Your time starts<br /><em>with a booking.</em></h2><a class="button button-dark" href="/book">Request an appointment ↗</a></section>
+    <section class="addons-detail section-pad" id="add-ons"><div><p class="eyebrow">{settings.home_addons_eyebrow}</p><h2>{settings.home_addons_heading} <em>{settings.home_addons_emphasis}</em></h2><p>{settings.home_addons_description}</p></div><div class="addon-price-list">{addons.map((addon) => <div><span>{addon.name}<small>{addon.description}</small></span><strong>{money(addon.price_ngn)}</strong></div>)}{addons.length === 0 && <p class="menu-empty">No add-ons are currently listed.</p>}</div></section>
+    <section class="booking-cta section-pad"><p class="eyebrow">{settings.home_booking_eyebrow}</p><h2>{settings.home_booking_heading_line1}<br /><em>{settings.home_booking_heading_line2}</em></h2><a class="button button-dark" href="/book">{settings.home_booking_button} ↗</a></section>
   </main>
-  <footer class="site-footer"><a class="brand footer-brand" href="/"><span class="brand-mark">SLP</span><span class="brand-name">Massage <i>Therapy</i></span></a><p>Massage · Beauty · Self-care</p><div class="footer-links"><a href="/">Home</a><a href="/book">Book</a><a href="mailto:slpmassage@yahoo.com">Email SLP</a></div><small>© {new Date().getFullYear()} SLP Massage Therapy. Your wellness, our priority.</small></footer>
+  <SiteFooter />
   <style>
     .dynamic-menu{padding-top:55px;padding-bottom:75px}.menu-category{margin-bottom:70px}.category-heading{display:flex;justify-content:space-between;align-items:end;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:25px}.category-heading .eyebrow{margin:0 0 9px}.category-heading h2{font:400 clamp(32px,4vw,46px) var(--serif);margin:0}.category-heading>div>p:last-child{font-size:12px;color:#83766b;margin:8px 0 0}.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.menu-card{background:var(--paper);border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}.menu-image{height:205px;background:#e7dfd5;overflow:hidden}.menu-image img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.menu-card:hover .menu-image img{transform:scale(1.035)}.menu-card-body{padding:21px;display:flex;flex-direction:column;flex:1}.menu-card-top{display:flex;justify-content:space-between;gap:10px;font-size:9px;letter-spacing:.1em;color:#8d7c6d}.menu-card-top span:last-child{font:400 17px var(--serif);letter-spacing:0;color:var(--brown)}.menu-card h3{font:400 27px var(--serif);margin:18px 0 4px}.menu-tagline{font:italic 14px var(--serif);color:#806f62;margin:0 0 12px}.menu-description{font-size:11px;line-height:1.7;color:#796e64;min-height:55px;margin:0 0 18px}.option-wrap{margin-top:auto;padding:14px 0 18px;border-top:1px solid var(--line)}.option-label{display:block;font-size:8px;letter-spacing:.14em;color:#9a8b7e;margin-bottom:9px}.option-chips{display:flex;flex-wrap:wrap;gap:6px}.option-chips span{border:1px solid var(--line);padding:6px 8px;font-size:9px;color:#6d5d51}.menu-book{margin-top:14px;width:100%;justify-content:space-between}.menu-empty{font-size:12px;color:#8b7e72;padding:20px;background:var(--paper)}.addon-price-list div{align-items:flex-start}.addon-price-list span{display:flex;flex-direction:column;gap:5px}.addon-price-list small{font-size:10px;color:#928579}.modalities{background:var(--cream)}.modalities-intro{font-size:12px;line-height:1.7;color:#7b7067;max-width:600px;margin:-25px 0 28px}.modality-grid{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.modality-grid article{padding:22px 18px 22px 0}.modality-grid article+article{border-left:1px solid var(--line);padding-left:18px}.modality-grid article>span{font-size:9px;color:#9d8c7d}.modality-grid h3{font:400 20px var(--serif);margin:16px 0 8px}.modality-grid p{font-size:10px;line-height:1.6;color:#83776d;margin:0}.fine-print{font-size:10px;color:#9a8f85;margin-top:24px}@media(max-width:900px){.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.modality-grid{grid-template-columns:repeat(2,1fr)}.modality-grid article:nth-child(3){border-left:0;border-top:1px solid var(--line)}.modality-grid article:nth-child(4){border-top:1px solid var(--line)}}@media(max-width:600px){.dynamic-menu{padding:40px 6% 55px}.modalities{padding:55px 7%}.modality-grid h3{font-size:18px}.modality-grid article{padding:17px 12px 17px 0}.modality-grid article+article{padding-left:12px}.menu-grid{grid-template-columns:1fr;gap:15px}.menu-image{height:220px}.menu-card-body{padding:19px}.menu-category{margin-bottom:45px}.category-heading h2{font-size:34px}}
   </style>
