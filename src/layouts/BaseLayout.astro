@@ -1,33 +1,44 @@
 ---
 import "@/styles/global.css";
+import { env } from "cloudflare:workers";
+import { getSiteSettings } from "@/lib/site-content";
 
-interface Props {
-  title?: string;
-  description?: string;
-}
-const {
-  title = "SLP Massage Therapy | Massage, Beauty & Self-care",
-  description = "Bespoke massage experiences designed to help you relax, restore and reconnect with yourself."
-} = Astro.props;
+interface Props { title?: string; description?: string; }
+const { title, description } = Astro.props;
+const settings = await getSiteSettings(env.DB);
+const pageTitle = title || settings.seo_title;
+const pageDescription = description || settings.seo_description;
+const imageValue = (value: string) => value && (value.startsWith("/") && !value.startsWith("//") || /^https:\/\//i.test(value)) ? value : "";
+const cssImage = (value: string) => imageValue(value) ? `url("${imageValue(value).replace(/["\\\\]/g, "")}")` : "none";
+const bodyStyle = [
+  `--brown:${settings.theme_primary}`,
+  `--paper:${settings.theme_background}`,
+  `--cream:${settings.theme_surface}`,
+  `--ink:${settings.theme_text}`,
+  `--sage:${settings.theme_accent}`,
+  `--hero-image:${cssImage(settings.hero_image_url)}`,
+  `--experience-image:${cssImage(settings.experience_image_url)}`,
+  `--addons-image:${cssImage(settings.home_addons_image_url)}`
+].join(";");
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#211b17" />
-    <meta name="description" content={description} />
+    <meta name="theme-color" content={settings.theme_text} />
+    <meta name="description" content={pageDescription} />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <link rel="icon" href={imageValue(settings.favicon_url) || "/favicon.svg"} />
     <link rel="preconnect" href="https://images.unsplash.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet" />
-    <title>{title}</title>
+    <title>{pageTitle}</title>
   </head>
-  <body>
+  <body style={bodyStyle}>
     <slot />
   </body>
 </html>
