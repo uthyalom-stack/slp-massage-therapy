@@ -15,7 +15,7 @@ try {
   }
 } catch { /* Keep the homepage available if D1 is temporarily unavailable. */ }
 const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
-const safeExternalUrl = (value:string) => /^https:\/\/[^\\s]+$/i.test(value || "") ? value : "";
+const safeExternalUrl = (value:string) => { try { const parsed=new URL(value); return parsed.protocol==="https:" ? parsed.href : ""; } catch { return ""; } };
 const creatorLink1 = safeExternalUrl(settings.creator_link1_url);
 const creatorLink2 = safeExternalUrl(settings.creator_link2_url);
 ---
