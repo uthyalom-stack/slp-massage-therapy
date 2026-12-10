@@ -11,10 +11,11 @@ interface D1Database {
   prepare(query: string): D1PreparedStatement;
 }
 
-declare module "cloudflare:workers" {
-  export const env: {
+declare global {
+  interface Env {
     DB?: D1Database;
     ADMIN_PASSWORD?: string;
     SESSION_SECRET?: string;
-  };
+  }
 }
+export {};
