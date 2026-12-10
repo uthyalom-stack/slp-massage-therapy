@@ -96,6 +96,35 @@ export const SITE_DEFAULTS: Record<string, string> = {
   booking_aside_description: "SLP will reply to confirm availability, final details and your preferred location.",
   booking_submit_label: "Send appointment request",
   booking_legal: "Your request is not confirmed until SLP replies. Your details are used only to respond to this request.",
+  booking_name_label: "Your name",
+  booking_phone_label: "Phone / WhatsApp",
+  booking_email_label: "Email (optional)",
+  booking_treatment_label: "Treatment",
+  booking_option_label: "Preferred treatment style",
+  booking_addons_label: "Optional add-ons",
+  booking_date_label: "Preferred date",
+  booking_time_label: "Preferred time",
+  booking_location_label: "Appointment location",
+  booking_address_label: "Area or address (optional)",
+  booking_notes_label: "Anything else? (optional)",
+  booking_estimate_label: "Estimated total",
+  booking_choose_location: "Choose a location",
+  booking_location_slp: "At SLP's location",
+  booking_location_client: "At my location (home service)",
+  booking_location_discuss: "Let's discuss the location",
+  booking_whatsapp_label: "WhatsApp SLP",
+  booking_contact_prompt: "PREFER TO REACH OUT?",
+  service_choose_style_label: "CHOOSE YOUR STYLE",
+  service_book_button: "Book this treatment",
+  service_category_eyebrow: "TREATMENT COLLECTION",
+  service_empty_note: "Treatments in this category will be listed here soon.",
+  service_price_note: "Prices and options are set by SLP and may be confirmed when your appointment is arranged.",
+  services_addons_heading: "A little",
+  services_addons_emphasis: "extra.",
+  services_addons_description: "Optional additions can be selected when you send your booking request.",
+  services_booking_heading1: "Your time starts",
+  services_booking_heading2: "with a booking.",
+  services_booking_button: "Request an appointment",
   footer_tagline: "Massage · Beauty · Self-care",
   footer_copyright: "Your wellness, our priority.",
   footer_link1_label: "Treatments",
@@ -141,10 +170,10 @@ export const SITE_SETTING_GROUPS = [
     ["home_booking_eyebrow","Small heading","text"],["home_booking_heading_line1","Heading · first line","text"],["home_booking_heading_line2","Heading · emphasized line","text"],["home_booking_button","Button label","text"]
   ]},
   { title: "Treatments page", description: "The introduction and massage-style descriptions above and below the treatment cards.", fields: [
-    ["services_eyebrow","Small heading","text"],["services_title_line1","Heading · first line","text"],["services_title_line2","Heading · second line","text"],["services_description","Page description","textarea"],["modalities_heading","Massage styles heading","text"],["modalities_description","Massage styles introduction","textarea"],["modality1_title","Style one name","text"],["modality1_description","Style one description","textarea"],["modality2_title","Style two name","text"],["modality2_description","Style two description","textarea"],["modality3_title","Style three name","text"],["modality3_description","Style three description","textarea"],["modality4_title","Style four name","text"],["modality4_description","Style four description","textarea"]
+    ["services_eyebrow","Small heading","text"],["services_title_line1","Heading · first line","text"],["services_title_line2","Heading · second line","text"],["services_description","Page description","textarea"],["service_category_eyebrow","Category label","text"],["service_choose_style_label","Treatment styles label","text"],["service_book_button","Treatment button label","text"],["service_empty_note","Empty category note","text"],["service_price_note","Pricing note","textarea"],["services_addons_heading","Add-ons heading","text"],["services_addons_emphasis","Add-ons emphasized heading","text"],["services_addons_description","Add-ons description","textarea"],["services_booking_heading1","Booking CTA heading · first line","text"],["services_booking_heading2","Booking CTA heading · second line","text"],["services_booking_button","Booking CTA button label","text"],["modalities_heading","Massage styles heading","text"],["modalities_description","Massage styles introduction","textarea"],["modality1_title","Style one name","text"],["modality1_description","Style one description","textarea"],["modality2_title","Style two name","text"],["modality2_description","Style two description","textarea"],["modality3_title","Style three name","text"],["modality3_description","Style three description","textarea"],["modality4_title","Style four name","text"],["modality4_description","Style four description","textarea"]
   ]},
   { title: "Booking page", description: "Change the booking page headings, helper text and confirmation wording.", fields: [
-    ["booking_eyebrow","Small heading","text"],["booking_title_line1","Heading · first line","text"],["booking_title_line2","Heading · emphasized line","text"],["booking_description","Page description","textarea"],["booking_aside_eyebrow","Booking note heading","text"],["booking_aside_heading_line1","Booking note · first line","text"],["booking_aside_heading_line2","Booking note · second line","text"],["booking_aside_description","Booking note description","textarea"],["booking_submit_label","Submit button label","text"],["booking_legal","Privacy and confirmation note","textarea"]
+    ["booking_eyebrow","Small heading","text"],["booking_title_line1","Heading · first line","text"],["booking_title_line2","Heading · emphasized line","text"],["booking_description","Page description","textarea"],["booking_aside_eyebrow","Booking note heading","text"],["booking_aside_heading_line1","Booking note · first line","text"],["booking_aside_heading_line2","Booking note · second line","text"],["booking_aside_description","Booking note description","textarea"],["booking_submit_label","Submit button label","text"],["booking_legal","Privacy and confirmation note","textarea"],["booking_name_label","Name field label","text"],["booking_phone_label","Phone field label","text"],["booking_email_label","Email field label","text"],["booking_treatment_label","Treatment field label","text"],["booking_option_label","Treatment style field label","text"],["booking_addons_label","Add-ons heading","text"],["booking_date_label","Date field label","text"],["booking_time_label","Time field label","text"],["booking_location_label","Location field label","text"],["booking_address_label","Address field label","text"],["booking_notes_label","Notes field label","text"],["booking_estimate_label","Estimated total label","text"],["booking_choose_location","Location placeholder","text"],["booking_location_slp","SLP location option","text"],["booking_location_client","Customer location option","text"],["booking_location_discuss","Discuss location option","text"],["booking_whatsapp_label","WhatsApp link label","text"],["booking_contact_prompt","Contact prompt","text"]
   ]},
   { title: "Footer", description: "The closing brand statement and footer links.", fields: [
     ["footer_tagline","Footer tagline","text"],["footer_copyright","Footer closing line","text"],["footer_link1_label","Link one label","text"],["footer_link1_url","Link one URL","text"],["footer_link2_label","Link two label","text"],["footer_link2_url","Link two URL","text"],["footer_link3_label","Link three label","text"],["footer_link3_url","Link three URL","text"]
