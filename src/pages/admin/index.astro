@@ -10,7 +10,7 @@ Astro.response.headers.set("cache-control", "no-store");
 ---
 <BaseLayout title={settings.business_name + " Admin"} description={"Private " + settings.business_name + " management."}>
   <main class="admin-shell">
-    <a class="brand admin-brand" href="/">{logoUrl ? <img src={logoUrl} alt={settings.business_name} /> : <><span class="brand-mark">{settings.brand_short_name}</span><span class="brand-name">{settings.brand_subtitle}</span></>}</a>
+
     {authenticated ? (
       <section class="admin-app">
 <header class="admin-topbar"><div class="topbar-left">
@@ -26,7 +26,7 @@ Astro.response.headers.set("cache-control", "no-store");
 <div class="nav-group"><p>WEBSITE</p><button class="nav-item" data-view="settings"><span class="nav-symbol">⚙</span><span>Website settings</span></button></div>
 </nav><div class="sidebar-footer"><span class="sidebar-footer-mark">{settings.brand_short_name}</span><span><strong>{settings.business_name}</strong><small>Business management</small></span></div></aside>
 <div class="main-panel">
-          <header class="admin-header"><div><p class="eyebrow">{settings.business_name.toUpperCase()} · MANAGEMENT</p><h1 id="view-title">Overview</h1><p id="view-description">A simple view of your bookings and service menu.</p></div><span class="admin-avatar">{settings.brand_short_name}</span></header>
+          <header class="admin-header"><div><p class="eyebrow">{settings.business_name.toUpperCase()} · MANAGEMENT</p><h1 id="view-title">Dashboard</h1><p id="view-description">A simple view of your bookings and service menu.</p></div><span class="admin-avatar">{settings.brand_short_name}</span></header>
           <p id="admin-message" class="notice" role="status" aria-live="polite"></p>
           <section class="view active" id="view-overview">
             <div class="stats"><article><span>NEW REQUESTS</span><strong id="stat-pending">—</strong></article><article><span>ALL BOOKINGS</span><strong id="stat-bookings">—</strong></article><article><span>ACTIVE SERVICES</span><strong id="stat-services">—</strong></article><article><span>ACTIVE ADD-ONS</span><strong id="stat-addons">—</strong></article></div>
@@ -34,7 +34,7 @@ Astro.response.headers.set("cache-control", "no-store");
             <div class="panel-card"><div class="panel-heading"><div><p class="eyebrow">YOUR MENU</p><h2>How the menu is organised</h2></div></div><p class="helper">Create categories to organise your services. Each service has its own price, duration, image and selectable options. Add-ons are managed separately and appear in the booking form.</p></div>
           </section>
           <section class="view" id="view-bookings"><div class="panel-card"><div class="panel-heading"><div><p class="eyebrow">APPOINTMENTS</p><h2>Booking requests</h2></div><button class="subtle-button" id="refresh-bookings">Refresh ↻</button></div><div id="booking-list" class="item-list"><p class="loading">Loading bookings…</p></div></div></section>
-          <section class="view" id="view-categories"><div class="panel-card"><div class="panel-heading"><div><p class="eyebrow">MENU STRUCTURE</p><h2>Categories</h2></div><button class="primary-button" data-new="category">＋ Add category</button></div><p class="helper">Create categories to organise the services customers can book. You can rename or hide a category without deleting its services.</p>
+          <section class="view" id="view-categories"><div class="panel-card"><div class="panel-heading"><div><p class="eyebrow">MENU STRUCTURE</p><h2>Categories</h2></div></div><p class="helper">Create categories to organise the services customers can book. You can rename or hide a category without deleting its services.</p>
 <form id="category-create-form" class="quick-create-form"><label>Category name<input name="name" type="text" maxlength="100" placeholder="e.g. Relaxation" required /></label><label>Description<input name="description" type="text" maxlength="600" placeholder="A short description of this service group" /></label><label>Display order<input name="sort_order" type="number" min="0" max="9999" value="0" /></label><button class="primary-button" type="submit">Create category</button></form>
 <div class="panel-heading"><div><p class="eyebrow">YOUR SERVICE MENU</p><h2>Existing categories</h2></div></div><div id="category-list" class="item-list"></div></div></section>
           <section class="view" id="view-services"><div class="panel-card"><div class="panel-heading"><div><p class="eyebrow">WHAT CLIENTS CAN BOOK</p><h2>Services</h2></div><button class="primary-button" data-new="treatment">＋ Add service</button></div><p class="helper">Services appear on the public menu and can be selected in the booking form. Prices and durations can be changed at any time.</p><div id="service-list" class="item-list"></div></div></section>
@@ -48,7 +48,7 @@ Astro.response.headers.set("cache-control", "no-store");
             </form>
           </section>
         </div></div></section>) : (
-      <section class="login-card"><p class="eyebrow">{settings.business_name.toUpperCase()} · PRIVATE ACCESS</p><h1>Welcome <em>back.</em></h1><p>Sign in to manage bookings and your treatment menu.</p><form id="login-form"><label for="password">Admin password</label><input id="password" name="password" type="password" autocomplete="current-password" required /><button class="primary-button" type="submit">Sign in ↗</button><p id="login-message" role="status"></p></form></section>
+      <section class="login-card"><p class="eyebrow">{settings.business_name.toUpperCase()} · PRIVATE ACCESS</p><h1>Welcome <em>back.</em></h1><p>Sign in to manage bookings and your service menu.</p><form id="login-form"><label for="password">Admin password</label><input id="password" name="password" type="password" autocomplete="current-password" required /><button class="primary-button" type="submit">Sign in ↗</button><p id="login-message" role="status"></p></form></section>
     )}
   </main>
   <dialog id="editor" class="editor-dialog"><form id="editor-form"><div class="dialog-head"><div><p class="eyebrow">MENU EDITOR</p><h2 id="editor-title">Add item</h2></div><button type="button" class="close-dialog" id="close-editor" aria-label="Close">×</button></div><div id="editor-fields" class="editor-fields"></div><div class="dialog-actions"><button type="button" class="subtle-button" id="cancel-editor">Cancel</button><button class="primary-button" type="submit">Save changes ↗</button></div></form></dialog>
