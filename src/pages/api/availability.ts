@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 export const prerender=false;
-const validDate=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"));
+const validDate=(v:string)=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+"T00:00:00Z"))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v;
 const add=(time:string,mins:number)=>{const [h,m]=time.split(":").map(Number),n=h*60+m+mins;return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");};
 export const GET:APIRoute=async({url})=>{
  if(!env.DB)return Response.json({enabled:false,slots:[]},{status:503});
@@ -30,10 +30,19 @@ export const GET:APIRoute=async({url})=>{
  const blocks=await env.DB.prepare("SELECT all_day,start_time,end_time FROM blocked_dates WHERE block_date=?").bind(date).all<{all_day:number;start_time:string|null;end_time:string|null}>();
  for(let start=open;start+duration<=close;start+=interval){
   const slot=String(Math.floor(start/60)).padStart(2,"0")+":"+String(start%60).padStart(2,"0"),end=add(slot,duration);
-  if(date===today){const localNow=new Intl.DateTimeFormat("en-GB",{timeZone:timezone,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date());const [nh,nm]=localNow.split(":").map(Number);if(start-(nh*60+nm)<minNotice*60)continue;}
-  const overlap=busy.results.some(b=>{const [h,m]=b.preferred_time.split(":").map(Number),bs=h*60+m,be=bs+Number(b.duration);return start<be&&start+duration>bs;});
+  const requestedUtc=localTimeAsUtc(date,slot,timezone);if(requestedUtc===null||requestedUtc-Date.now()<minNotice*3600000)continue;
+  const overlap=busy.results.some(b=>{const [h,m]=b.preferred_time.split(":").map(Number),bs=h*60+m,be=bs+Number(b.duration)+Math.max(0,Number(s.booking_buffer_minutes||0));return start<be&&start+duration>bs;});
   const blocked=blocks.results.some(b=>b.all_day===1||(b.start_time&&b.end_time&&slot<b.end_time&&end>b.start_time));
   if(!overlap&&!blocked)slots.push(slot);
  }
  return Response.json({enabled:true,slots,duration_minutes:Number(treatment.duration_minutes)},{headers:{"cache-control":"no-store"}});
 };
+
+function localTimeAsUtc(date:string,time:string,timezone:string):number|null{
+ const [y,m,d]=date.split("-").map(Number),[h,min]=time.split(":").map(Number),candidate=Date.UTC(y,m-1,d,h,min);
+ const formatter=new Intl.DateTimeFormat("en-CA",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+ const parts=formatter.formatToParts(new Date(candidate)),get=(k:string)=>Number(parts.find(p=>p.type===k)?.value);
+ const local=Date.UTC(get("year"),get("month")-1,get("day"),get("hour"),get("minute")),utc=candidate-(local-candidate);
+ const verify=formatter.formatToParts(new Date(utc)),v=(k:string)=>verify.find(p=>p.type===k)?.value;
+ return v("year")===String(y)&&v("month")===String(m).padStart(2,"0")&&v("day")===String(d).padStart(2,"0")&&v("hour")===String(h).padStart(2,"0")&&v("minute")===String(min).padStart(2,"0")?utc:null;
+}
