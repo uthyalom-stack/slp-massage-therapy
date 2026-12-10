@@ -1,0 +1,22 @@
+---
+import { env } from "cloudflare:workers";
+import { getSiteSettings } from "@/lib/site-content";
+const settings = await getSiteSettings(env.DB);
+const logoUrl = settings.logo_url && (settings.logo_url.startsWith("/") && !settings.logo_url.startsWith("//") || /^https:\/\//i.test(settings.logo_url)) ? settings.logo_url : "";
+const links = [
+  { label: settings.footer_link1_label, href: settings.footer_link1_url },
+  { label: settings.footer_link2_label, href: settings.footer_link2_url },
+  { label: settings.footer_link3_label, href: settings.footer_link3_url || (settings.whatsapp_number ? "https://wa.me/" + settings.whatsapp_number.replace(/\D/g, "") : "") }
+].filter((link) => link.label && link.href);
+---
+<footer class="site-footer">
+  <a class="brand footer-brand" href="/">
+    {logoUrl ? <img class="brand-logo" src={logoUrl} alt={settings.business_name} /> : <><span class="brand-mark">{settings.brand_short_name}</span><span class="brand-name">{settings.brand_subtitle}</span></>}
+  </a>
+  <p>{settings.footer_tagline}</p>
+  <div class="footer-links">{links.map((link) => <a href={link.href} target={link.href.startsWith("http") ? "_blank" : undefined} rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}>{link.label}{link.href.startsWith("http") ? " ↗" : ""}</a>)}</div>
+  <small>© {new Date().getFullYear()} {settings.business_name}. {settings.footer_copyright}</small>
+</footer>
+<style>
+  .footer-brand .brand-logo{display:block;max-width:190px;max-height:54px;width:auto;height:auto;object-fit:contain}
+</style>
