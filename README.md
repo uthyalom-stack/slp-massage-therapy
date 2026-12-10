@@ -6,7 +6,7 @@ A lightweight, mobile-first website concept for SLP Massage Therapy, built with 
 - Astro 6 + TypeScript
 - Cloudflare Workers using the official Astro adapter
 - Cloudflare D1 for appointment requests and editable site data
-- Static image assets initially; no R2 dependency
+- Remote placeholder photography initially; no R2 dependency
 
 ## Local development
 ```bash
