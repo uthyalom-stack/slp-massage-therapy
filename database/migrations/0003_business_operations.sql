@@ -1,6 +1,8 @@
 PRAGMA foreign_keys = ON;
 
+ALTER TABLE bookings ADD COLUMN phone_normalized TEXT NOT NULL DEFAULT '';
 ALTER TABLE bookings ADD COLUMN reminder_sent_at TEXT;
+UPDATE bookings SET phone_normalized = CASE WHEN substr(replace(replace(replace(replace(replace(replace(phone,' ',''),'+',''),'-',''),'(',''),')',''),'.',''),1,1)='0' THEN '234'||substr(replace(replace(replace(replace(replace(replace(phone,' ',''),'+',''),'-',''),'(',''),')',''),'.',''),2) ELSE replace(replace(replace(replace(replace(replace(phone,' ',''),'+',''),'-',''),'(',''),')',''),'.','') END WHERE phone_normalized='';
 
 CREATE TABLE IF NOT EXISTS customers (
   id TEXT PRIMARY KEY,
@@ -12,6 +14,7 @@ CREATE TABLE IF NOT EXISTS customers (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+INSERT OR IGNORE INTO customers (id,phone_normalized,customer_name,phone,email) SELECT lower(hex(randomblob(16))),phone_normalized,MAX(customer_name),MAX(phone),MAX(email) FROM bookings WHERE phone_normalized<>'' GROUP BY phone_normalized;
 CREATE INDEX IF NOT EXISTS idx_customers_name ON customers(customer_name);
 
 CREATE TABLE IF NOT EXISTS booking_events (
@@ -24,6 +27,7 @@ CREATE TABLE IF NOT EXISTS booking_events (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
 );
+INSERT INTO booking_events (id,booking_id,old_status,new_status,note,actor) SELECT lower(hex(randomblob(16))),id,NULL,status,'Existing booking imported into booking history','migration' FROM bookings;
 CREATE INDEX IF NOT EXISTS idx_booking_events_booking ON booking_events(booking_id, created_at);
 
 CREATE TABLE IF NOT EXISTS blocked_dates (

@@ -7,7 +7,7 @@ export const GET:APIRoute=async({request})=>{
  if(!env.DB)return Response.json({message:"Database unavailable."},{status:503});
  const u=new URL(request.url),q=(u.searchParams.get("q")||"").trim().slice(0,100),limit=Math.max(1,Math.min(100,Number(u.searchParams.get("limit")||50))),offset=Math.max(0,Number(u.searchParams.get("offset")||0));
  const where=q?"WHERE c.customer_name LIKE ? OR c.phone LIKE ? OR c.email LIKE ?":"",args=q?["%"+q+"%","%"+q+"%","%"+q+"%"]:[];
- const rows=await env.DB.prepare("SELECT c.id,c.customer_name,c.phone,c.email,c.notes,c.created_at,c.updated_at,COUNT(b.id) AS booking_count,MAX(b.preferred_date) AS last_appointment FROM customers c LEFT JOIN bookings b ON b.phone=c.phone "+where+" GROUP BY c.id ORDER BY last_appointment DESC,c.customer_name LIMIT ? OFFSET ?").bind(...args,limit,offset).all();
+ const rows=await env.DB.prepare("SELECT c.id,c.customer_name,c.phone,c.email,c.notes,c.created_at,c.updated_at,COUNT(b.id) AS booking_count,MAX(b.preferred_date) AS last_appointment FROM customers c LEFT JOIN bookings b ON b.phone_normalized=c.phone_normalized "+where+" GROUP BY c.id ORDER BY last_appointment DESC,c.customer_name LIMIT ? OFFSET ?").bind(...args,limit,offset).all();
  return Response.json({customers:rows.results},{headers:{"cache-control":"no-store"}});
 };
 export const PATCH:APIRoute=async({request})=>{
