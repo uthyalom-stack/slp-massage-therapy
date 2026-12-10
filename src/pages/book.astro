@@ -102,9 +102,11 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
       } finally { timeSelect.disabled = false; }
     }
     dateInput?.addEventListener("change", loadAvailableTimes);
-    serviceSelect?.addEventListener("change", refreshOptions);\n    serviceSelect?.addEventListener("change", loadAvailableTimes);
+    serviceSelect?.addEventListener("change", refreshOptions);
+    serviceSelect?.addEventListener("change", loadAvailableTimes);
     form?.querySelectorAll<HTMLInputElement>('input[name="addons"]').forEach((input) => input.addEventListener("change", refreshEstimate));
-    refreshOptions();\n    loadAvailableTimes();
+    refreshOptions();
+    loadAvailableTimes();
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
