@@ -9,6 +9,8 @@ export const SITE_DEFAULTS: Record<string, string> = {
   theme_surface: "#f2ece3",
   theme_text: "#211b17",
   theme_accent: "#9ba58a",
+  heading_font: "Playfair Display",
+  body_font: "DM Sans",
   phone_display: "0812 270 1228",
   email_display: "slpmassage@yahoo.com",
   whatsapp_number: "2348122701228",
@@ -151,6 +153,7 @@ export const SITE_SETTING_GROUPS = [
   { title: "Brand identity", description: "The name, logo and visual identity used throughout the website.", fields: [
     ["business_name","Business name","text"],["brand_short_name","Short brand mark","text"],["brand_subtitle","Brand subtitle","text"],["logo_url","Logo image URL","url"],["favicon_url","Favicon URL","url"]
   ]},
+  { title: "Typography", description: "Choose the heading and body typefaces used throughout the site.", fields: [["heading_font","Heading font","heading-font"],["body_font","Body font","body-font"]] },
   { title: "Colours & appearance", description: "Change the website's main colours. Use six-digit hex colours, for example #59392c.", fields: [
     ["theme_primary","Primary brand colour","color"],["theme_background","Page background","color"],["theme_surface","Section background","color"],["theme_text","Main text colour","color"],["theme_accent","Accent colour","color"]
   ]},
