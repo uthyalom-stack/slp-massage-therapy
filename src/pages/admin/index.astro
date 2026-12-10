@@ -118,7 +118,16 @@ Astro.response.headers.set("cache-control", "no-store");
       setStatus("system-session", !!data.system?.sessionSecret);
       const status = $("#settings-save-status"); if (status) status.textContent = "Settings loaded. Remember to save after editing.";
     }
-    async function loadBookings() { const data = await request("/api/admin/bookings"); bookings = data.bookings || []; renderBookings(); updateStats(); }
+    async function loadBookings() { const data = await request("/api/admin/bookings"); bookings = data.bookings || []; renderBookings(); renderNotifications(); updateStats(); }
+    function renderNotifications() {
+      const pending = bookings.filter((booking) => booking.status === "pending");
+      const count = $("#notification-count");
+      if (count) { count.textContent = pending.length > 99 ? "99+" : String(pending.length); count.hidden = pending.length === 0; }
+      const heading = $("#notification-heading-count");
+      if (heading) heading.textContent = String(pending.length);
+      const list = $("#notification-list");
+      if (list) list.innerHTML = pending.length ? pending.slice(0, 6).map((booking) => '<button type="button" class="notification-item" data-open-bookings><strong>' + escapeHtml(booking.customer_name) + '</strong><span>' + escapeHtml(booking.service_name || booking.service_name_snapshot || "Service") + '</span><small>' + escapeHtml(booking.preferred_date) + " · " + escapeHtml(booking.preferred_time) + '</small></button>').join("") : '<p class="empty">No pending booking requests.</p>';
+    }
     function updateStats() {
       const set = (id: string, value: number) => { const el = document.getElementById(id); if (el) el.textContent = String(value); };
       set("stat-pending", bookings.filter((b) => b.status === "pending").length);
