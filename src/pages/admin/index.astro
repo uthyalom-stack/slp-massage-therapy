@@ -1,0 +1,86 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { isAdminRequest } from "@/lib/admin-auth";
+const authenticated = await isAdminRequest(Astro.request);
+if (!authenticated) Astro.response.headers.set("cache-control", "no-store");
+---
+<BaseLayout title="SLP Admin | Private Dashboard" description="Private SLP appointment management.">
+  <main class="admin-shell">
+    <a class="brand" href="/"><span class="brand-mark">SLP</span><span class="brand-name">Massage <i>Therapy</i></span></a>
+    {authenticated ? (
+      <section class="admin-panel">
+        <div class="admin-top"><div><p class="eyebrow">PRIVATE DASHBOARD</p><h1>Appointment <em>requests.</em></h1></div><button id="logout" class="admin-logout" type="button">Sign out</button></div>
+        <p class="admin-subtitle">Recent appointment requests. A request remains pending until you confirm it with the client.</p>
+        <div id="admin-message" class="admin-message" role="status"></div>
+        <div id="booking-list" class="booking-list"><p class="admin-loading">Loading appointments…</p></div>
+      </section>
+    ) : (
+      <section class="admin-login">
+        <p class="eyebrow">SLP · PRIVATE ACCESS</p><h1>Welcome <em>back.</em></h1><p>Sign in to manage appointment requests.</p>
+        <form id="login-form"><label for="password">Admin password</label><input id="password" name="password" type="password" autocomplete="current-password" required /><button class="button button-dark" type="submit">Sign in ↗</button><p id="login-message" role="status"></p></form>
+      </section>
+    )}
+  </main>
+  <style>
+    .admin-shell{min-height:100vh;background:var(--cream);padding:35px 7% 80px}.admin-panel,.admin-login{max-width:1000px;margin:75px auto 0}.admin-login{max-width:420px;background:var(--paper);padding:42px}.admin-login h1,.admin-top h1{font:400 clamp(40px,5vw,58px)/1.1 var(--serif);margin:15px 0}.admin-login h1 em,.admin-top h1 em{color:var(--brown)}.admin-login>p:not(.eyebrow),.admin-subtitle{font-size:13px;color:#796d63}.admin-login form{display:flex;flex-direction:column;gap:13px;margin-top:30px}.admin-login label{font-size:11px}.admin-login input{padding:13px;border:1px solid var(--line);background:white}.admin-login button{align-self:flex-start;margin-top:10px}.admin-login #login-message,.admin-message{font-size:12px;color:var(--brown);min-height:20px}.admin-top{display:flex;justify-content:space-between;align-items:center}.admin-logout{border:1px solid var(--line);background:transparent;padding:10px 17px;font-size:11px;cursor:pointer}.booking-list{margin-top:30px}.admin-loading{color:#897c70;font-size:13px}.booking-item{background:var(--paper);padding:22px 24px;margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:18px}.booking-item h2{font:400 22px var(--serif);margin:0 0 4px}.booking-item p{font-size:11px;color:#81756a;margin:5px 0}.booking-meta{display:flex;flex-wrap:wrap;gap:12px;color:#74675d;font-size:11px}.booking-controls{display:flex;align-items:center;gap:8px}.booking-controls select{padding:9px;border:1px solid var(--line);background:white;font-size:11px}.booking-controls button{border:0;background:var(--brown);color:white;padding:10px 13px;font-size:10px;cursor:pointer}.empty-state{padding:45px;background:var(--paper);text-align:center;color:#897c70;font-size:13px}@media(max-width:650px){.admin-shell{padding:25px 6%}.admin-panel,.admin-login{margin-top:55px}.admin-login{padding:28px 22px}.admin-top{align-items:flex-start;gap:15px}.admin-top h1{font-size:40px}.booking-item{grid-template-columns:1fr}.booking-controls{justify-content:flex-start}.booking-meta{gap:7px}}
+  </style>
+  <script>
+    const loginForm = document.querySelector<HTMLFormElement>("#login-form");
+    loginForm?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const message = document.querySelector<HTMLElement>("#login-message");
+      const button = loginForm.querySelector<HTMLButtonElement>("button");
+      if (button) { button.disabled = true; button.textContent = "Signing in…"; }
+      try {
+        const response = await fetch("/api/admin/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: new FormData(loginForm).get("password") }) });
+        const result = await response.json() as { message?: string };
+        if (!response.ok) throw new Error(result.message || "Unable to sign in.");
+        location.reload();
+      } catch (error) {
+        if (message) message.textContent = error instanceof Error ? error.message : "Unable to sign in.";
+      } finally {
+        if (button) { button.disabled = false; button.textContent = "Sign in ↗"; }
+      }
+    });
+
+    const bookingList = document.querySelector<HTMLElement>("#booking-list");
+    const adminMessage = document.querySelector<HTMLElement>("#admin-message");
+    const escapeHtml = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char);
+    async function loadBookings() {
+      if (!bookingList) return;
+      try {
+        const response = await fetch("/api/admin/bookings", { headers: { accept: "application/json" } });
+        if (response.status === 401) { location.reload(); return; }
+        const data = await response.json() as { bookings?: Array<Record<string, unknown>>; message?: string };
+        if (!response.ok) throw new Error(data.message || "Could not load appointments.");
+        const bookings = data.bookings ?? [];
+        if (!bookings.length) { bookingList.innerHTML = '<div class="empty-state">No appointment requests yet.</div>'; return; }
+        bookingList.innerHTML = bookings.map((item) => `<article class="booking-item"><div><h2>${escapeHtml(item.customer_name)}</h2><div class="booking-meta"><span>${escapeHtml(item.service_name)}</span><span>${escapeHtml(item.preferred_date)} · ${escapeHtml(item.preferred_time)}</span><span>${escapeHtml(item.phone)}</span></div><p>${escapeHtml(item.email || "No email")} · ${escapeHtml(item.location_type)}</p><p>${escapeHtml(item.notes || "")}</p><p>Received: ${escapeHtml(item.created_at)}</p></div><div class="booking-controls"><select aria-label="Booking status" data-status-for="${escapeHtml(item.id)}"><option value="pending" ${item.status === "pending" ? "selected" : ""}>Pending</option><option value="confirmed" ${item.status === "confirmed" ? "selected" : ""}>Confirmed</option><option value="completed" ${item.status === "completed" ? "selected" : ""}>Completed</option><option value="cancelled" ${item.status === "cancelled" ? "selected" : ""}>Cancelled</option></select><button type="button" data-save-id="${escapeHtml(item.id)}">Save</button></div></article>`).join("");
+      } catch (error) {
+        if (bookingList) bookingList.innerHTML = '<div class="empty-state">Could not load appointments. Refresh to try again.</div>';
+        if (adminMessage) adminMessage.textContent = error instanceof Error ? error.message : "An error occurred.";
+      }
+    }
+    bookingList?.addEventListener("click", async (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLButtonElement) || !target.dataset.saveId) return;
+      const id = target.dataset.saveId;
+      const select = bookingList.querySelector<HTMLSelectElement>(`[data-status-for="${CSS.escape(id)}"]`);
+      if (!select) return;
+      target.disabled = true;
+      try {
+        const response = await fetch("/api/admin/bookings", { method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, status: select.value }) });
+        const result = await response.json() as { message?: string };
+        if (!response.ok) throw new Error(result.message || "Update failed.");
+        if (adminMessage) adminMessage.textContent = result.message || "Booking updated.";
+      } catch (error) {
+        if (adminMessage) adminMessage.textContent = error instanceof Error ? error.message : "Update failed.";
+      } finally { target.disabled = false; }
+    });
+    document.querySelector<HTMLButtonElement>("#logout")?.addEventListener("click", async () => {
+      await fetch("/api/admin/logout", { method: "POST" });
+      location.reload();
+    });
+    if (bookingList) loadBookings();
+  </script>
+</BaseLayout>
