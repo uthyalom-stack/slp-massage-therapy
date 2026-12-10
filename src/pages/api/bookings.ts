@@ -25,7 +25,7 @@ export const POST: APIRoute = async ({ request }) => {
   if (!env.DB) return Response.json({ message: "Online booking is being prepared. Please contact SLP directly on WhatsApp for now." }, { status: 503 });
 
   try {
-    const treatment = await env.DB.prepare("SELECT s.id, s.name, s.price_ngn, s.duration_minutes, s.options_json FROM services s JOIN service_categories c ON c.id = s.category_id AND c.active = 1 WHERE s.id = ? AND s.active = 1").bind(service).first<{id:string;name:string;price_ngn:number;options_json:string}>();
+    const treatment = await env.DB.prepare("SELECT s.id, s.name, s.price_ngn, s.duration_minutes, s.options_json FROM services s JOIN service_categories c ON c.id = s.category_id AND c.active = 1 WHERE s.id = ? AND s.active = 1").bind(service).first<{id:string;name:string;price_ngn:number;duration_minutes:number;options_json:string}>();
     if (!treatment) return Response.json({ message: "That treatment is no longer available. Please refresh the menu." }, { status: 400 });
     let options: string[] = [];
     try { const parsed = JSON.parse(treatment.options_json || "[]"); if (Array.isArray(parsed)) options = parsed.filter((value): value is string => typeof value === "string"); } catch {}
@@ -35,7 +35,7 @@ export const POST: APIRoute = async ({ request }) => {
     let addonTotal = 0;\n    let addonNames: string[] = [];
     if (addonIds.length) {
       const placeholders = addonIds.map(() => "?").join(",");
-      const result = await env.DB.prepare(`SELECT id, name, price_ngn FROM add_ons WHERE active = 1 AND id IN (${placeholders})`).bind(...addonIds).all<{id:string;price_ngn:number}>();
+      const result = await env.DB.prepare(`SELECT id, name, price_ngn FROM add_ons WHERE active = 1 AND id IN (${placeholders})`).bind(...addonIds).all<{id:string;name:string;price_ngn:number}>();
       if (result.results.length !== addonIds.length) return Response.json({ message: "One of those add-ons is no longer available. Please refresh and try again." }, { status: 400 });
       addonTotal = result.results.reduce((sum, item) => sum + Number(item.price_ngn), 0);\n      addonNames = result.results.map((item) => String(item.name));
     }
