@@ -1,0 +1,25 @@
+{
+  "name": "slp-massage-therapy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "cf:dev": "astro build && wrangler dev",
+    "deploy": "astro build && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply slp-massage-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply slp-massage-db --remote",
+    "db:types": "wrangler types"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^13.0.0",
+    "astro": "^6.0.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.9.0",
+    "wrangler": "^4.0.0"
+  }
+}
