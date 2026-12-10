@@ -74,11 +74,12 @@ export const PATCH:APIRoute=async({request})=>{
  const targetDate=date||previous.preferred_date,targetTime=time||previous.preferred_time;
  if(!validDate(targetDate)||!validTime(targetTime))return Response.json({message:"Choose a valid appointment date and time."},{status:400});
  const changed=targetDate!==previous.preferred_date||targetTime!==previous.preferred_time;
+ if(changed&&["completed","cancelled"].includes(previous.status))return Response.json({message:"Completed or cancelled appointments cannot be rescheduled."},{status:409});
  if(status==="pending"||status==="confirmed"){const conflict=await checkSlot(env.DB,targetDate,targetTime,Number(previous.service_duration_snapshot||30),id);if(conflict)return Response.json({message:conflict},{status:409});}
  await env.DB.batch([
   env.DB.prepare("UPDATE bookings SET status=?,preferred_date=?,preferred_time=? WHERE id=?").bind(status,targetDate,targetTime,id),
   env.DB.prepare("INSERT INTO booking_events (id,booking_id,old_status,new_status,note,actor) VALUES (?,?,?,?,?,'admin')").bind(crypto.randomUUID(),id,previous.status,status,note||(changed?"Rescheduled from "+previous.preferred_date+" "+previous.preferred_time+" to "+targetDate+" "+targetTime:""))
  ]);
- if(previous.email&&(changed||status!==previous.status)){try{await sendCustomerBookingEmail(env.DB,{to:previous.email,kind:changed?"rescheduled":status==="confirmed"?"confirmed":"cancelled",customerName:previous.customer_name,serviceName:previous.service_name,date:targetDate,time:targetTime});}catch(error){console.error("Booking update email failed:",error instanceof Error?error.message:"Unknown error");}}
+ if(previous.email&&(changed||(status!==previous.status&&(status==="confirmed"||status==="cancelled")))){try{await sendCustomerBookingEmail(env.DB,{to:previous.email,kind:changed?"rescheduled":status==="confirmed"?"confirmed":"cancelled",customerName:previous.customer_name,serviceName:previous.service_name,date:targetDate,time:targetTime});}catch(error){console.error("Booking update email failed:",error instanceof Error?error.message:"Unknown error");}}
  return Response.json({message:changed?"Appointment rescheduled and saved.":"Booking updated."});
 };
