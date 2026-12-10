@@ -22,7 +22,7 @@ async function checkSlot(db:D1Database,date:string,time:string,duration:number,i
   if(!validTime(rule.open)||!validTime(rule.close)||start<minutes(rule.open)||end>minutes(rule.close))return "That time is outside SLP's configured appointment hours.";
  }
  const existing=await db.prepare("SELECT id,preferred_time,COALESCE(NULLIF(service_duration_snapshot,0),30) AS duration FROM bookings WHERE preferred_date=? AND status IN ('pending','confirmed') AND id<>?").bind(date,ignoreId).all<{id:string;preferred_time:string;duration:number}>();
- if(existing.results.some(b=>start<minutes(b.preferred_time)+Number(b.duration)&&end>minutes(b.preferred_time)))return "That time overlaps another active appointment.";
+ if(existing.results.some(b=>start<minutes(b.preferred_time)+Number(b.duration)+Math.max(0,Number(settings.booking_buffer_minutes||0))&&end>minutes(b.preferred_time)))return "That time overlaps another active appointment.";
  return "";
 }
 function timePlus(time:string,mins:number){const n=minutes(time)+mins;return String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
