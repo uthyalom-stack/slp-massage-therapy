@@ -1,27 +1,33 @@
 ---
+import { env } from "cloudflare:workers";
+import { getSiteSettings } from "@/lib/site-content";
+const settings = await getSiteSettings(env.DB);
 const links = [
-  { href: "/#experience", label: "The experience" },
-  { href: "/services", label: "Treatments" },
-  { href: "/#about", label: "About SLP" }
-];
+  { href: settings.nav_experience_url, label: settings.nav_experience_label },
+  { href: settings.nav_treatments_url, label: settings.nav_treatments_label },
+  { href: settings.nav_about_url, label: settings.nav_about_label }
+].filter((link) => link.href && link.label);
+const logoUrl = settings.logo_url && (settings.logo_url.startsWith("/") && !settings.logo_url.startsWith("//") || /^https:\/\//i.test(settings.logo_url)) ? settings.logo_url : "";
 ---
 <header class="site-header">
-  <a class="brand" href="/" aria-label="SLP Massage Therapy home">
-    <span class="brand-mark">SLP</span>
-    <span class="brand-name">Massage <i>Therapy</i></span>
+  <a class="brand" href="/" aria-label={settings.business_name + " home"}>
+    {logoUrl ? <img class="brand-logo" src={logoUrl} alt={settings.business_name} /> : <><span class="brand-mark">{settings.brand_short_name}</span><span class="brand-name">{settings.brand_subtitle}</span></>}
   </a>
   <nav class="desktop-nav" aria-label="Main navigation">
     {links.map((link) => <a href={link.href}>{link.label}</a>)}
   </nav>
-  <a class="header-cta" href="/book">Book a session <span aria-hidden="true">↗</span></a>
+  <a class="header-cta" href="/book">{settings.nav_book_label} <span aria-hidden="true">↗</span></a>
   <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false">
     <span></span><span></span>
   </button>
 </header>
 <div class="mobile-menu" hidden>
   {links.map((link) => <a href={link.href}>{link.label}</a>)}
-  <a href="/book">Book a session ↗</a>
+  <a href="/book">{settings.nav_book_label} ↗</a>
 </div>
+<style>
+  .brand-logo{display:block;max-width:190px;max-height:54px;width:auto;height:auto;object-fit:contain}
+</style>
 <script>
   const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
   const menu = document.querySelector<HTMLElement>(".mobile-menu");
