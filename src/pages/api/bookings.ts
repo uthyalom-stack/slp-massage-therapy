@@ -32,12 +32,14 @@ export const POST: APIRoute = async ({ request }) => {
     if (options.length && !options.includes(option)) return Response.json({ message: "Please choose one of the available treatment styles." }, { status: 400 });
     if (!options.length && option) return Response.json({ message: "Please refresh the menu and choose the treatment again." }, { status: 400 });
 
-    let addonTotal = 0;\n    let addonNames: string[] = [];
+    let addonTotal = 0;
+    let addonNames: string[] = [];
     if (addonIds.length) {
       const placeholders = addonIds.map(() => "?").join(",");
       const result = await env.DB.prepare(`SELECT id, name, price_ngn FROM add_ons WHERE active = 1 AND id IN (${placeholders})`).bind(...addonIds).all<{id:string;name:string;price_ngn:number}>();
       if (result.results.length !== addonIds.length) return Response.json({ message: "One of those add-ons is no longer available. Please refresh and try again." }, { status: 400 });
-      addonTotal = result.results.reduce((sum, item) => sum + Number(item.price_ngn), 0);\n      addonNames = result.results.map((item) => String(item.name));
+      addonTotal = result.results.reduce((sum, item) => sum + Number(item.price_ngn), 0);
+      addonNames = result.results.map((item) => String(item.name));
     }
     await env.DB.prepare(
       "INSERT INTO bookings (id, customer_name, phone, email, service_id, preferred_date, preferred_time, location_type, address, notes, treatment_option, addon_ids_json, addon_total_ngn, service_name_snapshot, service_price_snapshot, service_duration_snapshot, addon_names_snapshot) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
