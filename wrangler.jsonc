@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "slp-massage-therapy",
+  "account_id": "d8be8296bd368b3564c6316d35cbd6ff",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-10",
   "compatibility_flags": [
