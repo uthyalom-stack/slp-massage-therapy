@@ -1,0 +1,162 @@
+export const SITE_DEFAULTS: Record<string, string> = {
+  business_name: "SLP Massage Therapy",
+  brand_short_name: "SLP",
+  brand_subtitle: "Massage Therapy",
+  logo_url: "",
+  favicon_url: "/favicon.svg",
+  theme_primary: "#59392c",
+  theme_background: "#faf7f1",
+  theme_surface: "#f2ece3",
+  theme_text: "#211b17",
+  theme_accent: "#9ba58a",
+  phone_display: "0812 270 1228",
+  email_display: "slpmassage@yahoo.com",
+  whatsapp_number: "2348122701228",
+  service_area: "To be confirmed",
+  business_address: "",
+  booking_notice: "Appointments are requests until SLP confirms your preferred time.",
+  instagram_url: "",
+  facebook_url: "",
+  tiktok_url: "",
+  x_url: "",
+  nav_experience_label: "The experience",
+  nav_experience_url: "/#experience",
+  nav_treatments_label: "Treatments",
+  nav_treatments_url: "/services",
+  nav_about_label: "About SLP",
+  nav_about_url: "/#about",
+  nav_book_label: "Book a session",
+  seo_title: "SLP Massage Therapy | Massage, Beauty & Self-care",
+  seo_description: "Bespoke massage experiences designed to help you relax, restore and reconnect with yourself.",
+  hero_eyebrow: "MASSAGE · BEAUTY · SELF-CARE",
+  hero_kicker: "A little time, just for you.",
+  hero_title_line1: "Come back",
+  hero_title_line2: "to yourself.",
+  hero_description: "Thoughtful massage experiences to help you slow down, release tension and feel like yourself again.",
+  hero_image_url: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=2200&q=85",
+  hero_caption: "YOUR WELLNESS, OUR PRIORITY",
+  hero_vertical_label: "SLP MASSAGE THERAPY · BY APPOINTMENT",
+  intro_eyebrow: "A MORE PERSONAL KIND OF CARE",
+  intro_heading_line1: "Rest is not a reward.",
+  intro_heading_emphasis: "It is part of the ritual.",
+  intro_body1: "At SLP, every session begins with you. Your pace, your comfort and the kind of care that feels right for your body.",
+  intro_body2: "From a gentle reset to a deeper release, each treatment is an invitation to pause and make room for yourself.",
+  intro_link_label: "Discover the SLP experience",
+  experience_eyebrow: "THE SLP EXPERIENCE",
+  experience_heading_line1: "Ease into",
+  experience_heading_emphasis: "a softer rhythm.",
+  experience_description: "Settle into a considered experience where the details matter: a welcoming atmosphere, a treatment chosen around you and time to simply breathe.",
+  experience_image_url: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=1200&q=85",
+  experience_benefit1: "Care shaped around your comfort",
+  experience_benefit2: "A choice of massage styles",
+  experience_benefit3: "Home-service appointments available",
+  quote_line1: "Your body deserves",
+  quote_line2: "your attention.",
+  quote_eyebrow: "MAKE SPACE FOR WELLNESS",
+  home_addons_eyebrow: "THE LITTLE DETAILS",
+  home_addons_heading: "Make it",
+  home_addons_emphasis: "your own.",
+  home_addons_description: "Thoughtful extras can make a session feel even more personal. Ask about available add-ons when booking.",
+  home_addons_image_url: "https://images.unsplash.com/photo-1600334129128-685c5582fd35?auto=format&fit=crop&w=1400&q=85",
+  home_addons_note: "Oils, candles & massage tools",
+  creator_enabled: "false",
+  creator_eyebrow: "A LITTLE MORE OF SLP",
+  creator_heading_line1: "Wellness is one part",
+  creator_heading_line2: "of the story.",
+  creator_description: "Find SLP beyond the treatment room and explore her public updates and personal creative world.",
+  creator_link1_label: "Visit the public profile",
+  creator_link1_url: "",
+  creator_link2_label: "More from SLP",
+  creator_link2_url: "",
+  home_booking_eyebrow: "WHEN YOU'RE READY",
+  home_booking_heading_line1: "Take a moment",
+  home_booking_heading_line2: "for yourself.",
+  home_booking_button: "Book your session",
+  services_eyebrow: "THE TREATMENT MENU",
+  services_title_line1: "Find the feeling",
+  services_title_line2: "you're looking for.",
+  services_description: "Bespoke treatments designed to relax the mind, restore the body and bring out your natural glow. Choose a session and a style that feels right for you.",
+  modalities_heading: "Massage styles.",
+  modalities_description: "SLP's treatment approach includes a range of massage styles. Your preferred approach can be discussed when arranging a session; these are styles, not separate priced packages.",
+  modality1_title: "Deep Tissue Massage",
+  modality1_description: "Focused pressure for areas that feel tight or tense.",
+  modality2_title: "Aromatherapy Massage",
+  modality2_description: "A massage experience incorporating aromatic oils.",
+  modality3_title: "Swedish Massage",
+  modality3_description: "Gentle, flowing techniques for a soothing session.",
+  modality4_title: "Shiatsu Massage",
+  modality4_description: "A traditional pressure-based massage approach.",
+  booking_eyebrow: "LET'S MAKE SOME SPACE FOR YOU",
+  booking_title_line1: "Your time.",
+  booking_title_line2: "Your reset.",
+  booking_description: "Choose your treatment, preferred style and any optional extras. SLP will reply to confirm your appointment, time and location.",
+  booking_aside_eyebrow: "A NOTE BEFORE YOU BOOK",
+  booking_aside_heading_line1: "We'll take it",
+  booking_aside_heading_line2: "from here.",
+  booking_aside_description: "SLP will reply to confirm availability, final details and your preferred location.",
+  booking_submit_label: "Send appointment request",
+  booking_legal: "Your request is not confirmed until SLP replies. Your details are used only to respond to this request.",
+  footer_tagline: "Massage · Beauty · Self-care",
+  footer_copyright: "Your wellness, our priority.",
+  footer_link1_label: "Treatments",
+  footer_link1_url: "/services",
+  footer_link2_label: "Book",
+  footer_link2_url: "/book",
+  footer_link3_label: "WhatsApp",
+  footer_link3_url: ""
+};
+
+export const SITE_SETTING_GROUPS = [
+  { title: "Brand identity", description: "The name, logo and visual identity used throughout the website.", fields: [
+    ["business_name","Business name","text"],["brand_short_name","Short brand mark","text"],["brand_subtitle","Brand subtitle","text"],["logo_url","Logo image URL","url"],["favicon_url","Favicon URL","url"]
+  ]},
+  { title: "Colours & appearance", description: "Change the website's main colours. Use six-digit hex colours, for example #59392c.", fields: [
+    ["theme_primary","Primary brand colour","color"],["theme_background","Page background","color"],["theme_surface","Section background","color"],["theme_text","Main text colour","color"],["theme_accent","Accent colour","color"]
+  ]},
+  { title: "Contact & business details", description: "These details are used in the header, booking page and footer.", fields: [
+    ["phone_display","Phone number","text"],["email_display","Public email address","email"],["whatsapp_number","WhatsApp number (international digits)","text"],["service_area","Service area","text"],["business_address","Business address","textarea"],["booking_notice","Booking notice","textarea"],["instagram_url","Instagram profile URL","url"],["facebook_url","Facebook page URL","url"],["tiktok_url","TikTok profile URL","url"],["x_url","X profile URL","url"]
+  ]},
+  { title: "Navigation", description: "Change the labels and destinations in the website menu.", fields: [
+    ["nav_experience_label","Experience link label","text"],["nav_experience_url","Experience link URL","text"],["nav_treatments_label","Treatments link label","text"],["nav_treatments_url","Treatments link URL","text"],["nav_about_label","About link label","text"],["nav_about_url","About link URL","text"],["nav_book_label","Booking button label","text"]
+  ]},
+  { title: "Search & sharing", description: "The page title and description shown in search results and link previews.", fields: [
+    ["seo_title","Website title","text"],["seo_description","Website description","textarea"]
+  ]},
+  { title: "Homepage · Hero", description: "The first section visitors see when they open the website.", fields: [
+    ["hero_eyebrow","Small heading","text"],["hero_kicker","Intro line","text"],["hero_title_line1","Main heading · first line","text"],["hero_title_line2","Main heading · emphasized line","text"],["hero_description","Hero description","textarea"],["hero_image_url","Hero background image URL","url"],["hero_caption","Bottom caption","text"],["hero_vertical_label","Side label","text"]
+  ]},
+  { title: "Homepage · Introduction", description: "The first text section below the hero.", fields: [
+    ["intro_eyebrow","Small heading","text"],["intro_heading_line1","Heading · first line","text"],["intro_heading_emphasis","Heading · emphasized line","text"],["intro_body1","Paragraph one","textarea"],["intro_body2","Paragraph two","textarea"],["intro_link_label","Link label","text"]
+  ]},
+  { title: "Homepage · Experience", description: "The image, description and benefit list for the experience section.", fields: [
+    ["experience_eyebrow","Small heading","text"],["experience_heading_line1","Heading · first line","text"],["experience_heading_emphasis","Heading · emphasized line","text"],["experience_description","Description","textarea"],["experience_image_url","Section image URL","url"],["experience_benefit1","Benefit one","text"],["experience_benefit2","Benefit two","text"],["experience_benefit3","Benefit three","text"]
+  ]},
+  { title: "Homepage · Quote & extras", description: "The quote and add-on feature section.", fields: [
+    ["quote_line1","Quote · first line","text"],["quote_line2","Quote · emphasized line","text"],["quote_eyebrow","Quote caption","text"],["home_addons_eyebrow","Add-ons small heading","text"],["home_addons_heading","Add-ons heading","text"],["home_addons_emphasis","Add-ons emphasized heading","text"],["home_addons_description","Add-ons description","textarea"],["home_addons_image_url","Add-ons image URL","url"],["home_addons_note","Add-ons image caption","text"]
+  ]},
+  { title: "Homepage · Optional creator section", description: "This section is hidden by default. Enable it only if you want it on the public homepage.", fields: [
+    ["creator_enabled","Show creator section","checkbox"],["creator_eyebrow","Small heading","text"],["creator_heading_line1","Heading · first line","text"],["creator_heading_line2","Heading · second line","text"],["creator_description","Description","textarea"],["creator_link1_label","First link label","text"],["creator_link1_url","First link URL","url"],["creator_link2_label","Second link label","text"],["creator_link2_url","Second link URL","url"]
+  ]},
+  { title: "Homepage · Booking call-to-action", description: "The final booking prompt on the homepage.", fields: [
+    ["home_booking_eyebrow","Small heading","text"],["home_booking_heading_line1","Heading · first line","text"],["home_booking_heading_line2","Heading · emphasized line","text"],["home_booking_button","Button label","text"]
+  ]},
+  { title: "Treatments page", description: "The introduction and massage-style descriptions above and below the treatment cards.", fields: [
+    ["services_eyebrow","Small heading","text"],["services_title_line1","Heading · first line","text"],["services_title_line2","Heading · second line","text"],["services_description","Page description","textarea"],["modalities_heading","Massage styles heading","text"],["modalities_description","Massage styles introduction","textarea"],["modality1_title","Style one name","text"],["modality1_description","Style one description","textarea"],["modality2_title","Style two name","text"],["modality2_description","Style two description","textarea"],["modality3_title","Style three name","text"],["modality3_description","Style three description","textarea"],["modality4_title","Style four name","text"],["modality4_description","Style four description","textarea"]
+  ]},
+  { title: "Booking page", description: "Change the booking page headings, helper text and confirmation wording.", fields: [
+    ["booking_eyebrow","Small heading","text"],["booking_title_line1","Heading · first line","text"],["booking_title_line2","Heading · emphasized line","text"],["booking_description","Page description","textarea"],["booking_aside_eyebrow","Booking note heading","text"],["booking_aside_heading_line1","Booking note · first line","text"],["booking_aside_heading_line2","Booking note · second line","text"],["booking_aside_description","Booking note description","textarea"],["booking_submit_label","Submit button label","text"],["booking_legal","Privacy and confirmation note","textarea"]
+  ]},
+  { title: "Footer", description: "The closing brand statement and footer links.", fields: [
+    ["footer_tagline","Footer tagline","text"],["footer_copyright","Footer closing line","text"],["footer_link1_label","Link one label","text"],["footer_link1_url","Link one URL","text"],["footer_link2_label","Link two label","text"],["footer_link2_url","Link two URL","text"],["footer_link3_label","Link three label","text"],["footer_link3_url","Link three URL","text"]
+  ]}
+] as const;
+
+export async function getSiteSettings(db?: D1Database): Promise<Record<string, string>> {
+  const values = { ...SITE_DEFAULTS };
+  if (!db) return values;
+  try {
+    const result = await db.prepare("SELECT key, value FROM site_settings").all<{key:string;value:string}>();
+    for (const row of result.results) if (row.key in values) values[row.key] = String(row.value ?? "");
+  } catch { /* Defaults keep the public website available if settings cannot be read. */ }
+  return values;
+}
