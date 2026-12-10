@@ -10,12 +10,14 @@ const selectedService = Astro.url.searchParams.get("service") ?? "";
     <section class="booking-layout section-pad">
       <form id="booking-form" class="booking-form">
         <div class="form-heading"><span class="eyebrow">APPOINTMENT REQUEST</span><span class="form-step">01 / 01</span></div>
+        <label class="hp-field" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label>
         <label>Your name<input name="name" autocomplete="name" required maxlength="90" placeholder="How should we address you?" /></label>
         <div class="form-two"><label>Phone / WhatsApp<input name="phone" autocomplete="tel" required maxlength="30" placeholder="+234..." /></label><label>Email (optional)<input name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com" /></label></div>
         <label>Treatment<select name="service" required><option value="">Select a session</option><option value="quick-calm-cozy" selected={selectedService === "quick-calm-cozy"}>Calm & Cozy · 30 min · ₦72,000</option><option value="relaxation-deep-dive" selected={selectedService === "relaxation-deep-dive"}>Deep Dive · 60 min · ₦130,000</option><option value="desire-total-bliss" selected={selectedService === "desire-total-bliss"}>Total Bliss · 90 min · ₦205,000</option></select></label>
         <div class="form-two"><label>Preferred date<input name="date" type="date" required min={new Date().toISOString().slice(0,10)} /></label><label>Preferred time<select name="time" required><option value="">Choose a time</option>{["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"].map((time) => <option value={time}>{time}</option>)}</select></label></div>
         <label>Location<select name="location" required><option value="">Choose an option</option><option value="home">Home service</option><option value="client_location">My location (to be discussed)</option><option value="discuss">Let's discuss</option></select></label>
-        <label>Address or a note (optional)<textarea name="notes" rows="3" maxlength="800" placeholder="Share your area or anything SLP should know."></textarea></label>
+        <label>Area or address (optional)<input name="address" maxlength="180" placeholder="Your area or preferred service address" /></label>
+        <label>Anything else? (optional)<textarea name="notes" rows="3" maxlength="800" placeholder="Anything SLP should know before replying."></textarea></label>
         <button class="button button-dark submit-button" type="submit">Send appointment request ↗</button>
         <p class="form-legal">Your details are used only to respond to this appointment request.</p><p id="form-status" class="form-status" role="status" aria-live="polite"></p>
       </form>
