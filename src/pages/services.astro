@@ -32,7 +32,7 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
         <div class="category-heading"><div><p class="eyebrow">0{categoryIndex + 1} · {settings.service_category_eyebrow}</p><h2>{category.name}</h2><p>{category.description}</p></div></div>
         <div class="menu-grid">
           {sessions.filter((session) => session.category_id === category.id).map((session, index) => <article class="menu-card">
-            <div class="menu-image">{session.image_url ? <img src={session.image_url} alt={session.name + " massage treatment"} loading="lazy" /> : <img src={images[(categoryIndex + index) % images.length]} alt="Calm massage treatment setting" loading="lazy" />}</div>
+            <div class="menu-image">{session.image_url ? <img src={session.image_url} alt={session.name + " massage session"} loading="lazy" /> : <img src={images[(categoryIndex + index) % images.length]} alt="Calm massage session setting" loading="lazy" />}</div>
             <div class="menu-card-body"><div class="menu-card-top"><span>{session.duration_minutes} MINUTES</span><span>{money(session.price_ngn)}</span></div><h3>{session.name}</h3><p class="menu-tagline">{session.tagline}</p><p class="menu-description">{session.description}</p>
               {session.options.length > 0 && <div class="option-wrap"><span class="option-label">{settings.service_choose_style_label}</span><div class="option-chips">{session.options.map((option) => <span>{option}</span>)}</div></div>}
               <a class="button button-dark menu-book" href={`/book?service=${encodeURIComponent(session.id)}`}>{settings.service_book_button} <span>↗</span></a>
@@ -41,7 +41,7 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
         </div>
         {sessions.filter((session) => session.category_id === category.id).length === 0 && <p class="menu-empty">{settings.service_empty_note}</p>}
       </section>)}
-      {categories.length === 0 && <div class="menu-empty">The treatment menu is being updated. Please contact SLP directly for current availability.</div>}
+      {categories.length === 0 && <div class="menu-empty">The service menu is being updated. Please contact SLP directly for current availability.</div>}
       <p class="fine-print">{settings.service_price_note}</p>
     </section>
     {settings.services_show_modalities === "true" && <section class="modalities section-pad" id="massage-styles">
