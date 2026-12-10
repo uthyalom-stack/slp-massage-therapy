@@ -188,7 +188,6 @@ Astro.response.headers.set("cache-control", "no-store");
       });
       const rows = services.map((item) => {
         const category = catalog.categories.find((cat) => cat.id === item.category_id);
-        let options: string[] = []; try { const parsed=JSON.parse(item.options_json || "[]"); if(Array.isArray(parsed)) options=parsed.filter((v):v is string=>typeof v==="string"); } catch {}
         const image = item.image_url ? `<img class="service-thumb-image" src="${escapeHtml(item.image_url)}" alt="" loading="lazy" />` : `<span class="service-thumb-fallback">SLP</span>`;
         return `<article class="catalog-list-row service-list-row" role="button" tabindex="0" data-edit="treatment" data-id="${escapeHtml(item.id)}" aria-label="Edit ${escapeHtml(item.name)}"><div class="service-identity"><div class="service-thumb">${image}</div><div><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.tagline || category?.name || "Service details")}</small></div></div><span class="category-chip">${escapeHtml(category?.name || "Uncategorised")}</span><span class="catalog-meta">${Number(item.duration_minutes)} min</span><strong class="catalog-price">${money(item.price_ngn)}</strong><span class="service-status ${item.active ? "active" : "hidden"}">${item.active ? "Active" : "Hidden"}</span><span class="catalog-row-action">Edit <span aria-hidden="true">→</span></span><button class="catalog-visibility" type="button" data-toggle="treatment" data-id="${escapeHtml(item.id)}" data-active="${item.active ? "1" : "0"}" aria-label="${item.active ? "Hide" : "Publish"} ${escapeHtml(item.name)}">${item.active ? "Hide" : "Publish"}</button></article>`;
       }).join("");
@@ -215,7 +214,7 @@ Astro.response.headers.set("cache-control", "no-store");
       const serviceCategory = $("#service-category-filter") as HTMLSelectElement | null;
       if (serviceCategory) { const selected=serviceCategory.value; serviceCategory.innerHTML='<option value="">All categories</option>'+cats.map((cat)=>`<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</option>`).join(""); serviceCategory.value=cats.some((cat)=>cat.id===selected)?selected:""; }
       const activeCount=services.filter((item)=>item.active).length;
-      const setCount=(id:string,value:number)=>{const el=document.getElementById(id);if(el)el.textContent=String(value);};
+
       setCount("service-total-count",services.length);setCount("service-active-count",activeCount);setCount("service-hidden-count",services.length-activeCount);setCount("service-category-count",cats.length);
       renderServices();
       const addonList = $("#addon-list"); if (addonList) addonList.innerHTML = addons.length ? addons.map((a) => itemCard("addon", a, `${money(a.price_ngn)} · ${a.description || "Optional extra"}`)).join("") : '<p class="empty">No add-ons yet. Add your first extra.</p>';
