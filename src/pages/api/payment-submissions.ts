@@ -20,7 +20,7 @@ export const POST:APIRoute=async({request,clientAddress})=>{
   const ext=types[file.type];if(!ext)return Response.json({message:"Use a JPG, PNG, WEBP or PDF receipt."},{status:400});
   const payment=await env.DB.prepare("SELECT p.id,p.booking_id,p.status,b.customer_name,b.preferred_date,b.preferred_time,b.payment_status,b.booking_expires_at FROM payment_transactions p JOIN bookings b ON b.id=p.booking_id WHERE p.payment_code=? AND p.method='manual'").bind(code).first<{id:string;booking_id:string;status:string;customer_name:string;preferred_date:string;preferred_time:string;payment_status:string;booking_expires_at:string|null}>();
   if(!payment)return Response.json({message:"We couldn't find that payment code. Check it and try again."},{status:404});
-  if(["verified","paid","expired"].includes(payment.status))return Response.json({message:"This payment can no longer be submitted."},{status:409});
+  if(!["awaiting_payment","rejected"].includes(payment.status))return Response.json({message:"This payment can no longer be submitted."},{status:409});
   if(payment.booking_expires_at&&Date.parse(payment.booking_expires_at)<Date.now()&&payment.status!=="submitted")return Response.json({message:"This payment window has expired. Please contact SLP before transferring."},{status:410});
   const key="payment-receipts/"+payment.booking_id+"/"+crypto.randomUUID()+"."+ext;
   await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type,cacheControl:"private, no-store"}});
