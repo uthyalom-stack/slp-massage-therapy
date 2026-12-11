@@ -19,6 +19,13 @@ export const SITE_DEFAULTS: Record<string, string> = {
   business_address: "",
   booking_notice: "Appointments are requests until SLP confirms your preferred time.",
   booking_schedule_enabled: "false",
+  payment_manual_enabled: "true",
+  payment_flutterwave_enabled: "false",
+  payment_paystack_enabled: "false",
+  payment_manual_account_name: "",
+  payment_manual_bank_name: "",
+  payment_manual_account_number: "",
+  payment_hold_hours: "48",
   business_timezone: "Africa/Lagos",
   business_hours_json: "{}",
   booking_min_notice_hours: "0",
@@ -197,6 +204,9 @@ export const SITE_SETTING_GROUPS = [
   ]},
   { title: "Appointment rules", description: "Control booking availability, business hours, lead time, booking window and appointment policies. Enable scheduling only after setting your real hours.", fields: [
     ["booking_schedule_enabled","Enforce configured appointment hours","checkbox"],["business_timezone","Business timezone (IANA)","text"],["business_hours_json","Weekly hours JSON (mon–sun)","textarea"],["booking_min_notice_hours","Minimum booking notice (hours)","number"],["booking_max_days_ahead","Maximum days ahead customers can book","number"],["booking_buffer_minutes","Buffer after each appointment (minutes)","number"],["booking_slot_interval_minutes","Appointment start interval (minutes)","number"],["booking_require_address_for_home_service","Require address for home-service bookings","checkbox"]
+  ]},
+  { title: "Payments & checkout", description: "Choose which full-payment methods customers can use. Manual bank transfer is enabled by default. Online gateways require their secret keys to be added as Cloudflare Worker secrets before activation.", fields: [
+    ["payment_manual_enabled","Enable manual bank transfer","checkbox"],["payment_manual_account_name","Bank account name","text"],["payment_manual_bank_name","Bank name","text"],["payment_manual_account_number","Account number","text"],["payment_hold_hours","Payment reservation window (hours; default 48)","number"],["payment_flutterwave_enabled","Enable Flutterwave","checkbox"],["payment_paystack_enabled","Enable Paystack","checkbox"]
   ]},
   { title: "Business policies", description: "Edit the policy wording shown to customers. Review these before publishing.", fields: [["booking_policy","Booking policy","textarea"],["cancellation_policy","Cancellation policy","textarea"],["reschedule_policy","Rescheduling policy","textarea"],["privacy_policy","Privacy policy","textarea"],["terms_text","Terms and conditions","textarea"]] },
   { title: "Contact & business details", description: "These details are used in the header, booking page and footer.", fields: [
