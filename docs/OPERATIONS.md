@@ -25,6 +25,35 @@ Example format only — replace these example times with SLP's actual hours befo
 
 Other editable rules include minimum booking notice, maximum days ahead, slot interval, post-session buffer and whether a home-service address is required. The server checks active bookings and blocked dates; it does not rely on the browser's availability display alone. Public availability and booking submission use the configured business timezone and apply the appointment buffer to both sides of overlap checks. The final booking insert also performs an atomic conflict guard to prevent two simultaneous requests from claiming the same slot.
 
+
+## Full upfront payments
+
+The booking checkout supports manual bank transfer, Flutterwave and Paystack. Manual transfer is enabled by default; Flutterwave and Paystack remain disabled until the owner configures the required Worker secrets and enables them in Admin → Website settings → Payments & checkout.
+
+### Manual bank transfer
+1. In Admin → Website settings → Payments & checkout, enable manual bank transfer and enter the bank name, account name and 10-digit account number.
+2. Set the payment reservation window to 24–48 hours (48 hours by default).
+3. Customers choose a service, add-ons, appointment time and payment method, then receive a unique SLP payment code and the exact full amount due.
+4. The customer transfers the full amount and uploads a JPG, PNG, WEBP or PDF receipt (maximum 5 MB).
+5. The receipt is stored in the private R2 bucket. SLP receives a Telegram notification and verifies the actual bank transaction in /admin/payments.
+6. Only the admin verification action marks the manual payment as paid and confirms the booking. A receipt image is not proof of funds received.
+7. If a customer does not submit a receipt before the hold expires, the five-minute Worker cron releases the appointment. Submitted receipts remain reserved until reviewed.
+
+### Online gateways
+Add these as Cloudflare Worker secrets; never store them in Website settings:
+- PAYSTACK_SECRET_KEY
+- FLUTTERWAVE_SECRET_KEY
+- FLUTTERWAVE_WEBHOOK_HASH
+
+Configure provider webhooks:
+- Paystack: https://slp-massage-therapy.chefinsol2.workers.dev/api/webhooks/paystack
+- Flutterwave: https://slp-massage-therapy.chefinsol2.workers.dev/api/webhooks/flutterwave
+
+The server initializes checkout and verifies webhook signatures and transaction status, NGN currency, reference and the exact expected amount before marking an appointment paid. Online checkout requires a customer email address. The public checkout only shows an online method when it is enabled in settings and the corresponding secret is present.
+
+### Admin session
+The admin session expires after 30 minutes without activity. While the admin workspace is active, it refreshes the signed session automatically; no refresh is sent while the workspace is idle.
+
 ## Customer email and reminders
 
 Customer emails are optional and require:

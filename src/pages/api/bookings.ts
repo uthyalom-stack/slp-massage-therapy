@@ -22,6 +22,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const service = clean(body.service, 80), option = clean(body.treatment_option, 100);
   const date = clean(body.date, 10), time = clean(body.time, 5), location = clean(body.location, 30);
   const notes = clean(body.notes, 800), address = clean(body.address, 300), honeypot = clean(body.website, 120);
+  const paymentMethod = clean(body.payment_method, 20) || "manual";
   const addonIds = Array.isArray(body.addons) ? [...new Set(body.addons.filter((v): v is string => typeof v === "string").map(v => v.slice(0, 100)))].slice(0, 20) : [];
   if (honeypot) return Response.json({ message: "Your appointment request has been received. SLP will contact you to confirm your preferred time." }, { status: 201 });
   if (!name || !phone || phone.replace(/\D/g, "").length < 7 || !service || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !validTime(time) || !allowedLocations.has(location)) return json("Please complete the required fields and choose a valid appointment date and time.", 400);
@@ -31,9 +32,14 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   if (!env.DB) return json("Online booking is being prepared. Please contact SLP directly on WhatsApp for now.", 503);
 
   try {
-    const settingsRows = await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ('booking_schedule_enabled','business_timezone','business_hours_json','booking_min_notice_hours','booking_max_days_ahead','booking_buffer_minutes','booking_require_address_for_home_service','booking_request_limit_per_hour')").all<{key:string;value:string}>();
+    const settingsRows = await env.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ('booking_schedule_enabled','business_timezone','business_hours_json','booking_min_notice_hours','booking_max_days_ahead','booking_buffer_minutes','booking_require_address_for_home_service','booking_request_limit_per_hour','payment_manual_enabled','payment_flutterwave_enabled','payment_paystack_enabled','payment_manual_account_name','payment_manual_bank_name','payment_manual_account_number','payment_hold_hours')").all<{key:string;value:string}>();
     const settings = Object.fromEntries(settingsRows.results.map(r => [r.key, r.value]));
     const timezone = settings.business_timezone || "Africa/Lagos";
+    if (!["manual","flutterwave","paystack"].includes(paymentMethod)) return json("Choose an available payment method.",400);
+    if (paymentMethod === "manual" && (settings.payment_manual_enabled !== "true" || !settings.payment_manual_account_name || !settings.payment_manual_bank_name || !/^\d{10}$/.test(settings.payment_manual_account_number || ""))) return json("Manual bank transfer is not fully configured yet. Please contact SLP.",503);
+    if (paymentMethod === "flutterwave" && (settings.payment_flutterwave_enabled !== "true" || !(env as unknown as Record<string,string|undefined>).FLUTTERWAVE_SECRET_KEY)) return json("Flutterwave is not currently available.",503);
+    if (paymentMethod === "paystack" && (settings.payment_paystack_enabled !== "true" || !(env as unknown as Record<string,string|undefined>).PAYSTACK_SECRET_KEY)) return json("Paystack is not currently available.",503);
+    if (paymentMethod !== "manual" && !email) return json("Enter your email address to use online payment.",400);
     const dateParts = new Intl.DateTimeFormat("en-CA", {timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
     const today = dateParts.find(p=>p.type==="year")!.value+"-"+dateParts.find(p=>p.type==="month")!.value+"-"+dateParts.find(p=>p.type==="day")!.value;
     if (date < today) return json("Please choose today or a future date.", 400);
@@ -86,14 +92,24 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     }
     const bookingId=crypto.randomUUID();
     const [startHour,startMinute]=time.split(":").map(Number),startMinutes=startHour*60+startMinute,bufferMinutes=Math.max(0,Number(settings.booking_buffer_minutes||0));
-    const bookingWrite=await env.DB.prepare("INSERT INTO bookings (id,customer_name,phone,phone_normalized,email,service_id,preferred_date,preferred_time,location_type,address,notes,treatment_option,addon_ids_json,addon_total_ngn,service_name_snapshot,service_price_snapshot,service_duration_snapshot,addon_names_snapshot) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM bookings b WHERE b.preferred_date=? AND b.status IN ('pending','confirmed') AND (? < (CAST(substr(b.preferred_time,1,2) AS INTEGER)*60+CAST(substr(b.preferred_time,4,2) AS INTEGER)+COALESCE(NULLIF(b.service_duration_snapshot,0),30)+?) AND (?+?) > (CAST(substr(b.preferred_time,1,2) AS INTEGER)*60+CAST(substr(b.preferred_time,4,2) AS INTEGER))))").bind(bookingId,name,phone,phoneKey(phone),email||null,service,date,time,location,address||null,notes||null,option,JSON.stringify(addonIds),addonTotal,treatment.name,Number(treatment.price_ngn),Number(treatment.duration_minutes),addonNames.join(", "),date,startMinutes,bufferMinutes,startMinutes,duration).run();
-    if(Number(bookingWrite.meta?.changes||0)===0)return json("That appointment time has just become unavailable. Please choose another time.",409);
+    const bookingWrite=env.DB.prepare("INSERT INTO bookings (id,customer_name,phone,phone_normalized,email,service_id,preferred_date,preferred_time,location_type,address,notes,treatment_option,addon_ids_json,addon_total_ngn,service_name_snapshot,service_price_snapshot,service_duration_snapshot,addon_names_snapshot) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM bookings b WHERE b.preferred_date=? AND b.status IN ('pending','confirmed') AND (? < (CAST(substr(b.preferred_time,1,2) AS INTEGER)*60+CAST(substr(b.preferred_time,4,2) AS INTEGER)+COALESCE(NULLIF(b.service_duration_snapshot,0),30)+?) AND (?+?) > (CAST(substr(b.preferred_time,1,2) AS INTEGER)*60+CAST(substr(b.preferred_time,4,2) AS INTEGER))))").bind(bookingId,name,phone,phoneKey(phone),email||null,service,date,time,location,address||null,notes||null,option,JSON.stringify(addonIds),addonTotal,treatment.name,Number(treatment.price_ngn),Number(treatment.duration_minutes),addonNames.join(", "),date,startMinutes,bufferMinutes,startMinutes,duration);
+    const paymentCode = "SLP-" + Array.from(crypto.getRandomValues(new Uint8Array(8))).map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
+    const paymentId = crypto.randomUUID();
+    const totalAmount = Number(treatment.price_ngn) + addonTotal;
+    const holdHours = Math.max(24,Math.min(48,Number(settings.payment_hold_hours||48)));
+    const expiresAt = new Date(Date.now()+holdHours*3600000).toISOString().slice(0,19).replace("T"," ");
+    const bookingResults=await env.DB.batch([
+      bookingWrite,
+      env.DB.prepare("UPDATE bookings SET payment_method=?,payment_status='awaiting_payment',payment_code=?,booking_expires_at=? WHERE id=?").bind(paymentMethod,paymentCode,expiresAt,bookingId),
+      env.DB.prepare("INSERT INTO payment_transactions (id,booking_id,payment_code,method,amount_ngn,status) VALUES (?,?,?,?,?,'awaiting_payment')").bind(paymentId,bookingId,paymentCode,paymentMethod,totalAmount)
+    ]) as unknown as Array<{meta?:{changes?:number}}>;
+    if(Number(bookingResults[0]?.meta?.changes||0)===0)return json("That appointment time has just become unavailable. Please choose another time.",409);
     const customerId=crypto.randomUUID();
     await env.DB.prepare("INSERT INTO customers (id,phone_normalized,customer_name,phone,email,updated_at) VALUES (?,?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(phone_normalized) DO UPDATE SET customer_name=excluded.customer_name,phone=excluded.phone,email=COALESCE(excluded.email,customers.email),updated_at=CURRENT_TIMESTAMP").bind(customerId,phoneKey(phone),name,phone,email||null).run();
     await env.DB.prepare("INSERT INTO booking_events (id,booking_id,new_status,note,actor) VALUES (?,?,'pending','Booking request submitted','customer')").bind(crypto.randomUUID(),bookingId).run();
     await notifyTelegramBooking(env.DB,env.SESSION_SECRET||"",{customerName:name,phone,email,serviceName:treatment.name,option,addons:addonNames,servicePrice:Number(treatment.price_ngn),addonTotal,date,time,location:location==="home"?"At SLP's location":location==="client_location"?"At customer's location":"To be discussed",address,notes});
     if(email){try{await sendCustomerBookingEmail(env.DB,{to:email,kind:"received",customerName:name,serviceName:treatment.name,date,time});}catch(error){console.error("SLP customer acknowledgement failed:",error instanceof Error?error.message:"Unknown error");}}
-    return Response.json({message:"Your appointment request has been received. SLP will contact you to confirm your preferred time and location."},{status:201});
+    return Response.json({message:"Your booking details are saved. Complete full payment to secure your appointment.",booking_id:bookingId,payment_code:paymentCode,payment_method:paymentMethod,payment_url:"/payment?code="+encodeURIComponent(paymentCode)},{status:201});
   }catch(error){console.error("SLP booking submission failed:",error instanceof Error?error.message:"Unknown error");return json("We couldn't save your request just now. Please contact SLP on WhatsApp instead.",500);}
 };
 function localTimeAsUtc(date:string,time:string,timezone:string):number|null{const [y,m,d]=date.split("-").map(Number),[h,min]=time.split(":").map(Number),candidate=Date.UTC(y,m-1,d,h,min);const parts=new Intl.DateTimeFormat("en-CA",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(candidate));const get=(k:string)=>Number(parts.find(p=>p.type===k)?.value);const local=Date.UTC(get("year"),get("month")-1,get("day"),get("hour"),get("minute"));const utc=candidate-(local-candidate);const verify=new Intl.DateTimeFormat("en-CA",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(utc));const v=(k:string)=>verify.find(p=>p.type===k)?.value;return v("year")===String(y)&&v("month")===String(m).padStart(2,"0")&&v("day")===String(d).padStart(2,"0")&&v("hour")===String(h).padStart(2,"0")&&v("minute")===String(min).padStart(2,"0")?utc:null;}

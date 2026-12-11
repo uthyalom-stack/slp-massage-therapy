@@ -19,7 +19,18 @@ export default {
     return handle(request,workerEnv,ctx as never);
   },
   async scheduled(_controller:{scheduledTime:number;cron:string},workerEnv:ScheduledEnv) {
-    if(!workerEnv.DB||!workerEnv.RESEND_API_KEY)return;
+    if(!workerEnv.DB)return;
+    const expired=await workerEnv.DB.prepare("SELECT id FROM bookings WHERE payment_status='awaiting_payment' AND booking_expires_at IS NOT NULL AND booking_expires_at<=CURRENT_TIMESTAMP AND status='pending' LIMIT 200").all<{id:string}>();
+    if(expired.results.length){
+      const writes: D1PreparedStatement[]=[];
+      for(const booking of expired.results){
+        writes.push(workerEnv.DB.prepare("UPDATE bookings SET payment_status='expired',status='cancelled' WHERE id=? AND payment_status='awaiting_payment'").bind(booking.id));
+        writes.push(workerEnv.DB.prepare("UPDATE payment_transactions SET status='expired',updated_at=CURRENT_TIMESTAMP WHERE booking_id=? AND status='awaiting_payment'").bind(booking.id));
+        writes.push(workerEnv.DB.prepare("INSERT INTO booking_events (id,booking_id,old_status,new_status,note,actor) VALUES (?,?,'pending','cancelled','Unpaid reservation expired after the payment window','system')").bind(crypto.randomUUID(),booking.id));
+      }
+      await workerEnv.DB.batch(writes);
+    }
+    if(!workerEnv.RESEND_API_KEY)return;
     const settingsRows=await workerEnv.DB.prepare("SELECT key,value FROM site_settings WHERE key IN ('reminder_hours_before','business_timezone','email_from_address')").all<{key:string;value:string}>();
     const settings=Object.fromEntries(settingsRows.results.map(row=>[row.key,row.value]));
     const leadHours=Math.max(0,Math.min(168,Number(settings.reminder_hours_before||24)));

@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 
 const encoder = new TextEncoder();
 const SESSION_COOKIE = "slp_admin_session";
-const SESSION_SECONDS = 60 * 60 * 12;
+const SESSION_SECONDS = 30 * 60;
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = "";
@@ -39,7 +39,8 @@ export async function verifyAdminPassword(password: string): Promise<boolean> {
 }
 
 export async function createAdminCookie(): Promise<string> {
-  const payload = toBase64Url(encoder.encode(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + SESSION_SECONDS })));
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const payload = toBase64Url(encoder.encode(JSON.stringify({ iat: issuedAt, exp: issuedAt + SESSION_SECONDS })));
   const signed = toBase64Url(await signature(payload));
   return `${SESSION_COOKIE}=${payload}.${signed}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${SESSION_SECONDS}`;
 }
@@ -55,8 +56,9 @@ export async function isAdminRequest(request: Request): Promise<boolean> {
   try {
     const expected = await signature(payload);
     if (!safeEqual(expected, fromBase64Url(suppliedSignature))) return false;
-    const session = JSON.parse(new TextDecoder().decode(fromBase64Url(payload))) as { exp?: number };
-    return typeof session.exp === "number" && session.exp > Math.floor(Date.now() / 1000);
+    const session = JSON.parse(new TextDecoder().decode(fromBase64Url(payload))) as { iat?: number; exp?: number };
+    const now = Math.floor(Date.now() / 1000);
+    return typeof session.iat === "number" && typeof session.exp === "number" && session.iat <= now && session.exp > now && session.exp - session.iat <= SESSION_SECONDS;
   } catch {
     return false;
   }

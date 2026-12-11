@@ -86,3 +86,19 @@ export async function notifyTelegramBooking(db: D1Database, sessionSecret: strin
     console.error("SLP Telegram booking notification failed:", error instanceof Error ? error.message : "Unknown delivery error");
   }
 }
+
+
+export async function notifyTelegramPaymentSubmission(db:D1Database,sessionSecret:string,payment:{code:string;customerName:string;date:string;time:string;transferReference:string}):Promise<void>{
+ const text=[
+  "SLP PAYMENT RECEIPT SUBMITTED",
+  "",
+  "Customer: "+plain(payment.customerName),
+  "Payment code: "+plain(payment.code),
+  "Transfer reference: "+plain(payment.transferReference),
+  "Appointment: "+plain(payment.date)+" at "+plain(payment.time),
+  "",
+  "Open the admin payment checker:",
+  "https://slp-massage-therapy.chefinsol2.workers.dev/admin/payments"
+ ].join("\n");
+ try{await sendTelegramMessage(db,sessionSecret,text);}catch(error){console.error("SLP Telegram payment notification failed:",error instanceof Error?error.message:"Unknown error");}
+}
