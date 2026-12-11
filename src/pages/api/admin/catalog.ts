@@ -112,12 +112,12 @@ export const DELETE: APIRoute = async ({ request }) => {
       const linked = await env.DB.prepare("SELECT COUNT(*) AS total FROM services WHERE category_id = ?").bind(id).first<{total:number}>();
       if (Number(linked?.total || 0) > 0) return Response.json({ message: "This category still has services. Move or remove those services before deleting it." }, { status: 409 });
       const result = await env.DB.prepare("DELETE FROM service_categories WHERE id = ?").bind(id).run();
-      if (!result.meta.changes) return Response.json({ message: "Category not found." }, { status: 404 });
+      if (!result.meta?.changes) return Response.json({ message: "Category not found." }, { status: 404 });
     } else {
       const linked = await env.DB.prepare("SELECT COUNT(*) AS total FROM bookings WHERE service_id = ?").bind(id).first<{total:number}>();
       if (Number(linked?.total || 0) > 0) return Response.json({ message: "This service has booking history and cannot be deleted. Deactivate it instead." }, { status: 409 });
       const result = await env.DB.prepare("DELETE FROM services WHERE id = ?").bind(id).run();
-      if (!result.meta.changes) return Response.json({ message: "Service not found." }, { status: 404 });
+      if (!result.meta?.changes) return Response.json({ message: "Service not found." }, { status: 404 });
     }
     return Response.json({ message: "Item deleted." });
   } catch {
