@@ -19,7 +19,7 @@ export const POST:APIRoute=async({request})=>{
   if(method==="paystack"){
    const key=secret("PAYSTACK_SECRET_KEY");if(!key)return Response.json({message:"Paystack is not configured yet. Choose manual bank transfer or contact SLP."},{status:503});
    const ref="SLP_"+booking.payment_code+"_"+crypto.randomUUID().replace(/-/g,"").slice(0,10);
-   const response=await fetch("https://api.paystack.co/transaction/initialize",{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({email:booking.email,amount:amount*100,reference:ref,callback_url:origin+"/payment/complete?code="+encodeURIComponent(booking.payment_code),metadata:{booking_id:booking.id,payment_code:booking.payment_code}}),signal:AbortSignal.timeout(12000)});
+   const response=await fetch("https://api.paystack.co/transaction/initialize",{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({email:booking.email,amount:amount*100,reference:ref,callback_url:origin+"/payment?code="+encodeURIComponent(booking.payment_code),metadata:{booking_id:booking.id,payment_code:booking.payment_code}}),signal:AbortSignal.timeout(12000)});
    const result=await response.json() as {status?:boolean;message?:string;data?:{authorization_url?:string;reference?:string}};
    if(!response.ok||!result.status||!result.data?.authorization_url)throw new Error(result.message||"Paystack could not start this payment.");
    await env.DB.prepare("UPDATE payment_transactions SET provider_reference=?,updated_at=CURRENT_TIMESTAMP WHERE booking_id=?").bind(result.data.reference||ref,booking.id).run();
@@ -27,7 +27,7 @@ export const POST:APIRoute=async({request})=>{
   }
   const key=secret("FLUTTERWAVE_SECRET_KEY");if(!key)return Response.json({message:"Flutterwave is not configured yet. Choose manual bank transfer or contact SLP."},{status:503});
   const ref="SLP_"+booking.payment_code+"_"+crypto.randomUUID().replace(/-/g,"").slice(0,10);
-  const response=await fetch("https://api.flutterwave.com/v3/payments",{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({tx_ref:ref,amount,currency:"NGN",redirect_url:origin+"/payment/complete?code="+encodeURIComponent(booking.payment_code),customer:{email:booking.email,name:booking.customer_name,phonenumber:booking.phone},customizations:{title:"SLP Massage Therapy",description:"Appointment payment"},meta:{booking_id:booking.id,payment_code:booking.payment_code}}),signal:AbortSignal.timeout(12000)});
+  const response=await fetch("https://api.flutterwave.com/v3/payments",{method:"POST",headers:{authorization:"Bearer "+key,"content-type":"application/json"},body:JSON.stringify({tx_ref:ref,amount,currency:"NGN",redirect_url:origin+"/payment?code="+encodeURIComponent(booking.payment_code),customer:{email:booking.email,name:booking.customer_name,phonenumber:booking.phone},customizations:{title:"SLP Massage Therapy",description:"Appointment payment"},meta:{booking_id:booking.id,payment_code:booking.payment_code}}),signal:AbortSignal.timeout(12000)});
   const result=await response.json() as {status?:string;message?:string;data?:{link?:string}};
   if(!response.ok||result.status!=="success"||!result.data?.link)throw new Error(result.message||"Flutterwave could not start this payment.");
   await env.DB.prepare("UPDATE payment_transactions SET provider_reference=?,updated_at=CURRENT_TIMESTAMP WHERE booking_id=?").bind(ref,booking.id).run();
