@@ -58,6 +58,8 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
   <script>
     const form = document.querySelector<HTMLFormElement>("#booking-form");
     const status = document.querySelector<HTMLElement>("#form-status");
+    // Let the submit handler provide visible feedback when native validation blocks checkout.
+    if (form) form.noValidate = true;
     const serviceSelect = document.querySelector<HTMLSelectElement>("#service-select");
     const optionField = document.querySelector<HTMLElement>("#option-field");
     const optionSelect = document.querySelector<HTMLSelectElement>("#option-select");
@@ -120,7 +122,13 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
     loadAvailableTimes();
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (!form.reportValidity()) return;
+      if (!form.reportValidity()) {
+        const invalid = form.querySelector<HTMLElement>(":invalid");
+        if (status) { status.textContent = "Please complete the highlighted required fields before continuing."; status.dataset.state = "error"; status.focus(); }
+        invalid?.scrollIntoView({ behavior: "smooth", block: "center" });
+        invalid?.focus({ preventScroll: true });
+        return;
+      }
       const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
       if (button) { button.disabled = true; button.textContent = "Preparing payment…"; }
       if (status) status.textContent = "";
