@@ -277,13 +277,13 @@ Astro.response.headers.set("cache-control", "no-store");
     async function loadBlocks() {
       const data = await request("/api/admin/blocked-dates"); blockedDates = data.blocks || [];
       const list = $("#blocked-date-list");
-      if (list) list.innerHTML = blockedDates.length ? blockedDates.map(item => '<article class="booking-item"><div><h3>'+escapeHtml(item.block_date)+'</h3><p>'+escapeHtml(item.all_day ? "All day" : (item.start_time || "")+" – "+(item.end_time || ""))+'</p><p>'+escapeHtml(item.reason || "Unavailable")+'</p></div><button class="subtle-button" data-remove-block="'+escapeHtml(item.id)+'">Remove</button></article>').join("") : '<p class="empty">No unavailable dates or times configured.</p>';
+      if (list) list.innerHTML = blockedDates.length ? '<div class="card-list">' + blockedDates.map(item => '<article class="record-card"><div class="record-card-top"><h3 class="record-card-title">'+escapeHtml(item.block_date)+'</h3><span class="record-card-aside">'+escapeHtml(item.all_day ? "All day" : (item.start_time || "")+" – "+(item.end_time || ""))+'</span></div><div class="record-card-summary"><p>'+escapeHtml(item.reason || "Unavailable")+'</p></div><div class="record-card-footer"><span class="record-status hidden">Unavailable</span><div class="record-card-actions"><button type="button" data-remove-block="'+escapeHtml(item.id)+'">Remove</button></div></div></article>').join("") + '</div>' : '<p class="empty">No unavailable dates or times configured.</p>';
     }
     async function loadMedia() {
       const folder=($("#media-folder") as HTMLSelectElement|null)?.value||"site";
       const data=await request("/api/admin/media?folder="+encodeURIComponent(folder));
       const list=$("#media-list");
-      if(list)list.innerHTML=(data.objects||[]).length?(data.objects||[]).map((item:any)=>'<article class="booking-item"><div><img src="'+escapeHtml(item.url)+'" alt="" loading="lazy" style="width:96px;height:72px;object-fit:cover;border-radius:8px" /><p>'+escapeHtml(item.key)+'</p><small>'+escapeHtml(String(Math.round(Number(item.size||0)/1024)))+' KB</small></div><button class="subtle-button" data-delete-media="'+escapeHtml(item.key)+'">Delete file</button></article>').join(""):'<p class="empty">No uploaded media found, or R2 has not been enabled for this account.</p>';
+      if(list)list.innerHTML=(data.objects||[]).length?'<div class="card-list">'+(data.objects||[]).map((item:any)=>'<article class="record-card"><div class="record-card-top"><div class="record-card-top-main"><img src="'+escapeHtml(item.url)+'" alt="" loading="lazy" class="service-thumb" /><div><h3 class="record-card-title">'+escapeHtml(item.key.split("/").pop()||item.key)+'</h3><p class="record-card-count">'+escapeHtml(String(Math.round(Number(item.size||0)/1024)))+' KB</p></div></div></div><div class="record-card-footer"><span class="record-card-count">'+escapeHtml(item.key)+'</span><div class="record-card-actions"><button type="button" data-delete-media="'+escapeHtml(item.key)+'">Delete file</button></div></div></article>').join("")+'</div>':'<p class="empty">No uploaded media found, or R2 has not been enabled for this account.</p>';
     }
     async function loadTestimonials() {
       const data = await request("/api/admin/testimonials"); testimonials = data.testimonials || [];
@@ -307,7 +307,7 @@ Astro.response.headers.set("cache-control", "no-store");
       set("stat-addons", catalog.addons.filter((a) => a.active).length);
     }
     function itemCard(kind: string, item: Record<string, any>, detail: string) {
-      return `<article class="managed-item"><div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(detail)}</p><span class="item-meta">${item.active ? "Active" : "Hidden from customers"}</span></div><div class="item-actions"><button data-edit="${kind}" data-id="${escapeHtml(item.id)}">Edit</button><button data-toggle="${kind}" data-id="${escapeHtml(item.id)}" data-active="${item.active ? "1" : "0"}">${item.active ? "Deactivate" : "Activate"}</button></div></article>`;
+      return `<article class="record-card"><div class="record-card-top"><h3 class="record-card-title">${escapeHtml(item.name)}</h3><strong class="record-card-aside">${kind==="addon"?money(item.price_ngn):""}</strong></div><div class="record-card-summary"><p>${escapeHtml(detail)}</p></div><div class="record-card-footer"><span class="record-status ${item.active?"active":"hidden"}">${item.active ? "Active" : "Hidden"}</span><div class="record-card-actions"><button type="button" data-edit="${kind}" data-id="${escapeHtml(item.id)}">Edit</button><button type="button" data-toggle="${kind}" data-id="${escapeHtml(item.id)}">${item.active ? "Deactivate" : "Activate"}</button></div></div></article>`;
     }
     function renderServices() {
       const list = $("#service-list"); if (!list) return;
