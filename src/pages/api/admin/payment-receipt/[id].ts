@@ -8,6 +8,6 @@ export const GET:APIRoute=async({request,params})=>{
  const row=await env.DB.prepare("SELECT receipt_key FROM payment_transactions WHERE id=?").bind(params.id||"").first<{receipt_key:string}>();
  if(!row?.receipt_key)return new Response("Receipt not found",{status:404});
  const object=await env.MEDIA.get(row.receipt_key);if(!object)return new Response("Receipt not found",{status:404});
- const headers=new Headers();object.writeHttpMetadata(headers);headers.set("cache-control","private, no-store");headers.set("content-disposition","inline; filename=\"payment-receipt\"");headers.set("x-content-type-options","nosniff");
+ const headers=new Headers();headers.set("content-type",object.httpMetadata?.contentType||"application/octet-stream");headers.set("cache-control","private, no-store");headers.set("content-disposition","inline; filename=\"payment-receipt\"");headers.set("x-content-type-options","nosniff");
  return new Response(object.body,{headers});
 };
