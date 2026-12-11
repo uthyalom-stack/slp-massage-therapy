@@ -31,3 +31,10 @@ INSERT OR IGNORE INTO site_settings (key,value) VALUES
 ('payment_manual_bank_name',''),
 ('payment_manual_account_number',''),
 ('payment_hold_hours','48');
+
+UPDATE site_settings SET value='Full payment is required to secure your appointment. Manual transfers are confirmed after SLP verifies the funds.' WHERE key='booking_notice' AND value='Appointments are requests until SLP confirms your preferred time.';
+UPDATE site_settings SET value='Your selected appointment is held for up to 48 hours while payment is completed. Manual bank transfers are confirmed after SLP verifies the funds in her account.' WHERE key='booking_policy' AND value='Please wait for SLP to confirm your appointment request.';
+UPDATE site_settings SET value='Appointments are secured after full payment is verified. Manual bank transfers require SLP to verify the funds before confirmation.' WHERE key='terms_text' AND value='Appointments are subject to confirmation by SLP.';
+UPDATE site_settings SET value='Choose your service, preferred style, optional extras and appointment time. Pay the full amount to secure your booking.' WHERE key='booking_description' AND value='Choose your service, preferred style and any optional extras. SLP will reply to confirm your preferred time, location and availability.';
+UPDATE site_settings SET value='Complete full payment to secure your selected appointment. Manual transfers are verified by SLP before confirmation.' WHERE key='booking_aside_description' AND value='SLP will reply to confirm availability, final details and your preferred location.';
+UPDATE site_settings SET value='Your appointment is held for up to 48 hours while payment is completed. Manual transfers are confirmed after SLP verifies receipt of funds.' WHERE key='booking_legal' AND value='Your request is not confirmed until SLP replies. Your details are used only to respond to this request.';
