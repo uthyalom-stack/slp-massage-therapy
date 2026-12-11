@@ -35,7 +35,7 @@ export const POST:APIRoute=async({request})=>{
  if(!reason)return Response.json({message:"Add a reason so the customer knows what needs correcting."},{status:400});
  await env.DB.batch([
   env.DB.prepare("UPDATE payment_transactions SET status='rejected',rejection_reason=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='submitted'").bind(reason,payment.id),
-  env.DB.prepare("UPDATE bookings SET payment_status='rejected',booking_expires_at=datetime('now','+48 hours') WHERE id=?").bind(payment.booking_id),
+  env.DB.prepare("UPDATE bookings SET payment_status='awaiting_payment',booking_expires_at=datetime('now','+48 hours') WHERE id=?").bind(payment.booking_id),
   env.DB.prepare("INSERT INTO booking_events (id,booking_id,old_status,new_status,note,actor) VALUES (?,?,'pending','pending',?,'admin')").bind(crypto.randomUUID(),payment.booking_id,"Payment receipt rejected: "+reason)
  ]);
  return Response.json({message:"Receipt rejected. The customer can submit a corrected receipt."});
