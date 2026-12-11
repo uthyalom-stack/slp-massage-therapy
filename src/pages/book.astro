@@ -35,7 +35,7 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
         <div class="form-heading"><span class="eyebrow">BOOKING & PAYMENT</span><span class="form-step">01 / 01</span></div>
         <label class="hp-field" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label>
         <label>{settings.booking_name_label}<input name="name" autocomplete="name" required maxlength="90" placeholder="How should we address you?" /></label>
-        <div class="form-two"><label>{settings.booking_phone_label}<input name="phone" autocomplete="tel" required maxlength="30" placeholder="+234..." /></label><label>{settings.booking_email_label}<input name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com" /></label></div>
+        <div class="form-two"><label>{settings.booking_phone_label}<input name="phone" autocomplete="tel" required maxlength="30" placeholder="+234..." /></label><label>{settings.booking_email_label}<input name="email" id="booking-email" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com" /><small id="email-requirement" hidden>Required for online payment.</small></label></div>
         <label>{settings.booking_treatment_label}<select name="service" id="service-select" required><option value="">Select a service</option>{services.map((service) => <option value={service.id} selected={selectedService===service.id} data-options={JSON.stringify(service.options)} data-price={service.price_ngn} data-duration={service.duration_minutes}>{service.name} · {service.duration_minutes} min · {money(service.price_ngn)}</option>)}</select></label>
         <label id="option-field" hidden>{settings.booking_option_label}<select name="treatment_option" id="option-select"><option value="">Choose a style</option></select></label>
         <fieldset class="addon-fieldset"><legend>{settings.booking_addons_label} <span>(you can choose more than one)</span></legend>{addons.map((addon) => <label class="addon-choice"><input type="checkbox" name="addons" value={addon.id} data-price={addon.price_ngn} /><span><strong>{addon.name}</strong><small>{addon.description}</small></span><b>{money(addon.price_ngn)}</b></label>)}{addons.length===0 && <p class="form-hint">No add-ons are currently available.</p>}</fieldset>
@@ -84,6 +84,12 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
     const timeSelect = document.querySelector<HTMLSelectElement>("#available-time");
     const locationSelect = document.querySelector<HTMLSelectElement>("#booking-location");
     const addressInput = document.querySelector<HTMLInputElement>("#booking-address");
+    const paymentMethodSelect = document.querySelector<HTMLSelectElement>("#payment-method");
+    const emailInput = document.querySelector<HTMLInputElement>("#booking-email");
+    const emailRequirement = document.querySelector<HTMLElement>("#email-requirement");
+    function syncPaymentEmailRequirement() { const online = paymentMethodSelect?.value === "flutterwave" || paymentMethodSelect?.value === "paystack"; if (emailInput) emailInput.required = !!online; if (emailRequirement) emailRequirement.hidden = !online; }
+    paymentMethodSelect?.addEventListener("change", syncPaymentEmailRequirement);
+    syncPaymentEmailRequirement();
     function syncAddressRequirement() {
       if (!addressInput || !locationSelect) return;
       const required = form?.dataset.requireAddress === "true" && locationSelect.value === "client_location";
