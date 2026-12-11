@@ -22,8 +22,11 @@ export const POST:APIRoute=async({request,clientAddress})=>{
   if(!payment)return Response.json({message:"We couldn't find that payment code. Check it and try again."},{status:404});
   if(!["awaiting_payment","rejected"].includes(payment.status))return Response.json({message:"This payment can no longer be submitted."},{status:409});
   if(payment.booking_expires_at&&Date.parse(payment.booking_expires_at)<Date.now()&&payment.status!=="submitted")return Response.json({message:"This payment window has expired. Please contact SLP before transferring."},{status:410});
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  const validMagic=file.type==="image/jpeg"?bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff:file.type==="image/png"?bytes.slice(0,8).join(",")==="137,80,78,71,13,10,26,10":file.type==="image/webp"?String.fromCharCode(...bytes.slice(0,4))==="RIFF"&&String.fromCharCode(...bytes.slice(8,12))==="WEBP":file.type==="application/pdf"?String.fromCharCode(...bytes.slice(0,5))==="%PDF-":false;
+  if(!validMagic)return Response.json({message:"The uploaded file does not match its file type."},{status:400});
   const key="payment-receipts/"+payment.booking_id+"/"+crypto.randomUUID()+"."+ext;
-  await env.MEDIA.put(key,await file.arrayBuffer(),{httpMetadata:{contentType:file.type,cacheControl:"private, no-store"}});
+  await env.MEDIA.put(key,bytes,{httpMetadata:{contentType:file.type,cacheControl:"private, no-store"}});
   try{
     await env.DB.batch([
       env.DB.prepare("UPDATE payment_transactions SET status='submitted',receipt_key=?,transfer_reference=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(key,transferReference,payment.id),
