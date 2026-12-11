@@ -464,6 +464,7 @@ $("#editor-form")?.addEventListener("submit", async (event) => {
       event.preventDefault(); if (!editing) return;
       const form = event.currentTarget as HTMLFormElement, data = new FormData(form);
       const body: Record<string, any> = { kind: editing.kind, name: data.get("name"), description: data.get("description") || "", sort_order: data.get("sort_order") || 0, active: form.querySelector<HTMLInputElement>('[name="active"]')?.checked ?? true };
+      const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]'); if (submit) submit.disabled = true;
       if (editing.id) body.id = editing.id;
       if (editing.kind === "customer") { try { await request("/api/admin/customers","PATCH",{id:editing.id,notes:data.get("notes")}); ($("#editor") as HTMLDialogElement | null)?.close(); await loadCustomers(); message("Customer notes saved."); } catch (error) { message(error instanceof Error ? error.message : "Could not save notes."); } finally { if (submit) submit.disabled = false; } return; }
       if (editing.kind === "testimonial") { try { await request("/api/admin/testimonials","PATCH",{id:editing.id,client_name:data.get("client_name"),quote:data.get("quote"),sort_order:data.get("sort_order"),published:form.querySelector<HTMLInputElement>('[name="published"]')?.checked ?? false}); ($("#editor") as HTMLDialogElement | null)?.close(); await loadTestimonials(); message("Testimonial updated."); } catch (error) { message(error instanceof Error ? error.message : "Could not update testimonial."); } finally { if (submit) submit.disabled = false; } return; }
@@ -475,7 +476,6 @@ $("#editor-form")?.addEventListener("submit", async (event) => {
       }
       if (editing.kind === "treatment") Object.assign(body,{category_id:data.get("category_id"),tagline:data.get("tagline") || "",duration_minutes:data.get("duration_minutes"),price_ngn:data.get("price_ngn"),image_url:data.get("image_url") || "",options:String(data.get("options") || "").split("\n").map((x)=>x.trim()).filter(Boolean)});
       if (editing.kind === "addon") body.price_ngn = data.get("price_ngn");
-      const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]'); if (submit) submit.disabled = true;
       try { await request("/api/admin/catalog",editing.id?"PATCH":"POST",body); ($("#editor") as HTMLDialogElement | null)?.close(); await loadCatalog(); message("Saved. The customer-facing menu has been updated."); }
       catch (error) { message(error instanceof Error ? error.message : "Could not save item."); }
       finally { if (submit) submit.disabled = false; }
