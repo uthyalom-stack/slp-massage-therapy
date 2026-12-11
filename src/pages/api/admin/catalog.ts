@@ -97,3 +97,30 @@ export const PATCH: APIRoute = async ({ request }) => {
     return Response.json({ message: "We couldn't update that item. Check the details and try again." }, { status: 500 });
   }
 };
+
+export const DELETE: APIRoute = async ({ request }) => {
+  if (!await isAdminRequest(request)) return Response.json({ message: "Unauthorized." }, { status: 401 });
+  if (!env.DB) return Response.json({ message: "Database is not connected." }, { status: 503 });
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin) return Response.json({ message: "Request rejected." }, { status: 403 });
+  let body: Record<string, unknown>;
+  try { body = await request.json() as Record<string, unknown>; } catch { return Response.json({ message: "Invalid request." }, { status: 400 }); }
+  const kind = clean(body.kind, 20), id = clean(body.id, 100);
+  if (!id || !["category", "treatment"].includes(kind)) return Response.json({ message: "Choose a valid category or service." }, { status: 400 });
+  try {
+    if (kind === "category") {
+      const linked = await env.DB.prepare("SELECT COUNT(*) AS total FROM services WHERE category_id = ?").bind(id).first<{total:number}>();
+      if (Number(linked?.total || 0) > 0) return Response.json({ message: "This category still has services. Move or remove those services before deleting it." }, { status: 409 });
+      const result = await env.DB.prepare("DELETE FROM service_categories WHERE id = ?").bind(id).run();
+      if (!result.meta.changes) return Response.json({ message: "Category not found." }, { status: 404 });
+    } else {
+      const linked = await env.DB.prepare("SELECT COUNT(*) AS total FROM bookings WHERE service_id = ?").bind(id).first<{total:number}>();
+      if (Number(linked?.total || 0) > 0) return Response.json({ message: "This service has booking history and cannot be deleted. Deactivate it instead." }, { status: 409 });
+      const result = await env.DB.prepare("DELETE FROM services WHERE id = ?").bind(id).run();
+      if (!result.meta.changes) return Response.json({ message: "Service not found." }, { status: 404 });
+    }
+    return Response.json({ message: "Item deleted." });
+  } catch {
+    return Response.json({ message: "We couldn't delete this item. Refresh and try again." }, { status: 500 });
+  }
+};
