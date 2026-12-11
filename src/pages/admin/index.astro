@@ -24,7 +24,7 @@ Astro.response.headers.set("cache-control", "no-store");
 <div class="workspace"><button type="button" class="sidebar-backdrop" id="sidebar-backdrop" aria-label="Close navigation"></button>
 <aside class="sidebar" id="admin-sidebar"><nav class="sidebar-nav" aria-label="Admin navigation">
 <div class="nav-group"><p>OVERVIEW</p><button class="nav-item active" data-view="overview"><span class="nav-symbol">⌂</span><span>Dashboard</span></button></div>
-<div class="nav-group"><p>OPERATIONS</p><button class="nav-item" data-view="bookings"><span class="nav-symbol">▤</span><span>Bookings</span></button><button class="nav-item" data-view="customers"><span class="nav-symbol">◉</span><span>Customers</span></button><button class="nav-item" data-view="availability"><span class="nav-symbol">◷</span><span>Availability</span></button></div>
+<div class="nav-group"><p>OPERATIONS</p><button class="nav-item" data-view="bookings"><span class="nav-symbol">▤</span><span>Bookings</span></button><a class="nav-item" href="/admin/payments"><span class="nav-symbol">₦</span><span>Payments</span></a><button class="nav-item" data-view="customers"><span class="nav-symbol">◉</span><span>Customers</span></button><button class="nav-item" data-view="availability"><span class="nav-symbol">◷</span><span>Availability</span></button></div>
 <div class="nav-group"><p>SERVICE MENU</p><button class="nav-item" data-view="categories"><span class="nav-symbol">▦</span><span>Categories</span></button><button class="nav-item" data-view="services"><span class="nav-symbol">✳</span><span>Services</span></button><button class="nav-item" data-view="addons"><span class="nav-symbol">＋</span><span>Add-ons</span></button><button class="nav-item" data-view="testimonials"><span class="nav-symbol">☆</span><span>Testimonials</span></button><button class="nav-item" data-view="media"><span class="nav-symbol">▧</span><span>Media</span></button></div>
 <div class="nav-group"><p>WEBSITE</p><button class="nav-item" data-view="settings"><span class="nav-symbol">⚙</span><span>Website settings</span></button></div>
 </nav><div class="sidebar-footer"><span class="sidebar-footer-mark">{settings.brand_short_name}</span><span><strong>{settings.business_name}</strong><small>Business management</small></span><a class="sidebar-site-link" href="/" target="_blank" rel="noopener">↗ View Website</a></div></aside>
@@ -611,6 +611,13 @@ $("#editor-form")?.addEventListener("submit", async (event) => {
 $("#mobile-menu-toggle")?.addEventListener("click",()=>{const open=app?.classList.toggle("mobile-nav-open") ?? false;$("#mobile-menu-toggle")?.setAttribute("aria-expanded",String(open));});
 $("#sidebar-backdrop")?.addEventListener("click",()=>{app?.classList.remove("mobile-nav-open");$("#mobile-menu-toggle")?.setAttribute("aria-expanded","false");});
 
-if ($("#booking-list")) { Promise.all([loadCatalog(),loadBookings(),loadSettings()]).catch((error) => message(error instanceof Error ? error.message : "Could not load the workspace.")); }
+let adminLastActivity=Date.now();
+    ["pointerdown","keydown","touchstart","click"].forEach(type=>document.addEventListener(type,()=>{adminLastActivity=Date.now();},{passive:true}));
+    setInterval(async()=>{
+      if(Date.now()-adminLastActivity>25*60*1000)return;
+      try{const response=await fetch("/api/admin/session",{method:"POST",headers:{accept:"application/json"}});if(response.status===401)location.reload();}
+      catch(error){console.warn("Admin session refresh failed.");}
+    },5*60*1000);
+    if ($("#booking-list")) { Promise.all([loadCatalog(),loadBookings(),loadSettings()]).catch((error) => message(error instanceof Error ? error.message : "Could not load the workspace.")); }
   </script>
 </BaseLayout>
