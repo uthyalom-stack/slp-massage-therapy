@@ -9,6 +9,7 @@ let payment:any=null;
 if(env.DB&&code)payment=await env.DB.prepare("SELECT p.id,p.booking_id,p.payment_code,p.method,p.amount_ngn,p.status,p.rejection_reason,b.customer_name,b.preferred_date,b.preferred_time FROM payment_transactions p JOIN bookings b ON b.id=p.booking_id WHERE p.payment_code=?").bind(code).first();
 const paymentBookingId=payment?.booking_id||"";
 const paymentMethod=payment?.method||"";
+const paymentCode=payment?.payment_code||"";
 const money=(v:number)=>"₦"+Number(v||0).toLocaleString("en-NG");
 ---
 <BaseLayout title="Complete your SLP payment" description="Secure payment for your SLP appointment.">
@@ -29,8 +30,7 @@ const money=(v:number)=>"₦"+Number(v||0).toLocaleString("en-NG");
      <p class="hint">JPG, PNG, WEBP or PDF · maximum 5 MB. Your booking is confirmed after SLP verifies the funds in her account.</p>
     </form>}
    </> : <>
-    <p class="intro">Continue to the secure {payment.method==="paystack"?"Paystack":"Flutterwave"} checkout to pay the full amount.</p>
-    <button id="online-pay" type="button">Continue to secure payment ↗</button>
+    {payment.status==="paid" ? <p class="intro">Your payment has been verified and your appointment is confirmed.</p> : <><p class="intro">Continue to the secure {payment.method==="paystack"?"Paystack":"Flutterwave"} checkout to pay the full amount.</p><button id="online-pay" type="button">Continue to secure payment ↗</button></>}
    </>}
    <p id="payment-message" role="status" aria-live="polite"></p>
   </> : <>
@@ -42,10 +42,11 @@ const money=(v:number)=>"₦"+Number(v||0).toLocaleString("en-NG");
 <style>
 .payment-page{min-height:75vh;padding:55px 18px;background:var(--cream);display:grid;place-items:center}.payment-card{width:min(650px,100%);background:#fffdfa;border:1px solid #e8dfd4;border-radius:18px;padding:clamp(22px,5vw,42px);box-shadow:0 12px 38px #33261c0b}.payment-card .eyebrow{font-size:9px;letter-spacing:.16em;color:#927b66}.payment-card h1{font:400 clamp(30px,5vw,43px) var(--serif);margin:12px 0}.payment-card h1 em{color:#8c6e55}.intro{font-size:13px;line-height:1.7;color:#817367}.summary{display:grid;gap:0;border:1px solid #e8dfd4;border-radius:12px;margin:22px 0;overflow:hidden}.summary>div,.bank-details>div{display:flex;justify-content:space-between;gap:15px;padding:13px 15px;border-bottom:1px solid #eee7df}.summary>div:last-child,.bank-details>div:last-child{border:0}.summary span,.bank-details span{font-size:10px;color:#8d8074}.summary strong,.bank-details strong{font-size:11px;text-align:right;overflow-wrap:anywhere}.bank-details{padding:18px;background:#f7f3ed;border-radius:12px}.bank-details h2{font:400 21px var(--serif);margin:0 0 7px}.bank-details p,.hint{font-size:10px;line-height:1.6;color:#897b6e}.bank-details>div{padding:10px 0}.receipt-form{display:grid;gap:13px;margin-top:20px}.receipt-form label{display:grid;gap:7px;font-size:11px;color:#6f6257}.receipt-form input{width:100%;box-sizing:border-box;border:1px solid #d9cfc3;border-radius:9px;background:#fff;padding:12px;color:#332a24;font:12px var(--sans)}button{width:100%;border:0;border-radius:9px;background:#332a24;color:white;padding:14px;font:600 12px var(--sans);cursor:pointer}button:disabled{opacity:.6;cursor:wait}#payment-message{font-size:11px;color:#725a45;line-height:1.6}.contact{display:inline-block;margin-top:17px;color:#765a43;font-size:11px}.hint{margin:0}
 </style>
-<script>
+<script define:vars={{ paymentBookingId, paymentMethod, paymentCode }}>
 const form=document.querySelector<HTMLFormElement>("#receipt-form");
 const message=document.querySelector<HTMLElement>("#payment-message");
 form?.addEventListener("submit",async event=>{event.preventDefault();if(!form.reportValidity())return;const button=form.querySelector<HTMLButtonElement>("button");if(button){button.disabled=true;button.textContent="Submitting receipt…";}try{const response=await fetch("/api/payment-submissions",{method:"POST",body:new FormData(form)});const result=await response.json() as {message?:string};if(!response.ok)throw new Error(result.message||"Could not submit receipt.");if(message)message.textContent=result.message||"Receipt submitted.";const state=document.querySelector<HTMLElement>("#payment-state");if(state)state.textContent="Receipt awaiting verification";form.remove();}catch(error){if(message)message.textContent=error instanceof Error?error.message:"Could not submit receipt.";}finally{if(button&&button.isConnected){button.disabled=false;button.textContent="I have transferred — submit receipt";}}});
 document.querySelector<HTMLButtonElement>("#online-pay")?.addEventListener("click",async()=>{const button=document.querySelector<HTMLButtonElement>("#online-pay");if(button){button.disabled=true;button.textContent="Opening secure checkout…";}try{const response=await fetch("/api/payments/initialize",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({booking_id:paymentBookingId,method:paymentMethod})});const result=await response.json() as {checkout_url?:string;message?:string};if(!response.ok||!result.checkout_url)throw new Error(result.message||"Could not start payment.");location.href=result.checkout_url;}catch(error){if(message)message.textContent=error instanceof Error?error.message:"Could not start payment.";if(button){button.disabled=false;button.textContent="Continue to secure payment ↗";}}});
+if(paymentMethod!=="manual"&&paymentCode){let attempts=0;const poll=setInterval(async()=>{attempts++;try{const response=await fetch("/api/payment-status?code="+encodeURIComponent(paymentCode),{cache:"no-store"});const result=await response.json() as {status?:string};if(result.status==="paid"){const state=document.querySelector<HTMLElement>("#payment-state");if(state)state.textContent="Paid · appointment confirmed";const button=document.querySelector<HTMLButtonElement>("#online-pay");if(button)button.remove();const note=document.querySelector<HTMLElement>("#payment-message");if(note)note.textContent="Your payment has been verified and your appointment is confirmed.";clearInterval(poll);}}catch{}if(attempts>=12)clearInterval(poll);},5000);}
 </script>
 </BaseLayout>
