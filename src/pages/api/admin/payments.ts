@@ -6,10 +6,11 @@ const safe=(v:unknown,n=100)=>typeof v==="string"?v.trim().slice(0,n):"";
 export const GET:APIRoute=async({request})=>{
  if(!await isAdminRequest(request))return Response.json({message:"Unauthorized."},{status:401});
  if(!env.DB)return Response.json({message:"Database unavailable."},{status:503});
- const status=safe(new URL(request.url).searchParams.get("status"),30);
+ const url=new URL(request.url),status=safe(url.searchParams.get("status"),30),code=safe(url.searchParams.get("code"),80).toUpperCase();
  const where=["p.status IN ('awaiting_payment','submitted','rejected','verified','paid','failed','expired')"];
  const values:unknown[]=[];
  if(["awaiting_payment","submitted","rejected","verified","paid","failed","expired"].includes(status)){where.push("p.status=?");values.push(status);}
+ if(code){where.push("p.payment_code=?");values.push(code);}
  const rows=await env.DB.prepare("SELECT p.id,p.booking_id,p.payment_code,p.method,p.amount_ngn,p.status,p.transfer_reference,p.rejection_reason,p.created_at,p.updated_at,b.customer_name,b.phone,b.email,b.preferred_date,b.preferred_time,b.status AS booking_status FROM payment_transactions p JOIN bookings b ON b.id=p.booking_id WHERE "+where.join(" AND ")+" ORDER BY CASE p.status WHEN 'submitted' THEN 0 WHEN 'awaiting_payment' THEN 1 ELSE 2 END,p.created_at DESC LIMIT 200").bind(...values).all();
  return Response.json({payments:rows.results},{headers:{"cache-control":"no-store"}});
 };
