@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 
 const encoder = new TextEncoder();
 const SESSION_COOKIE = "slp_admin_session";
-const SESSION_SECONDS = 60 * 60 * 12;
+const SESSION_SECONDS = 30 * 60;
 
 function toBase64Url(bytes: Uint8Array): string {
   let binary = "";
