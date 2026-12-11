@@ -1,8 +1,7 @@
-ALTER TABLE bookings ADD COLUMN payment_method TEXT NOT NULL DEFAULT 'manual';
-ALTER TABLE bookings ADD COLUMN payment_status TEXT NOT NULL DEFAULT 'awaiting_payment';
+ALTER TABLE bookings ADD COLUMN payment_method TEXT NOT NULL DEFAULT 'none';
+ALTER TABLE bookings ADD COLUMN payment_status TEXT NOT NULL DEFAULT 'not_required';
 ALTER TABLE bookings ADD COLUMN payment_code TEXT NOT NULL DEFAULT '';
 ALTER TABLE bookings ADD COLUMN booking_expires_at TEXT;
-UPDATE bookings SET payment_status='legacy' WHERE payment_code='' AND payment_status='awaiting_payment';
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_bookings_payment_code ON bookings(payment_code) WHERE payment_code <> '';
 CREATE INDEX IF NOT EXISTS idx_bookings_payment_expiry ON bookings(payment_status, booking_expires_at);
