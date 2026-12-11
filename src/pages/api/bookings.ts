@@ -36,7 +36,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const settings = Object.fromEntries(settingsRows.results.map(r => [r.key, r.value]));
     const timezone = settings.business_timezone || "Africa/Lagos";
     if (!["manual","flutterwave","paystack"].includes(paymentMethod)) return json("Choose an available payment method.",400);
-    if (paymentMethod === "manual" && (settings.payment_manual_enabled !== "true" || !settings.payment_manual_account_name || !settings.payment_manual_bank_name || !/^\\d{10}$/.test(settings.payment_manual_account_number || ""))) return json("Manual bank transfer is not fully configured yet. Please contact SLP.",503);
+    if (paymentMethod === "manual" && (settings.payment_manual_enabled !== "true" || !settings.payment_manual_account_name || !settings.payment_manual_bank_name || !/^\d{10}$/.test(settings.payment_manual_account_number || ""))) return json("Manual bank transfer is not fully configured yet. Please contact SLP.",503);
     if (paymentMethod === "flutterwave" && (settings.payment_flutterwave_enabled !== "true" || !(env as unknown as Record<string,string|undefined>).FLUTTERWAVE_SECRET_KEY)) return json("Flutterwave is not currently available.",503);
     if (paymentMethod === "paystack" && (settings.payment_paystack_enabled !== "true" || !(env as unknown as Record<string,string|undefined>).PAYSTACK_SECRET_KEY)) return json("Paystack is not currently available.",503);
     if (paymentMethod !== "manual" && !email) return json("Enter your email address to use online payment.",400);
@@ -98,7 +98,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const paymentId = crypto.randomUUID();
     const totalAmount = Number(treatment.price_ngn) + addonTotal;
     const holdHours = Math.max(24,Math.min(48,Number(settings.payment_hold_hours||48)));
-    const expiresAt = new Date(Date.now()+holdHours*3600000).toISOString();
+    const expiresAt = new Date(Date.now()+holdHours*3600000).toISOString().slice(0,19).replace("T"," ");
     await env.DB.batch([
       env.DB.prepare("UPDATE bookings SET payment_method=?,payment_status='awaiting_payment',payment_code=?,booking_expires_at=? WHERE id=?").bind(paymentMethod,paymentCode,expiresAt,bookingId),
       env.DB.prepare("INSERT INTO payment_transactions (id,booking_id,payment_code,method,amount_ngn,status) VALUES (?,?,?,?,?,'awaiting_payment')").bind(paymentId,bookingId,paymentCode,paymentMethod,totalAmount)
