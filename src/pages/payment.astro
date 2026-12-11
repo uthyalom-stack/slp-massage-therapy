@@ -14,7 +14,7 @@ const money=(v:number)=>"₦"+Number(v||0).toLocaleString("en-NG");
 ---
 <BaseLayout title="Complete your SLP payment" description="Secure payment for your SLP appointment.">
 <main class="payment-page">
- <section class="payment-card">
+ <section class="payment-card" data-booking-id={paymentBookingId} data-payment-method={paymentMethod} data-payment-code={paymentCode}>
   <p class="eyebrow">SLP MASSAGE THERAPY · CHECKOUT</p>
   {payment ? <>
    <h1>Complete your <em>payment.</em></h1>
@@ -42,7 +42,11 @@ const money=(v:number)=>"₦"+Number(v||0).toLocaleString("en-NG");
 <style>
 .payment-page{min-height:75vh;padding:55px 18px;background:var(--cream);display:grid;place-items:center}.payment-card{width:min(650px,100%);background:#fffdfa;border:1px solid #e8dfd4;border-radius:18px;padding:clamp(22px,5vw,42px);box-shadow:0 12px 38px #33261c0b}.payment-card .eyebrow{font-size:9px;letter-spacing:.16em;color:#927b66}.payment-card h1{font:400 clamp(30px,5vw,43px) var(--serif);margin:12px 0}.payment-card h1 em{color:#8c6e55}.intro{font-size:13px;line-height:1.7;color:#817367}.summary{display:grid;gap:0;border:1px solid #e8dfd4;border-radius:12px;margin:22px 0;overflow:hidden}.summary>div,.bank-details>div{display:flex;justify-content:space-between;gap:15px;padding:13px 15px;border-bottom:1px solid #eee7df}.summary>div:last-child,.bank-details>div:last-child{border:0}.summary span,.bank-details span{font-size:10px;color:#8d8074}.summary strong,.bank-details strong{font-size:11px;text-align:right;overflow-wrap:anywhere}.bank-details{padding:18px;background:#f7f3ed;border-radius:12px}.bank-details h2{font:400 21px var(--serif);margin:0 0 7px}.bank-details p,.hint{font-size:10px;line-height:1.6;color:#897b6e}.bank-details>div{padding:10px 0}.receipt-form{display:grid;gap:13px;margin-top:20px}.receipt-form label{display:grid;gap:7px;font-size:11px;color:#6f6257}.receipt-form input{width:100%;box-sizing:border-box;border:1px solid #d9cfc3;border-radius:9px;background:#fff;padding:12px;color:#332a24;font:12px var(--sans)}button{width:100%;border:0;border-radius:9px;background:#332a24;color:white;padding:14px;font:600 12px var(--sans);cursor:pointer}button:disabled{opacity:.6;cursor:wait}#payment-message{font-size:11px;color:#725a45;line-height:1.6}.contact{display:inline-block;margin-top:17px;color:#765a43;font-size:11px}.hint{margin:0}
 </style>
-<script define:vars={{ paymentBookingId, paymentMethod, paymentCode }}>
+<script>
+const paymentCard=document.querySelector<HTMLElement>(".payment-card");
+const paymentBookingId=paymentCard?.dataset.bookingId||"";
+const paymentMethod=paymentCard?.dataset.paymentMethod||"";
+const paymentCode=paymentCard?.dataset.paymentCode||"";
 const form=document.querySelector<HTMLFormElement>("#receipt-form");
 const message=document.querySelector<HTMLElement>("#payment-message");
 form?.addEventListener("submit",async event=>{event.preventDefault();if(!form.reportValidity())return;const button=form.querySelector<HTMLButtonElement>("button");if(button){button.disabled=true;button.textContent="Submitting receipt…";}try{const response=await fetch("/api/payment-submissions",{method:"POST",body:new FormData(form)});const result=await response.json() as {message?:string};if(!response.ok)throw new Error(result.message||"Could not submit receipt.");if(message)message.textContent=result.message||"Receipt submitted.";const state=document.querySelector<HTMLElement>("#payment-state");if(state)state.textContent="Receipt awaiting verification";form.remove();}catch(error){if(message)message.textContent=error instanceof Error?error.message:"Could not submit receipt.";}finally{if(button&&button.isConnected){button.disabled=false;button.textContent="I have transferred — submit receipt";}}});
