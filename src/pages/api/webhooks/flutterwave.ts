@@ -12,7 +12,7 @@ export const POST:APIRoute=async({request})=>{
  if(!payment||payment.status==="paid")return new Response("OK");
  const verify=await fetch("https://api.flutterwave.com/v3/transactions/"+encodeURIComponent(txId)+"/verify",{headers:{authorization:"Bearer "+secret},signal:AbortSignal.timeout(10000)});
  const result=await verify.json() as {status?:string;data?:{status?:string;tx_ref?:string;amount?:number;currency?:string}};
- if(!verify.ok||result.status!=="success"||result.data?.status!=="successful"||result.data.tx_ref!==ref||result.data.currency!=="NGN"||Number(result.data.amount)<Number(payment.amount_ngn))return new Response("Payment verification failed",{status:400});
+ if(!verify.ok||result.status!=="success"||result.data?.status!=="successful"||result.data.tx_ref!==ref||result.data.currency!=="NGN"||Number(result.data.amount)!==Number(payment.amount_ngn))return new Response("Payment verification failed",{status:400});
  await env.DB.batch([
   env.DB.prepare("UPDATE payment_transactions SET status='paid',verified_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(payment.id),
   env.DB.prepare("UPDATE bookings SET payment_status='paid',status='confirmed',booking_expires_at=NULL WHERE id=?").bind(payment.booking_id),
