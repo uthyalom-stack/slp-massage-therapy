@@ -611,13 +611,10 @@ $("#editor-form")?.addEventListener("submit", async (event) => {
 $("#mobile-menu-toggle")?.addEventListener("click",()=>{const open=app?.classList.toggle("mobile-nav-open") ?? false;$("#mobile-menu-toggle")?.setAttribute("aria-expanded",String(open));});
 $("#sidebar-backdrop")?.addEventListener("click",()=>{app?.classList.remove("mobile-nav-open");$("#mobile-menu-toggle")?.setAttribute("aria-expanded","false");});
 
-let adminLastActivity=Date.now();
-    ["pointerdown","keydown","touchstart","click"].forEach(type=>document.addEventListener(type,()=>{adminLastActivity=Date.now();},{passive:true}));
-    setInterval(async()=>{
-      if(Date.now()-adminLastActivity>25*60*1000)return;
-      try{const response=await fetch("/api/admin/session",{method:"POST",headers:{accept:"application/json"}});if(response.status===401)location.reload();}
-      catch(error){console.warn("Admin session refresh failed.");}
-    },5*60*1000);
+let adminLastActivity=Date.now(),lastSessionRefresh=Date.now(),sessionRefreshPending=false;
+    const refreshAdminSession=async()=>{if(sessionRefreshPending)return;sessionRefreshPending=true;try{const response=await fetch("/api/admin/session",{method:"POST",headers:{accept:"application/json"}});if(response.status===401)location.reload();else if(response.ok)lastSessionRefresh=Date.now();}catch{}finally{sessionRefreshPending=false;}};
+    ["pointerdown","keydown","touchstart","click"].forEach(type=>document.addEventListener(type,()=>{adminLastActivity=Date.now();if(Date.now()-lastSessionRefresh>4*60*1000)void refreshAdminSession();},{passive:true}));
+    setInterval(()=>{if(Date.now()-adminLastActivity<25*60*1000&&Date.now()-lastSessionRefresh>4*60*1000)void refreshAdminSession();},60*1000);
     if ($("#booking-list")) { Promise.all([loadCatalog(),loadBookings(),loadSettings()]).catch((error) => message(error instanceof Error ? error.message : "Could not load the workspace.")); }
   </script>
 </BaseLayout>
