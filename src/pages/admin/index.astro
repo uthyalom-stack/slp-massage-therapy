@@ -163,7 +163,7 @@ Astro.response.headers.set("cache-control", "no-store");
 @media(max-width:390px){.management-card-meta{gap:7px}.management-card-meta strong{font-size:15px}}
 
 /* Card-first admin structure. Retain the existing SLP colours and typography. */
-.card-list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px}
+.card-list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px}.item-list{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .record-card{display:flex;flex-direction:column;gap:14px;min-width:0;width:100%;padding:18px;background:#fff;border:1px solid #e8dfd4;border-radius:16px;box-shadow:0 2px 7px #33261c0a;overflow-wrap:anywhere}
 .record-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;min-width:0}
 .record-card-title{min-width:0;margin:0;color:#332a24;font:600 18px/1.35 var(--serif);overflow-wrap:anywhere}
@@ -272,7 +272,7 @@ Astro.response.headers.set("cache-control", "no-store");
       const data = await request("/api/admin/customers?q="+encodeURIComponent(q));
       customers = data.customers || [];
       const list = $("#customer-list");
-      if (list) list.innerHTML = customers.length ? customers.map(item => '<article class="booking-item"><div><h3>'+escapeHtml(item.customer_name)+'</h3><p>'+escapeHtml(item.phone)+' · '+escapeHtml(item.email || "No email")+'</p><p>'+escapeHtml(String(item.booking_count || 0))+' bookings · Last appointment: '+escapeHtml(item.last_appointment || "None")+'</p><label class="field">Internal notes<textarea data-customer-notes="'+escapeHtml(item.id)+'" rows="2">'+escapeHtml(item.notes || "")+'</textarea></label><button class="subtle-button" data-save-customer="'+escapeHtml(item.id)+'">Save notes</button></div></article>').join("") : '<p class="empty">No customer records found. Customer records are created when someone books.</p>';
+      if (list) list.innerHTML = customers.length ? '<div class="card-list">' + customers.map(item => '<article class="record-card"><div class="record-card-top"><h3 class="record-card-title">'+escapeHtml(item.customer_name)+'</h3><strong class="record-card-aside">'+escapeHtml(String(item.booking_count || 0))+' bookings</strong></div><div class="record-card-summary"><p>'+escapeHtml(item.phone)+' · '+escapeHtml(item.email || "No email")+'</p><p>Last appointment: '+escapeHtml(item.last_appointment || "None")+'</p></div><div class="record-card-footer"><span class="record-card-count">Customer record</span><div class="record-card-actions"><button type="button" data-edit-customer="'+escapeHtml(item.id)+'">Edit notes</button></div></div></article>').join("") + '</div>' : '<p class="empty">No customer records found. Customer records are created when someone books.</p>';
     }
     async function loadBlocks() {
       const data = await request("/api/admin/blocked-dates"); blockedDates = data.blocks || [];
@@ -288,7 +288,7 @@ Astro.response.headers.set("cache-control", "no-store");
     async function loadTestimonials() {
       const data = await request("/api/admin/testimonials"); testimonials = data.testimonials || [];
       const list = $("#testimonial-list");
-      if (list) list.innerHTML = testimonials.length ? testimonials.map(item => '<article class="booking-item"><div><h3>'+escapeHtml(item.client_name)+'</h3><p>'+escapeHtml(item.quote)+'</p><span class="status-pill '+(item.published ? "ok" : "missing")+'">'+(item.published ? "Published" : "Hidden")+'</span></div><div class="booking-controls"><button class="subtle-button" data-edit-testimonial="'+escapeHtml(item.id)+'">Edit</button><button class="subtle-button" data-delete-testimonial="'+escapeHtml(item.id)+'">Delete</button></div></article>').join("") : '<p class="empty">No testimonials added yet.</p>';
+      if (list) list.innerHTML = testimonials.length ? '<div class="card-list">' + testimonials.map(item => '<article class="record-card"><div class="record-card-top"><h3 class="record-card-title">'+escapeHtml(item.client_name)+'</h3><span class="record-card-count">Order '+escapeHtml(String(item.sort_order))+'</span></div><div class="record-card-summary"><p>'+escapeHtml(item.quote)+'</p></div><div class="record-card-footer"><span class="record-status '+(item.published ? "published" : "hidden")+'">'+(item.published ? "Published" : "Hidden")+'</span><div class="record-card-actions"><button type="button" data-edit-testimonial="'+escapeHtml(item.id)+'">Edit</button><button type="button" data-delete-testimonial="'+escapeHtml(item.id)+'">Delete</button></div></div></article>').join("") + '</div>' : '<p class="empty">No testimonials added yet.</p>';
     }
     function renderNotifications() {
       const pending = bookings.filter((booking) => booking.status === "pending");
@@ -381,10 +381,12 @@ Astro.response.headers.set("cache-control", "no-store");
       return `<label class="field ${full?"full":""}">${label}<input name="${name}" type="${type}" value="${escapeHtml(value)}" ${type==="number"?"min=\"0\"":""} />${help ? `<small>${help}</small>` : ""}</label>`;
     }
     function openEditor(kind: string, id?: string) {
-      const item = id ? (kind==="category" ? catalog.categories : kind==="treatment" ? catalog.services : kind==="booking" ? bookings : catalog.addons).find((x) => x.id === id) : null;
+      const item = id ? (kind==="category" ? catalog.categories : kind==="treatment" ? catalog.services : kind==="booking" ? bookings : kind==="customer" ? customers : kind==="testimonial" ? testimonials : catalog.addons).find((x) => x.id === id) : null;
       editing = { kind, id };
       const title = $("#editor-title"); if (title) title.textContent = (item ? "Edit " : "Create New ") + (kind==="addon" ? "add-on" : kind==="treatment" ? "Service" : kind==="category" ? "Category" : kind); const saveButton = $("#editor-form button[type=submit]") as HTMLButtonElement | null; if(saveButton)saveButton.textContent=item?"Save Changes":kind==="treatment"?"Create Service":kind==="category"?"Create Category":"Create Add-on";
       let fields = "";
+      if (kind === "customer") { if (!item) return; fields = '<label class="field full">Internal notes<textarea name="notes" rows="5">'+escapeHtml(item.notes || "")+'</textarea></label>'; }
+      if (kind === "testimonial") { if (!item) return; fields = field("Client name","client_name",item.client_name || "", "text",true) + '<label class="field full">Review<textarea name="quote" rows="5" maxlength="1500">'+escapeHtml(item.quote || "")+'</textarea></label>' + field("Display order","sort_order",item.sort_order ?? "0","number") + '<label class="field-check"><input name="published" type="checkbox" '+(item.published?"checked":"")+'/> Published on website</label>'; }
       if (kind === "booking") {
         if (!item) return;
         fields = field("Appointment date","preferred_date",item.preferred_date || "", "date") + field("Appointment time","preferred_time",item.preferred_time || "", "time") + '<label class="field">Booking status<select name="status"><option value="pending" '+(item.status==="pending"?"selected":"")+'>Pending</option><option value="confirmed" '+(item.status==="confirmed"?"selected":"")+'>Confirmed</option><option value="completed" '+(item.status==="completed"?"selected":"")+'>Completed</option><option value="cancelled" '+(item.status==="cancelled"?"selected":"")+'>Cancelled</option></select></label>' + field("Internal update note","note","", "text",true);
@@ -429,6 +431,7 @@ Astro.response.headers.set("cache-control", "no-store");
         try { await request("/api/admin/catalog","PATCH",body); await loadCatalog(); message("Menu visibility updated."); } catch (error) { message(error instanceof Error ? error.message : "Update failed."); }
         return;
       }
+      const editCustomer=target.closest<HTMLElement>("[data-edit-customer]"); if(editCustomer){openEditor("customer",editCustomer.dataset.editCustomer);return;}
       const historyButton=target.closest<HTMLElement>("[data-booking-history]");
       if(historyButton){try{const data=await request("/api/admin/booking-events?booking="+encodeURIComponent(historyButton.dataset.bookingHistory||""));message((data.events||[]).map((item:any)=>item.created_at+" · "+item.old_status+" → "+item.new_status+" · "+item.note).join(" | ")||"No booking history recorded yet.");}catch(error){message(error instanceof Error?error.message:"Could not load booking history.");}return;}
       const reviewButton=target.closest<HTMLElement>("[data-create-review]");
@@ -439,8 +442,7 @@ Astro.response.headers.set("cache-control", "no-store");
       if (removeBlock) { try { await request("/api/admin/blocked-dates","DELETE",{id:removeBlock.dataset.removeBlock}); await loadBlocks(); message("Unavailable time removed."); } catch (error) { message(error instanceof Error ? error.message : "Could not remove block."); } return; }
       const saveCustomer = target.closest<HTMLElement>("[data-save-customer]");
       if (saveCustomer) { const id=saveCustomer.dataset.saveCustomer || "", notes=document.querySelector<HTMLTextAreaElement>('[data-customer-notes="'+CSS.escape(id)+'"]')?.value || ""; try { await request("/api/admin/customers","PATCH",{id,notes}); message("Customer notes saved."); } catch (error) { message(error instanceof Error ? error.message : "Could not save notes."); } return; }
-      const editTestimonial = target.closest<HTMLElement>("[data-edit-testimonial]");
-      if (editTestimonial) { const item=testimonials.find(value=>value.id===editTestimonial.dataset.editTestimonial), form=$("#testimonial-form") as HTMLFormElement | null; if(item&&form){(form.elements.namedItem("id") as HTMLInputElement).value=item.id;(form.elements.namedItem("client_name") as HTMLInputElement).value=item.client_name;(form.elements.namedItem("quote") as HTMLTextAreaElement).value=item.quote;(form.elements.namedItem("sort_order") as HTMLInputElement).value=String(item.sort_order);(form.elements.namedItem("published") as HTMLInputElement).checked=!!item.published;form.scrollIntoView({behavior:"smooth",block:"center"});} return; }
+      const editTestimonial = target.closest<HTMLElement>("[data-edit-testimonial]"); if(editTestimonial){openEditor("testimonial",editTestimonial.dataset.editTestimonial);return;}
       const deleteTestimonial = target.closest<HTMLElement>("[data-delete-testimonial]");
       if (deleteTestimonial) { try { await request("/api/admin/testimonials","DELETE",{id:deleteTestimonial.dataset.deleteTestimonial}); await loadTestimonials(); message("Testimonial deleted."); } catch (error) { message(error instanceof Error ? error.message : "Could not delete testimonial."); } return; }
       const save = target.closest<HTMLElement>("[data-save-booking]");
@@ -463,6 +465,8 @@ $("#editor-form")?.addEventListener("submit", async (event) => {
       const form = event.currentTarget as HTMLFormElement, data = new FormData(form);
       const body: Record<string, any> = { kind: editing.kind, name: data.get("name"), description: data.get("description") || "", sort_order: data.get("sort_order") || 0, active: form.querySelector<HTMLInputElement>('[name="active"]')?.checked ?? true };
       if (editing.id) body.id = editing.id;
+      if (editing.kind === "customer") { try { await request("/api/admin/customers","PATCH",{id:editing.id,notes:data.get("notes")}); ($("#editor") as HTMLDialogElement | null)?.close(); await loadCustomers(); message("Customer notes saved."); } catch (error) { message(error instanceof Error ? error.message : "Could not save notes."); } finally { if (submit) submit.disabled = false; } return; }
+      if (editing.kind === "testimonial") { try { await request("/api/admin/testimonials","PATCH",{id:editing.id,client_name:data.get("client_name"),quote:data.get("quote"),sort_order:data.get("sort_order"),published:form.querySelector<HTMLInputElement>('[name="published"]')?.checked ?? false}); ($("#editor") as HTMLDialogElement | null)?.close(); await loadTestimonials(); message("Testimonial updated."); } catch (error) { message(error instanceof Error ? error.message : "Could not update testimonial."); } finally { if (submit) submit.disabled = false; } return; }
       if (editing.kind === "booking") {
         try { await request("/api/admin/bookings","PATCH",{id:editing.id,status:data.get("status"),preferred_date:data.get("preferred_date"),preferred_time:data.get("preferred_time"),note:data.get("note")}); ($("#editor") as HTMLDialogElement | null)?.close(); await loadBookings(); message("Booking changes saved."); }
         catch (error) { message(error instanceof Error ? error.message : "Could not save booking."); }
