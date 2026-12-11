@@ -32,12 +32,12 @@ if (env.DB && /^[a-f0-9]{64}$/.test(token)) {
   </main>
   <SiteFooter />
   <script>
-    const form = document.querySelector("#review-form");
-    const status = document.querySelector("#review-status");
+    const form = document.querySelector<HTMLFormElement>("#review-form");
+    const status = document.querySelector<HTMLElement>("#review-status");
     form?.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!form.reportValidity()) return;
-      const button = form.querySelector('button[type="submit"]');
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
       if (button) { button.disabled = true; button.textContent = "Submitting…"; }
       try {
         const values = new FormData(form);
