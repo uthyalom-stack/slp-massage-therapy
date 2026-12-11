@@ -42,7 +42,7 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
         <label>{settings.booking_address_label}<input name="address" id="booking-address" maxlength="300" placeholder="Your area or preferred service address" /></label>
         <label>{settings.booking_notes_label}<textarea name="notes" rows="3" maxlength="800" placeholder="Anything SLP should know before replying."></textarea></label>
         <button class="button button-dark submit-button" type="submit" disabled={services.length===0}>{settings.booking_submit_label} ↗</button>
-        <p class="form-legal">{settings.booking_legal} <a href="/policies">Read our booking and privacy policies</a>.</p><p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+        <p class="form-legal">{settings.booking_legal} <a href="/policies">Read our booking and privacy policies</a>.</p><p id="form-status" class="form-status" role="status" aria-live="assertive" tabindex="-1"></p>
       </form>
       <aside class="booking-aside"><p class="eyebrow">{settings.booking_aside_eyebrow}</p><h2>{settings.booking_aside_heading_line1}<br /><em>{settings.booking_aside_heading_line2}</em></h2><p>{settings.booking_aside_description}</p><p class="booking-notice">{settings.booking_notice}</p><div class="aside-rule"></div><p class="aside-label">{settings.booking_contact_prompt}</p>{whatsappHref && <a href={whatsappHref} target="_blank" rel="noopener noreferrer">{settings.booking_whatsapp_label} ↗</a>}{settings.phone_display && <a href={phoneHref}>{settings.phone_display}</a>}{settings.email_display && <a href={"mailto:" + settings.email_display}>{settings.email_display}</a>}{settings.service_area && <p>{settings.service_area}</p>}</aside>
     </section>
@@ -121,9 +121,11 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
         const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
         const result = await response.json() as { message?: string };
         if (!response.ok) throw new Error(result.message || "Please contact SLP on WhatsApp instead.");
-        form.reset(); refreshOptions();
-        if (status) status.textContent = result.message || "Your request has been received.";
-      } catch (error) { if (status) status.textContent = error instanceof Error ? error.message : "Something went wrong. Please try WhatsApp."; }
+        form.reset(); refreshOptions(); syncAddressRequirement();
+        if (status) { status.textContent = result.message || "Your request has been received."; status.dataset.state = "success"; status.focus(); }
+      } catch (error) {
+        if (status) { status.textContent = error instanceof Error ? error.message : "Something went wrong. Please try WhatsApp."; status.dataset.state = "error"; status.focus(); }
+      }
       finally { if (button) { button.disabled = false; button.textContent = "Send appointment request ↗"; } }
     });
   </script>

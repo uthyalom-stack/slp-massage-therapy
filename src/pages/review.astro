@@ -4,18 +4,59 @@ import SiteHeader from "@/components/SiteHeader.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import { getSiteSettings } from "@/lib/site-content";
 import { env } from "cloudflare:workers";
-const settings=await getSiteSettings(env.DB);
+const settings = await getSiteSettings(env.DB);
+const token = Astro.url.searchParams.get("token") || "";
+let customerName = "";
+let validInvitation = false;
+if (env.DB && /^[a-f0-9]{64}$/.test(token)) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const tokenHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  const invitation = await env.DB.prepare("SELECT b.customer_name FROM review_invitations ri JOIN bookings b ON b.id=ri.booking_id WHERE ri.token_hash=? AND ri.used_at IS NULL AND ri.expires_at>CURRENT_TIMESTAMP AND b.status='completed'").bind(tokenHash).first<{customer_name:string}>();
+  if (invitation) { customerName = invitation.customer_name; validInvitation = true; }
+}
 ---
-<BaseLayout title={"Share your experience | "+settings.business_name} description={"Share feedback about your experience with "+settings.business_name}>
+<BaseLayout title={"Share your experience | " + settings.business_name} description={"Share feedback about your appointment with " + settings.business_name}>
   <SiteHeader />
   <main class="inner-page section-pad">
-    <section class="page-hero"><p class="eyebrow">YOUR EXPERIENCE MATTERS</p><h1>Share your <em>experience.</em></h1><p>Your feedback helps others understand the care and service they can expect.</p></section>
-    {settings.review_submission_enabled==="true" ? <form id="review-form" class="review-form"><label>Your name<input name="name" maxlength="100" required /></label><label>Your review<textarea name="quote" rows="6" maxlength="1500" required minlength="12"></textarea></label><label class="hp-field" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label><button class="button button-dark" type="submit">Submit review ↗</button><p class="fine-print">Reviews are checked by SLP before appearing on the website.</p><p id="review-status" role="status" aria-live="polite"></p></form> : <p class="fine-print">Customer review submissions are currently closed. Please contact SLP if you would like to share feedback privately.</p>}
+    <section class="page-hero"><p class="eyebrow">A NOTE AFTER YOUR APPOINTMENT</p><h1>Share your <em>experience.</em></h1><p>Your feedback helps SLP improve and helps future customers know what to expect.</p></section>
+    {validInvitation ? <form id="review-form" class="review-form">
+      <p class="review-intro">This private review form was issued for a completed SLP appointment.</p>
+      <label>Your name<input value={customerName} readonly /></label>
+      <label>Your review<textarea name="quote" rows="6" maxlength="1500" minlength="12" required placeholder="Tell us about your experience…"></textarea></label>
+      <input type="hidden" name="token" value={token} />
+      <label class="hp-field" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label>
+      <button class="button button-dark" type="submit">Submit review ↗</button>
+      <p class="fine-print">Your review is sent privately to SLP and will only appear publicly after approval.</p>
+      <p id="review-status" role="status" aria-live="polite"></p>
+    </form> : <section class="review-closed"><h2>This is a private review page.</h2><p>Review forms are available only through a personal link issued after an SLP appointment has been completed. If you have attended an appointment and need your link again, contact SLP directly.</p><a class="button button-dark" href="/#contact">Contact SLP ↗</a></section>}
   </main>
   <SiteFooter />
   <script>
-    const form=document.querySelector<HTMLFormElement>("#review-form"),status=document.querySelector<HTMLElement>("#review-status");
-    form?.addEventListener("submit",async event=>{event.preventDefault();if(!form.reportValidity())return;const button=form.querySelector<HTMLButtonElement>("button[type=submit]");if(button){button.disabled=true;button.textContent="Submitting…";}try{const data=new FormData(form);const response=await fetch("/api/reviews",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(Object.fromEntries(data.entries()))});const result=await response.json() as {message?:string};if(!response.ok)throw new Error(result.message||"Review submission failed.");form.reset();if(status)status.textContent=result.message||"Thank you.";}catch(error){if(status)status.textContent=error instanceof Error?error.message:"Could not submit your review.";}finally{if(button){button.disabled=false;button.textContent="Submit review ↗";}}});
+    const form = document.querySelector<HTMLFormElement>("#review-form");
+    const status = document.querySelector<HTMLElement>("#review-status");
+    form?.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (button) { button.disabled = true; button.textContent = "Submitting…"; }
+      try {
+        const values = new FormData(form);
+        const response = await fetch("/api/reviews", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.fromEntries(values.entries())) });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Review submission failed.");
+        form.innerHTML = '<h2>Thank you for sharing your experience.</h2><p>Your review has been sent to SLP for approval.</p>';
+      } catch (error) {
+        if (status) status.textContent = error instanceof Error ? error.message : "Could not submit your review.";
+        if (button) { button.disabled = false; button.textContent = "Submit review ↗"; }
+      }
+    });
   </script>
-  <style>.review-form{max-width:650px;margin:40px auto;display:grid;gap:18px}.review-form label{display:grid;gap:8px}.review-form input,.review-form textarea{width:100%;padding:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}.review-form button{justify-self:start}</style>
+  <style>
+    .review-form,.review-closed{max-width:650px;margin:40px auto;display:grid;gap:18px}
+    .review-form label{display:grid;gap:8px}
+    .review-form input,.review-form textarea{width:100%;padding:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+    .review-form input[readonly]{opacity:.75}
+    .review-form button,.review-closed a{justify-self:start}
+    .review-intro,.review-form .fine-print,.review-closed p{color:var(--muted);font-size:13px;line-height:1.7}
+  </style>
 </BaseLayout>

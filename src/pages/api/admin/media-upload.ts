@@ -28,7 +28,7 @@ export const POST: APIRoute = async ({ request }) => {
     if (!type.signature(bytes)) return Response.json({ message: "The file contents do not match a supported image format." }, { status: 400 });
     const key = (folder === "services" ? "service-images/" : "site-assets/") + crypto.randomUUID() + "." + type.extension;
     await env.MEDIA.put(key, bytes, { httpMetadata: { contentType: file.type.toLowerCase(), cacheControl: "public, max-age=31536000, immutable" } });
-    return Response.json({ url: "/media/" + key, key, message: "Image uploaded successfully." });
+    return Response.json({ url: new URL("/media/" + key, request.url).toString(), key, message: "Image uploaded successfully." });
   } catch {
     return Response.json({ message: "The image could not be uploaded. Please try again." }, { status: 500 });
   }

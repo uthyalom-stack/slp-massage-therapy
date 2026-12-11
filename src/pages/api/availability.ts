@@ -21,7 +21,6 @@ export const GET:APIRoute=async({url})=>{
  const duration=Math.max(1,Number(treatment.duration_minutes))+Math.max(0,Number(s.booking_buffer_minutes||0)),open=oh*60+om,close=ch*60+cm;
  const interval=Math.max(5,Math.min(180,Number(s.booking_slot_interval_minutes||30))), slots:string[]=[];
  const todayParts=new Intl.DateTimeFormat("en-CA",{timeZone:timezone,year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
- const today=todayParts.find(p=>p.type==="year")!.value+"-"+todayParts.find(p=>p.type==="month")!.value+"-"+todayParts.find(p=>p.type==="day")!.value;
  const minNotice=Math.max(0,Number(s.booking_min_notice_hours||0));
  const maxDays=Math.max(1,Math.min(365,Number(s.booking_max_days_ahead||90)));
  const todayUtc=Date.UTC(Number(todayParts.find(p=>p.type==="year")!.value),Number(todayParts.find(p=>p.type==="month")!.value)-1,Number(todayParts.find(p=>p.type==="day")!.value));
