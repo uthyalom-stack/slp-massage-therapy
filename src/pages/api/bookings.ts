@@ -102,7 +102,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
       bookingWrite,
       env.DB.prepare("UPDATE bookings SET payment_method=?,payment_status='awaiting_payment',payment_code=?,booking_expires_at=? WHERE id=?").bind(paymentMethod,paymentCode,expiresAt,bookingId),
       env.DB.prepare("INSERT INTO payment_transactions (id,booking_id,payment_code,method,amount_ngn,status) VALUES (?,?,?,?,?,'awaiting_payment')").bind(paymentId,bookingId,paymentCode,paymentMethod,totalAmount)
-    ]);
+    ]) as unknown as Array<{meta?:{changes?:number}}>;
     if(Number(bookingResults[0]?.meta?.changes||0)===0)return json("That appointment time has just become unavailable. Please choose another time.",409);
     const customerId=crypto.randomUUID();
     await env.DB.prepare("INSERT INTO customers (id,phone_normalized,customer_name,phone,email,updated_at) VALUES (?,?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(phone_normalized) DO UPDATE SET customer_name=excluded.customer_name,phone=excluded.phone,email=COALESCE(excluded.email,customers.email),updated_at=CURRENT_TIMESTAMP").bind(customerId,phoneKey(phone),name,phone,email||null).run();
