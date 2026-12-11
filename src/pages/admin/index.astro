@@ -350,7 +350,7 @@ Astro.response.headers.set("cache-control", "no-store");
         return matchesSearch && matchesCategory && matchesStatus;
       });
       const cards = services.map((item) => {
-        return '<article class="record-card minimal-record"><div class="minimal-record-main"><h3 class="record-card-title">' + escapeHtml(item.name) + '</h3><span class="record-status ' + (item.active ? "active" : "hidden") + '">' + (item.active ? "Active" : "Hidden") + '</span></div><div class="record-card-actions"><button type="button" data-edit="treatment" data-id="' + escapeHtml(item.id) + '">Edit</button><button type="button" data-toggle="treatment" data-id="' + escapeHtml(item.id) + '">' + (item.active ? "Deactivate" : "Activate") + '</button></div></article>';
+        return '<article class="record-card minimal-record"><div class="minimal-record-main"><h3 class="record-card-title">' + escapeHtml(item.name) + '</h3><span class="record-status ' + (item.active ? "active" : "hidden") + '">' + (item.active ? "Active" : "Hidden") + '</span></div><div class="record-card-actions"><button type="button" data-edit="treatment" data-id="' + escapeHtml(item.id) + '">Edit</button><button type="button" data-toggle="treatment" data-id="' + escapeHtml(item.id) + '">' + (item.active ? "Deactivate" : "Activate") + '</button><button type="button" class="danger" data-delete-catalog="treatment" data-id="' + escapeHtml(item.id) + '">Delete</button><button type="button" class="danger" data-delete-catalog="category" data-id="' + escapeHtml(cat.id) + '">Delete</button></div></article>';
       }).join("");
       list.innerHTML = services.length ? cards + '<p class="service-result-count">Showing ' + services.length + ' of ' + catalog.services.length + ' services</p>' : '<div class="service-empty"><span>✳</span><h3>' + (catalog.services.length ? "No matching services" : "Your service catalogue is empty") + '</h3><p>' + (catalog.services.length ? "Try changing the search or filters." : "Create your first service and add its category, duration, price, image and customer options.") + '</p>' + (catalog.services.length ? "" : '<button type="button" class="primary-button" data-new="treatment">＋ Add New Service</button>') + '</div>';
     }
@@ -443,6 +443,14 @@ Astro.response.headers.set("cache-control", "no-store");
       if (openBookings) { showView("bookings"); return; }
       const edit = target.closest<HTMLElement>("[data-edit]");
       if (edit && !target.closest("[data-toggle]")) { openEditor(edit.dataset.edit || "category", edit.dataset.id); return; }
+      const deleteCatalog = target.closest<HTMLElement>("[data-delete-catalog]");
+      if (deleteCatalog) {
+        const kind = deleteCatalog.dataset.deleteCatalog || "", id = deleteCatalog.dataset.id || "";
+        if (!id || !confirm("Delete this " + (kind === "category" ? "category" : "service") + "? This cannot be undone.")) return;
+        try { await request("/api/admin/catalog","DELETE",{kind,id}); await loadCatalog(); message("Item deleted."); }
+        catch (error) { message(error instanceof Error ? error.message : "Could not delete item."); }
+        return;
+      }
       const toggle = target.closest<HTMLElement>("[data-toggle]");
       if (toggle) {
         const kind = toggle.dataset.toggle || "", id = toggle.dataset.id || "";
