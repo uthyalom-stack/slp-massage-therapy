@@ -92,17 +92,18 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     }
     const bookingId=crypto.randomUUID();
     const [startHour,startMinute]=time.split(":").map(Number),startMinutes=startHour*60+startMinute,bufferMinutes=Math.max(0,Number(settings.booking_buffer_minutes||0));
-    const bookingWrite=await env.DB.prepare("INSERT INTO bookings (id,customer_name,phone,phone_normalized,email,service_id,preferred_date,preferred_time,location_type,address,notes,treatment_option,addon_ids_json,addon_total_ngn,service_name_snapshot,service_price_snapshot,service_duration_snapshot,addon_names_snapshot) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM bookings b WHERE b.preferred_date=? AND b.status IN ('pending','confirmed') AND (? < (CAST(substr(b.preferred_time,1,2) AS INTEGER)*60+CAST(substr(b.preferred_time,4,2) AS INTEGER)+COALESCE(NULLIF(b.service_duration_snapshot,0),30)+?) AND (?+?) > (CAST(substr(b.preferred_time,1,2) AS INTEGER)*60+CAST(substr(b.preferred_time,4,2) AS INTEGER))))").bind(bookingId,name,phone,phoneKey(phone),email||null,service,date,time,location,address||null,notes||null,option,JSON.stringify(addonIds),addonTotal,treatment.name,Number(treatment.price_ngn),Number(treatment.duration_minutes),addonNames.join(", "),date,startMinutes,bufferMinutes,startMinutes,duration).run();
-    if(Number(bookingWrite.meta?.changes||0)===0)return json("That appointment time has just become unavailable. Please choose another time.",409);
+    const bookingWrite=env.DB.prepare("INSERT INTO bookings (id,customer_name,phone,phone_normalized,email,service_id,preferred_date,preferred_time,location_type,address,notes,treatment_option,addon_ids_json,addon_total_ngn,service_name_snapshot,service_price_snapshot,service_duration_snapshot,addon_names_snapshot) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM bookings b WHERE b.preferred_date=? AND b.status IN ('pending','confirmed') AND (? < (CAST(substr(b.preferred_time,1,2) AS INTEGER)*60+CAST(substr(b.preferred_time,4,2) AS INTEGER)+COALESCE(NULLIF(b.service_duration_snapshot,0),30)+?) AND (?+?) > (CAST(substr(b.preferred_time,1,2) AS INTEGER)*60+CAST(substr(b.preferred_time,4,2) AS INTEGER))))").bind(bookingId,name,phone,phoneKey(phone),email||null,service,date,time,location,address||null,notes||null,option,JSON.stringify(addonIds),addonTotal,treatment.name,Number(treatment.price_ngn),Number(treatment.duration_minutes),addonNames.join(", "),date,startMinutes,bufferMinutes,startMinutes,duration);
     const paymentCode = "SLP-" + Array.from(crypto.getRandomValues(new Uint8Array(8))).map(v=>v.toString(16).padStart(2,"0")).join("").toUpperCase();
     const paymentId = crypto.randomUUID();
     const totalAmount = Number(treatment.price_ngn) + addonTotal;
     const holdHours = Math.max(24,Math.min(48,Number(settings.payment_hold_hours||48)));
     const expiresAt = new Date(Date.now()+holdHours*3600000).toISOString().slice(0,19).replace("T"," ");
-    await env.DB.batch([
+    const bookingResults=await env.DB.batch([
+      bookingWrite,
       env.DB.prepare("UPDATE bookings SET payment_method=?,payment_status='awaiting_payment',payment_code=?,booking_expires_at=? WHERE id=?").bind(paymentMethod,paymentCode,expiresAt,bookingId),
       env.DB.prepare("INSERT INTO payment_transactions (id,booking_id,payment_code,method,amount_ngn,status) VALUES (?,?,?,?,?,'awaiting_payment')").bind(paymentId,bookingId,paymentCode,paymentMethod,totalAmount)
     ]);
+    if(Number(bookingResults[0]?.meta?.changes||0)===0)return json("That appointment time has just become unavailable. Please choose another time.",409);
     const customerId=crypto.randomUUID();
     await env.DB.prepare("INSERT INTO customers (id,phone_normalized,customer_name,phone,email,updated_at) VALUES (?,?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(phone_normalized) DO UPDATE SET customer_name=excluded.customer_name,phone=excluded.phone,email=COALESCE(excluded.email,customers.email),updated_at=CURRENT_TIMESTAMP").bind(customerId,phoneKey(phone),name,phone,email||null).run();
     await env.DB.prepare("INSERT INTO booking_events (id,booking_id,new_status,note,actor) VALUES (?,?,'pending','Booking request submitted','customer')").bind(crypto.randomUUID(),bookingId).run();
