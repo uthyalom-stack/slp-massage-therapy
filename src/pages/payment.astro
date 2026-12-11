@@ -1,0 +1,51 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { env } from "cloudflare:workers";
+import { getSiteSettings } from "@/lib/site-content";
+export const prerender=false;
+const settings=await getSiteSettings(env.DB);
+const code=(Astro.url.searchParams.get("code")||"").trim().toUpperCase();
+let payment:any=null;
+if(env.DB&&code)payment=await env.DB.prepare("SELECT p.id,p.booking_id,p.payment_code,p.method,p.amount_ngn,p.status,p.rejection_reason,b.customer_name,b.preferred_date,b.preferred_time FROM payment_transactions p JOIN bookings b ON b.id=p.booking_id WHERE p.payment_code=?").bind(code).first();
+const paymentBookingId=payment?.booking_id||"";
+const paymentMethod=payment?.method||"";
+const money=(v:number)=>"₦"+Number(v||0).toLocaleString("en-NG");
+---
+<BaseLayout title="Complete your SLP payment" description="Secure payment for your SLP appointment.">
+<main class="payment-page">
+ <section class="payment-card">
+  <p class="eyebrow">SLP MASSAGE THERAPY · CHECKOUT</p>
+  {payment ? <>
+   <h1>Complete your <em>payment.</em></h1>
+   <p class="intro">Hello {payment.customer_name}. Your appointment is held while payment is completed.</p>
+   <div class="summary"><div><span>Payment code</span><strong>{payment.payment_code}</strong></div><div><span>Appointment</span><strong>{payment.preferred_date} · {payment.preferred_time}</strong></div><div><span>Amount due · full payment</span><strong>{money(payment.amount_ngn)}</strong></div><div><span>Payment status</span><strong id="payment-state">{payment.status==="submitted"?"Receipt awaiting verification":payment.status==="paid"||payment.status==="verified"?"Paid":payment.status==="rejected"?"Receipt needs attention":"Awaiting payment"}</strong></div></div>
+   {payment.method==="manual" ? <>
+    <div class="bank-details"><h2>Bank transfer details</h2><p>Transfer the exact amount above using the details below. Use your payment code as the transfer narration if your bank allows it.</p><div><span>Bank</span><strong>{settings.payment_manual_bank_name||"Bank details not yet configured"}</strong></div><div><span>Account name</span><strong>{settings.payment_manual_account_name||"Not configured"}</strong></div><div><span>Account number</span><strong>{settings.payment_manual_account_number||"Not configured"}</strong></div></div>
+    {payment.status==="submitted" ? <p class="intro">Your receipt has been submitted. SLP will check the transfer and confirm your appointment.</p> : payment.status==="verified"||payment.status==="paid" ? <p class="intro">Your payment is verified. Your appointment is confirmed.</p> : <form id="receipt-form" class="receipt-form">
+     <input type="hidden" name="code" value={payment.payment_code}/>
+     <label>Transfer reference (optional)<input name="transfer_reference" maxlength="100" placeholder="Bank transaction reference"/></label>
+     <label>Upload transfer receipt<input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required/></label>
+     <button type="submit" id="receipt-submit">I have transferred — submit receipt</button>
+     <p class="hint">JPG, PNG, WEBP or PDF · maximum 5 MB. Your booking is confirmed after SLP verifies the funds in her account.</p>
+    </form>}
+   </> : <>
+    <p class="intro">Continue to the secure {payment.method==="paystack"?"Paystack":"Flutterwave"} checkout to pay the full amount.</p>
+    <button id="online-pay" type="button">Continue to secure payment ↗</button>
+   </>}
+   <p id="payment-message" role="status" aria-live="polite"></p>
+  </> : <>
+   <h1>Payment <em>not found.</em></h1><p class="intro">We couldn't find a payment with that reference. Please check the link or contact SLP for help.</p>
+  </>}
+  <a class="contact" href="https://wa.me/2348122701228">Contact SLP on WhatsApp ↗</a>
+ </section>
+</main>
+<style>
+.payment-page{min-height:75vh;padding:55px 18px;background:var(--cream);display:grid;place-items:center}.payment-card{width:min(650px,100%);background:#fffdfa;border:1px solid #e8dfd4;border-radius:18px;padding:clamp(22px,5vw,42px);box-shadow:0 12px 38px #33261c0b}.payment-card .eyebrow{font-size:9px;letter-spacing:.16em;color:#927b66}.payment-card h1{font:400 clamp(30px,5vw,43px) var(--serif);margin:12px 0}.payment-card h1 em{color:#8c6e55}.intro{font-size:13px;line-height:1.7;color:#817367}.summary{display:grid;gap:0;border:1px solid #e8dfd4;border-radius:12px;margin:22px 0;overflow:hidden}.summary>div,.bank-details>div{display:flex;justify-content:space-between;gap:15px;padding:13px 15px;border-bottom:1px solid #eee7df}.summary>div:last-child,.bank-details>div:last-child{border:0}.summary span,.bank-details span{font-size:10px;color:#8d8074}.summary strong,.bank-details strong{font-size:11px;text-align:right;overflow-wrap:anywhere}.bank-details{padding:18px;background:#f7f3ed;border-radius:12px}.bank-details h2{font:400 21px var(--serif);margin:0 0 7px}.bank-details p,.hint{font-size:10px;line-height:1.6;color:#897b6e}.bank-details>div{padding:10px 0}.receipt-form{display:grid;gap:13px;margin-top:20px}.receipt-form label{display:grid;gap:7px;font-size:11px;color:#6f6257}.receipt-form input{width:100%;box-sizing:border-box;border:1px solid #d9cfc3;border-radius:9px;background:#fff;padding:12px;color:#332a24;font:12px var(--sans)}button{width:100%;border:0;border-radius:9px;background:#332a24;color:white;padding:14px;font:600 12px var(--sans);cursor:pointer}button:disabled{opacity:.6;cursor:wait}#payment-message{font-size:11px;color:#725a45;line-height:1.6}.contact{display:inline-block;margin-top:17px;color:#765a43;font-size:11px}.hint{margin:0}
+</style>
+<script>
+const form=document.querySelector<HTMLFormElement>("#receipt-form");
+const message=document.querySelector<HTMLElement>("#payment-message");
+form?.addEventListener("submit",async event=>{event.preventDefault();if(!form.reportValidity())return;const button=form.querySelector<HTMLButtonElement>("button");if(button){button.disabled=true;button.textContent="Submitting receipt…";}try{const response=await fetch("/api/payment-submissions",{method:"POST",body:new FormData(form)});const result=await response.json() as {message?:string};if(!response.ok)throw new Error(result.message||"Could not submit receipt.");if(message)message.textContent=result.message||"Receipt submitted.";const state=document.querySelector<HTMLElement>("#payment-state");if(state)state.textContent="Receipt awaiting verification";form.remove();}catch(error){if(message)message.textContent=error instanceof Error?error.message:"Could not submit receipt.";}finally{if(button&&button.isConnected){button.disabled=false;button.textContent="I have transferred — submit receipt";}}});
+document.querySelector<HTMLButtonElement>("#online-pay")?.addEventListener("click",async()=>{const button=document.querySelector<HTMLButtonElement>("#online-pay");if(button){button.disabled=true;button.textContent="Opening secure checkout…";}try{const response=await fetch("/api/payments/initialize",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({booking_id:{JSON.stringify(paymentBookingId)},method:{JSON.stringify(paymentMethod)}})});const result=await response.json() as {checkout_url?:string;message?:string};if(!response.ok||!result.checkout_url)throw new Error(result.message||"Could not start payment.");location.href=result.checkout_url;}catch(error){if(message)message.textContent=error instanceof Error?error.message:"Could not start payment.";if(button){button.disabled=false;button.textContent="Continue to secure payment ↗";}}});
+</script>
+</BaseLayout>
