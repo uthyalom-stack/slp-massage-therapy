@@ -6,7 +6,7 @@ import { getSiteSettings } from "@/lib/site-content";
 import { env } from "cloudflare:workers";
 const settings = await getSiteSettings(env.DB);
 const runtimeSecrets = env as unknown as Record<string,string|undefined>;
-const paymentMethods = { manual: settings.payment_manual_enabled === "true", flutterwave: settings.payment_flutterwave_enabled === "true" && !!runtimeSecrets.FLUTTERWAVE_SECRET_KEY, paystack: settings.payment_paystack_enabled === "true" && !!runtimeSecrets.PAYSTACK_SECRET_KEY };
+const paymentMethods = { manual: settings.payment_manual_enabled === "true" && !!settings.payment_manual_account_name && !!settings.payment_manual_bank_name && /^\d{10}$/.test(settings.payment_manual_account_number || ""), flutterwave: settings.payment_flutterwave_enabled === "true" && !!runtimeSecrets.FLUTTERWAVE_SECRET_KEY, paystack: settings.payment_paystack_enabled === "true" && !!runtimeSecrets.PAYSTACK_SECRET_KEY };
 const hasPaymentMethod = paymentMethods.manual || paymentMethods.flutterwave || paymentMethods.paystack;
 const businessToday = new Intl.DateTimeFormat("en-CA",{timeZone:settings.business_timezone||"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const selectedService = Astro.url.searchParams.get("service") ?? "";
