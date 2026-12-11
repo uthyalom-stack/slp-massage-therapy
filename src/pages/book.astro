@@ -5,6 +5,9 @@ import SiteFooter from "@/components/SiteFooter.astro";
 import { getSiteSettings } from "@/lib/site-content";
 import { env } from "cloudflare:workers";
 const settings = await getSiteSettings(env.DB);
+const runtimeSecrets = env as unknown as Record<string,string|undefined>;
+const paymentMethods = { manual: settings.payment_manual_enabled === "true", flutterwave: settings.payment_flutterwave_enabled === "true" && !!runtimeSecrets.FLUTTERWAVE_SECRET_KEY, paystack: settings.payment_paystack_enabled === "true" && !!runtimeSecrets.PAYSTACK_SECRET_KEY };
+const hasPaymentMethod = paymentMethods.manual || paymentMethods.flutterwave || paymentMethods.paystack;
 const businessToday = new Intl.DateTimeFormat("en-CA",{timeZone:settings.business_timezone||"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const selectedService = Astro.url.searchParams.get("service") ?? "";
 const whatsappHref = settings.whatsapp_number ? "https://wa.me/" + settings.whatsapp_number.replace(/\D/g, "") : "";
@@ -29,19 +32,20 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
     <section class="page-hero"><p class="eyebrow">{settings.booking_eyebrow}</p><h1>{settings.booking_title_line1}<br /><em>{settings.booking_title_line2}</em></h1><p>{settings.booking_description}</p></section>
     <section class="booking-layout section-pad">
       <form id="booking-form" class="booking-form" data-require-address={settings.booking_require_address_for_home_service !== "false"}>
-        <div class="form-heading"><span class="eyebrow">APPOINTMENT REQUEST</span><span class="form-step">01 / 01</span></div>
+        <div class="form-heading"><span class="eyebrow">BOOKING & PAYMENT</span><span class="form-step">01 / 01</span></div>
         <label class="hp-field" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off" /></label>
         <label>{settings.booking_name_label}<input name="name" autocomplete="name" required maxlength="90" placeholder="How should we address you?" /></label>
         <div class="form-two"><label>{settings.booking_phone_label}<input name="phone" autocomplete="tel" required maxlength="30" placeholder="+234..." /></label><label>{settings.booking_email_label}<input name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com" /></label></div>
         <label>{settings.booking_treatment_label}<select name="service" id="service-select" required><option value="">Select a service</option>{services.map((service) => <option value={service.id} selected={selectedService===service.id} data-options={JSON.stringify(service.options)} data-price={service.price_ngn} data-duration={service.duration_minutes}>{service.name} · {service.duration_minutes} min · {money(service.price_ngn)}</option>)}</select></label>
         <label id="option-field" hidden>{settings.booking_option_label}<select name="treatment_option" id="option-select"><option value="">Choose a style</option></select></label>
         <fieldset class="addon-fieldset"><legend>{settings.booking_addons_label} <span>(you can choose more than one)</span></legend>{addons.map((addon) => <label class="addon-choice"><input type="checkbox" name="addons" value={addon.id} data-price={addon.price_ngn} /><span><strong>{addon.name}</strong><small>{addon.description}</small></span><b>{money(addon.price_ngn)}</b></label>)}{addons.length===0 && <p class="form-hint">No add-ons are currently available.</p>}</fieldset>
-        <div class="booking-total"><span>{settings.booking_estimate_label}</span><strong id="estimated-total">Select a service</strong><small>Final details will be confirmed by SLP.</small></div>
+        <label>Payment method<select name="payment_method" id="payment-method" required>{paymentMethods.manual && <option value="manual">Manual bank transfer · pay in full</option>}{paymentMethods.flutterwave && <option value="flutterwave">Flutterwave · pay in full</option>}{paymentMethods.paystack && <option value="paystack">Paystack · pay in full</option>}{!hasPaymentMethod && <option value="">Payment methods are being configured</option>}</select></label>
+        <div class="booking-total"><span>{settings.booking_estimate_label}</span><strong id="estimated-total">Select a service</strong><small>Full payment is required to secure your appointment.</small></div>
         <div class="form-two"><label>{settings.booking_date_label}<input name="date" type="date" required min={businessToday} /></label><label>{settings.booking_time_label}{settings.booking_schedule_enabled === "true" ? <select name="time" id="available-time" required><option value="">Choose a date and service first</option></select> : <input name="time" type="time" required />}</label></div>
         <label>{settings.booking_location_label}<select name="location" id="booking-location" required><option value="">{settings.booking_choose_location}</option><option value="home">{settings.booking_location_slp}</option><option value="client_location">{settings.booking_location_client}</option><option value="discuss">{settings.booking_location_discuss}</option></select></label>
         <label>{settings.booking_address_label}<input name="address" id="booking-address" maxlength="300" placeholder="Your area or preferred service address" /></label>
         <label>{settings.booking_notes_label}<textarea name="notes" rows="3" maxlength="800" placeholder="Anything SLP should know before replying."></textarea></label>
-        <button class="button button-dark submit-button" type="submit" disabled={services.length===0}>{settings.booking_submit_label} ↗</button>
+        <button class="button button-dark submit-button" type="submit" disabled={services.length===0 || !hasPaymentMethod}>Continue to payment ↗</button>
         <p class="form-legal">{settings.booking_legal} <a href="/policies">Read our booking and privacy policies</a>.</p><p id="form-status" class="form-status" role="status" aria-live="assertive" tabindex="-1"></p>
       </form>
       <aside class="booking-aside"><p class="eyebrow">{settings.booking_aside_eyebrow}</p><h2>{settings.booking_aside_heading_line1}<br /><em>{settings.booking_aside_heading_line2}</em></h2><p>{settings.booking_aside_description}</p><p class="booking-notice">{settings.booking_notice}</p><div class="aside-rule"></div><p class="aside-label">{settings.booking_contact_prompt}</p>{whatsappHref && <a href={whatsappHref} target="_blank" rel="noopener noreferrer">{settings.booking_whatsapp_label} ↗</a>}{settings.phone_display && <a href={phoneHref}>{settings.phone_display}</a>}{settings.email_display && <a href={"mailto:" + settings.email_display}>{settings.email_display}</a>}{settings.service_area && <p>{settings.service_area}</p>}</aside>
@@ -112,21 +116,25 @@ const money = (value:number) => "₦" + Number(value).toLocaleString("en-NG");
       event.preventDefault();
       if (!form.reportValidity()) return;
       const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
-      if (button) { button.disabled = true; button.textContent = "Sending request…"; }
+      if (button) { button.disabled = true; button.textContent = "Preparing payment…"; }
       if (status) status.textContent = "";
       const data = new FormData(form);
       const payload: Record<string, FormDataEntryValue | string[]> = Object.fromEntries(data.entries());
       payload.addons = data.getAll("addons").map(String);
       try {
         const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
-        const result = await response.json() as { message?: string };
+        const result = await response.json() as { message?: string; payment_url?: string; booking_id?: string; payment_method?: string; payment_code?: string };
         if (!response.ok) throw new Error(result.message || "Please contact SLP on WhatsApp instead.");
-        form.reset(); refreshOptions(); syncAddressRequirement();
-        if (status) { status.textContent = result.message || "Your request has been received."; status.dataset.state = "success"; status.focus(); }
+        if (!result.payment_url || !result.booking_id) throw new Error("Your booking was saved but the payment page could not be opened. Contact SLP with your payment reference: " + (result.payment_code || "not available"));
+        if (result.payment_method === "manual") { location.href = result.payment_url; return; }
+        const init = await fetch("/api/payments/initialize", { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({booking_id:result.booking_id,method:result.payment_method}) });
+        const checkout = await init.json() as {checkout_url?:string;message?:string};
+        if (!init.ok || !checkout.checkout_url) throw new Error(checkout.message || "Your booking is saved, but online payment could not start. Contact SLP with code " + (result.payment_code || ""));
+        location.href = checkout.checkout_url;
       } catch (error) {
         if (status) { status.textContent = error instanceof Error ? error.message : "Something went wrong. Please try WhatsApp."; status.dataset.state = "error"; status.focus(); }
       }
-      finally { if (button) { button.disabled = false; button.textContent = "Send appointment request ↗"; } }
+      finally { if (button) { button.disabled = false; button.textContent = "Continue to payment ↗"; } }
     });
   </script>
 </BaseLayout>
