@@ -101,7 +101,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
     const bookingResults=await env.DB.batch([
       bookingWrite,
       env.DB.prepare("UPDATE bookings SET payment_method=?,payment_status='awaiting_payment',payment_code=?,booking_expires_at=? WHERE id=?").bind(paymentMethod,paymentCode,expiresAt,bookingId),
-      env.DB.prepare("INSERT INTO payment_transactions (id,booking_id,payment_code,method,amount_ngn,status) VALUES (?,?,?,?,?,'awaiting_payment')").bind(paymentId,bookingId,paymentCode,paymentMethod,totalAmount)
+      env.DB.prepare("INSERT INTO payment_transactions (id,booking_id,payment_code,method,amount_ngn,status) SELECT ?,?,?,?,?, 'awaiting_payment' WHERE EXISTS (SELECT 1 FROM bookings WHERE id=?)").bind(paymentId,bookingId,paymentCode,paymentMethod,totalAmount,bookingId)
     ]) as unknown as Array<{meta?:{changes?:number}}>;
     if(Number(bookingResults[0]?.meta?.changes||0)===0)return json("That appointment time has just become unavailable. Please choose another time.",409);
     const customerId=crypto.randomUUID();
