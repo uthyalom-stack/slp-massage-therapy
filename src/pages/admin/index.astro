@@ -133,7 +133,7 @@ Astro.response.headers.set("cache-control", "no-store");
 .catalog-table .service-status{display:inline-flex;white-space:nowrap}
 .catalog-table .align-right{text-align:right}
 .category-description-cell{max-width:300px;line-height:1.5}
-@media(max-width:760px){.catalog-table{min-width:720px}.catalog-table th,.catalog-table td{padding:12px 11px}.catalog-table-primary{min-width:155px}.service-toolbar{align-items:flex-start}}
+
 /* Individual selectable management cards: the list identifies an item; its editor contains the full record. */
 .management-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:18px}
 .management-card{position:relative;display:flex;flex-direction:column;min-width:0;min-height:225px;padding:18px;border:1px solid #e8dfd4;border-radius:13px;background:#fffdfa;cursor:pointer;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
@@ -162,174 +162,38 @@ Astro.response.headers.set("cache-control", "no-store");
 @media(max-width:760px){.management-card-grid,.category-card-grid{grid-template-columns:1fr;padding:12px}.management-card{min-height:0;padding:16px}.management-card-copy h3{font-size:19px}.management-card-meta{padding:12px 0 10px}}
 @media(max-width:390px){.management-card-meta{gap:7px}.management-card-meta strong{font-size:15px}}
 
-/* Clean MASSAF-inspired admin workspace refresh */
-.admin-shell{
-  --slp-ink:#111b31;
-  --slp-paper:#fff;
-  --slp-cream:#f1f5f9;
-  --slp-line:#dfe6ef;
-  --slp-muted:#64748b;
-  --slp-accent:#07845f;
-  background:#f1f5f9;
-  color:#111b31;
-}
-.admin-topbar{height:76px;background:#101a30;padding:0 clamp(14px,3vw,38px);box-shadow:0 2px 12px #0b142522}
-.topbar-brand{gap:13px}
-.topbar-brand img,.topbar-brand-mark{width:46px;height:46px;border-radius:7px;background:#fff}
-.topbar-brand strong{font:700 18px/1.1 var(--sans);letter-spacing:-.025em}
-.topbar-brand small{font:700 10px/1.3 var(--sans);letter-spacing:.12em;color:#00c49a}
-.topbar-actions{gap:10px}
-.topbar-link,.topbar-signout,.topbar-icon{border:1px solid #33425c;border-radius:12px;background:#19263d;color:#e5edf8;padding:11px 16px;font:600 12px var(--sans)}
-.topbar-icon{width:46px;height:46px;padding:0}
-.topbar-svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.workspace{grid-template-columns:250px minmax(0,1fr);background:#f1f5f9}
-.sidebar{background:#101a30;color:#dce5f2;border-right:1px solid #24334d}
-.nav-group>p{color:#8ea0b9;font-size:10px;letter-spacing:.13em}
-.nav-item{border-radius:11px;color:#c5d0e0;padding:12px 13px;font-size:13px;gap:12px}
-.nav-item:hover{background:#1a2942;color:#fff}
-.nav-item.active{background:#07845f;color:#fff;box-shadow:0 5px 14px #07845f30}
-.nav-symbol{width:22px;font-size:17px}
-.sidebar-footer{border-color:#293750}
-.sidebar-footer-mark{background:#07845f;color:#fff}
-.sidebar-footer small{color:#91a0b6}
-.sidebar-site-link{color:#a7b7cc}
-.main-panel{max-width:1600px;padding:clamp(18px,3vw,38px)}
-.admin-header{padding:8px 0 24px;border-bottom:1px solid #dce4ee;margin-bottom:24px}
-.admin-header h1,.login-card h1{font:700 clamp(27px,3vw,36px)/1.15 var(--sans);letter-spacing:-.035em;color:#111b31}
-.admin-header .eyebrow{color:#07845f;font-weight:700}
-.admin-header>div>p:last-child{font-size:13px;color:#64748b}
-.admin-avatar{width:46px;height:46px;border-radius:14px;background:#dff4ed;color:#087653;font:700 13px var(--sans)}
-.notice{font-size:13px;color:#087653}
-.stats{gap:14px;margin:10px 0 22px}
-.stats article,.service-summary article,.panel-card{background:#fff;border:1px solid #dfe6ef;border-radius:18px;box-shadow:0 2px 7px #17243b0b}
-.stats article{padding:21px}
-.stats article span,.service-summary article span{font-size:10px;letter-spacing:.09em;color:#718096;font-weight:700}
-.stats article strong{font:700 30px var(--sans);color:#111b31;margin-top:8px}
-.panel-card{padding:24px;margin-bottom:18px}
-.panel-heading{margin-bottom:18px}
-.panel-heading h2,.dialog-head h2{font:700 22px/1.3 var(--sans);letter-spacing:-.025em;color:#111b31}
-.eyebrow{font-weight:700;letter-spacing:.11em;color:#07845f}
-.helper{font-size:12px;color:#64748b;line-height:1.65}
-.primary-button,.subtle-button{border-radius:11px;padding:12px 17px;font:700 12px var(--sans);min-height:42px;transition:background .15s,transform .15s}
-.primary-button{background:#07845f;color:#fff}
-.primary-button:hover{background:#066d4f;transform:translateY(-1px)}
-.subtle-button{background:#eaf0f6;color:#33445e}
-.item-list{gap:12px}
-.managed-item,.booking-item{border:1px solid #dfe6ef;border-radius:15px;padding:18px;background:#fff;box-shadow:0 2px 5px #17243b08;align-items:flex-start}
-.managed-item h3,.booking-item h3{font:700 17px/1.35 var(--sans);color:#111b31}
-.managed-item p,.booking-item p{font-size:12px;color:#53647d;line-height:1.55}
-.item-meta{font-size:11px;color:#718096}
-.item-actions{gap:8px;flex-wrap:wrap}
-.item-actions button{border:1px solid #dfe6ef;background:#f7f9fc;padding:9px 12px;border-radius:9px;font-size:11px;font-weight:600;color:#33445e}
-.status-pill{font-size:10px;font-weight:700;padding:7px 11px;border-radius:999px;background:#e8eef5;color:#475569}
-.status-pill.pending{background:#fff3d8;color:#95610b}
-.booking-controls select{border:1px solid #d7e0eb;border-radius:9px;padding:9px;background:#fff;font-size:12px;color:#26364e}
-.service-page-heading{align-items:center;margin:4px 0 22px}
-.service-page-heading h2{font:700 clamp(25px,3vw,32px)/1.2 var(--sans);letter-spacing:-.03em;color:#111b31}
-.service-page-heading>div:first-child>p:last-child{font-size:12px;color:#64748b}
-.service-summary{gap:13px;margin-bottom:18px}
-.service-summary article{padding:19px;border-radius:16px}
-.service-summary article strong{font:700 27px var(--sans);color:#111b31;margin:7px 0 3px}
-.service-summary article small{font-size:10px;color:#718096}
-.service-catalog-panel{padding:0;overflow:hidden}
-.service-toolbar{align-items:center;padding:22px 24px;border-bottom:1px solid #e6edf4}
-.service-toolbar h3{font:700 19px var(--sans);color:#111b31}
-.service-filters select,.search-control{height:42px;border:1px solid #d7e0eb;border-radius:10px;background:#fff;color:#33445e;font:12px var(--sans)}
-.service-filters select{padding:0 12px}
-.search-control{padding:0 12px;min-width:210px}
-.search-control input{font-size:12px;color:#17243b}
-.management-card-grid,.category-card-grid{gap:15px;padding:20px}
-.management-card{min-height:215px;padding:20px;border:1px solid #dfe6ef;border-radius:17px;background:#fff;box-shadow:0 2px 6px #17243b0a}
-.management-card:hover,.management-card:focus-visible{transform:translateY(-2px);border-color:#9acdbb;box-shadow:0 9px 22px #17243b12}
-.management-card-copy h3{font:700 18px/1.35 var(--sans);color:#111b31}
-.management-card-copy>p:last-child{font-size:12px;color:#53647d;line-height:1.55}
-.management-card-kicker{color:#07845f;font-size:9px}
-.management-card-meta{font-size:11px;color:#64748b}
-.management-card-meta strong{font:700 17px var(--sans);color:#111b31}
-.management-card-footer{border-color:#e8eef4;color:#07845f;font-size:11px}
-.category-management-card{min-height:195px}
-.category-management-card .management-card-copy h3{font-size:19px}
-.service-result-count{font-size:11px;color:#64748b;border-color:#e8eef4}
-.editor-dialog{width:min(680px,calc(100% - 28px));max-height:min(90dvh,900px);border:1px solid #dfe6ef;border-radius:22px;background:#fff;color:#111b31;box-shadow:0 24px 80px #101a3040}
-.editor-dialog::backdrop{background:#111b3180;backdrop-filter:blur(4px)}
-.editor-dialog form{padding:clamp(20px,4vw,34px)}
-.dialog-head{align-items:center;border-color:#e1e8f0;padding-bottom:20px}
-.dialog-head h2{font-size:25px}
-.close-dialog{width:38px;height:38px;border-radius:10px;background:#f1f5f9;color:#64748b;font-size:25px}
-.editor-fields{gap:18px;padding:24px 0}
-.field{gap:8px;font-size:12px;font-weight:700;color:#34445d}
-.field input,.field select,.field textarea,.settings-field input,.settings-field select,.settings-field textarea,.editor-form input,.editor-form select,.editor-form textarea{width:100%;min-height:46px;border:1.5px solid #cbd5e1;border-radius:11px;background:#fff;padding:11px 13px;color:#111b31;font:400 14px var(--sans);outline:none}
-.field textarea,.editor-form textarea,.settings-field textarea{min-height:100px;resize:vertical}
-.field input:focus,.field select:focus,.field textarea:focus,.settings-field input:focus,.settings-field select:focus,.settings-field textarea:focus,.editor-form input:focus,.editor-form select:focus,.editor-form textarea:focus{border-color:#07845f;box-shadow:0 0 0 3px #07845f18}
-.field-check{font-size:13px;font-weight:600;color:#26364e}
-.field-check input,.editor-form input[type=checkbox],.settings-field input[type=checkbox]{width:18px;min-height:18px;accent-color:#07845f}
-.dialog-actions{border-color:#e1e8f0;padding-top:20px}
-.dialog-actions .primary-button{min-width:150px}
-.editor-form{background:#f8fafc;border:1px solid #e1e8f0;border-radius:15px;padding:20px;margin:18px 0}
-.editor-form .eyebrow{margin-top:0}
-.field.full{grid-column:1/-1}
-.settings-intro h2{font:700 clamp(25px,3vw,33px) var(--sans);color:#111b31}
-.settings-intro>p:last-child{font-size:12px;color:#64748b}
-.settings-fields{gap:18px}
-.settings-field{font-size:12px;font-weight:700;color:#34445d}
-.system-status>div{border-bottom:1px solid #e8eef4;padding:12px 0}
-.notification-count{background:#07845f}
-.notifications-popover{border:1px solid #dfe6ef;border-radius:15px;box-shadow:0 15px 40px #101a3020}
-@media(max-width:900px){
- .workspace{grid-template-columns:220px minmax(0,1fr)}
- .main-panel{padding:20px}
- .service-toolbar{align-items:stretch;flex-direction:column}
- .service-filters{flex-wrap:wrap}
- .service-filters>*{flex:1 1 160px}
-}
-@media(max-width:760px){
- .admin-topbar{height:68px;padding:0 13px}
- .topbar-brand{gap:9px}
- .topbar-brand img,.topbar-brand-mark{width:39px;height:39px}
- .topbar-brand strong{font-size:15px}
- .topbar-brand small{font-size:8px}
- .topbar-context,.topbar-link{display:none}
- .topbar-actions{gap:7px}
- .topbar-signout{padding:9px 11px;font-size:11px}
- .topbar-icon{width:39px;height:39px}
- .workspace{display:block;min-height:calc(100vh - 68px)}
- .main-panel{padding:19px 14px 34px}
- .admin-header{padding-bottom:18px;margin-bottom:18px}
- .admin-header h1{font-size:28px}
- .stats,.service-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .stats article,.service-summary article{padding:15px}
- .stats article strong{font-size:26px}
- .panel-card{padding:17px;border-radius:16px}
- .service-page-heading{align-items:flex-start;flex-direction:column}
- .service-heading-actions{width:100%;flex-wrap:wrap}
- .service-heading-actions>*{flex:1 1 auto}
- .service-toolbar{padding:17px}
- .service-filters{display:grid;grid-template-columns:1fr 1fr}
- .service-filters .search-control{grid-column:1/-1;min-width:0}
- .management-card-grid,.category-card-grid{grid-template-columns:1fr;padding:13px}
- .management-card{min-height:0;padding:17px}
- .managed-item,.booking-item{align-items:stretch;flex-direction:column;padding:15px}
- .item-actions{width:100%}
- .item-actions button{flex:1}
- .editor-dialog{width:calc(100% - 20px);max-height:92dvh;border-radius:18px}
- .editor-dialog form{padding:20px}
- .dialog-head h2{font-size:21px}
- .editor-fields{grid-template-columns:1fr;gap:14px;padding:18px 0}
- .field.full{grid-column:auto}
- .dialog-actions{flex-direction:column-reverse}
- .dialog-actions button{width:100%}
- .form-two{grid-template-columns:1fr}
- .settings-fields{grid-template-columns:1fr}
- .system-status>div{gap:10px}
-}
-@media(max-width:390px){
- .topbar-brand strong{font-size:13px}
- .topbar-brand small{font-size:7px}
- .topbar-signout{padding:8px 9px}
- .stats article span,.service-summary article span{font-size:9px}
- .service-filters{grid-template-columns:1fr}
- .service-filters .search-control{grid-column:auto}
-}
+/* Card-first admin structure. Retain the existing SLP colours and typography. */
+.card-list{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding:18px}.item-list{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.record-card{display:flex;flex-direction:column;gap:14px;min-width:0;width:100%;padding:18px;background:#fff;border:1px solid #e8dfd4;border-radius:16px;box-shadow:0 2px 7px #33261c0a;overflow-wrap:anywhere}
+.record-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;min-width:0}
+.record-card-title{min-width:0;margin:0;color:#332a24;font:600 18px/1.35 var(--serif);overflow-wrap:anywhere}
+.record-card-aside{flex:0 0 auto;color:#817366;font:600 13px/1.4 var(--sans);text-align:right;white-space:normal}
+.record-card-summary{display:grid;gap:6px;color:#75685c;font:400 13px/1.6 var(--sans);min-width:0}
+.record-card-summary p{margin:0;overflow-wrap:anywhere}
+.record-card-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid #eee6dd;padding-top:13px}
+.record-card-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.record-card-actions button{min-height:36px;padding:8px 12px;border:1px solid #e4d8cb;border-radius:9px;background:#fffdfa;color:#786654;font:600 11px var(--sans);white-space:normal}
+.record-card-actions button.primary{background:#987250;border-color:#987250;color:#fff}
+.record-card-actions button.danger{color:#9c4b45}
+.record-status{display:inline-flex;align-items:center;padding:7px 11px;border-radius:999px;background:#f0ece6;color:#746451;font:700 10px/1 var(--sans);white-space:nowrap}
+.record-status.active,.record-status.confirmed,.record-status.completed,.record-status.published{background:#e8f1e9;color:#426b4a}
+.record-status.pending{background:#f7efdf;color:#98703b}
+.record-status.hidden,.record-status.cancelled,.record-status.missing{background:#f5e9e7;color:#96564e}
+.record-card-top-main{display:flex;align-items:center;gap:12px;min-width:0}
+.record-card-top-main>div{min-width:0}
+.record-card-top-main .record-card-title{font-family:var(--serif)}
+.record-card-count{color:#8e8175;font:500 12px var(--sans);white-space:normal}
+.record-card .service-thumb{width:54px;height:54px;object-fit:cover;border-radius:11px;flex:0 0 auto}
+.booking-card-summary{gap:5px}
+.booking-card-summary strong{color:#47372b}
+.editor-dialog .editor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.editor-dialog .field{display:flex;flex-direction:column;min-width:0;gap:7px;color:#75685c;font:700 11px var(--sans);text-transform:uppercase;letter-spacing:.035em}
+.editor-dialog .field input,.editor-dialog .field select,.editor-dialog .field textarea{width:100%;min-width:0;min-height:46px;border:1px solid #d9cfc3;border-radius:10px;padding:11px 12px;background:#fff;color:#332a24;font:400 14px var(--sans);text-transform:none;letter-spacing:normal}
+.editor-dialog .field textarea{min-height:100px}
+.editor-dialog .field.full{grid-column:1/-1}
+.editor-dialog .dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@media(max-width:760px){.card-list{gap:14px;padding:12px}.record-card{padding:16px;gap:12px}.record-card-top{gap:9px}.record-card-title{font-size:17px}.record-card-aside{font-size:12px}.record-card-footer{align-items:flex-start}.record-card-actions{width:100%;justify-content:stretch}.record-card-actions button{flex:1 1 auto;min-width:0}.editor-dialog .editor-fields{grid-template-columns:1fr}.editor-dialog .field.full{grid-column:auto}}
+@media(max-width:390px){.record-card{padding:14px}.record-card-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.record-card-actions button{width:100%}}
 </style>
   <script>
     const loginForm = document.querySelector<HTMLFormElement>("#login-form");
@@ -408,23 +272,23 @@ Astro.response.headers.set("cache-control", "no-store");
       const data = await request("/api/admin/customers?q="+encodeURIComponent(q));
       customers = data.customers || [];
       const list = $("#customer-list");
-      if (list) list.innerHTML = customers.length ? customers.map(item => '<article class="booking-item"><div><h3>'+escapeHtml(item.customer_name)+'</h3><p>'+escapeHtml(item.phone)+' · '+escapeHtml(item.email || "No email")+'</p><p>'+escapeHtml(String(item.booking_count || 0))+' bookings · Last appointment: '+escapeHtml(item.last_appointment || "None")+'</p><label class="field">Internal notes<textarea data-customer-notes="'+escapeHtml(item.id)+'" rows="2">'+escapeHtml(item.notes || "")+'</textarea></label><button class="subtle-button" data-save-customer="'+escapeHtml(item.id)+'">Save notes</button></div></article>').join("") : '<p class="empty">No customer records found. Customer records are created when someone books.</p>';
+      if (list) list.innerHTML = customers.length ? '<div class="card-list">' + customers.map(item => '<article class="record-card"><div class="record-card-top"><h3 class="record-card-title">'+escapeHtml(item.customer_name)+'</h3><strong class="record-card-aside">'+escapeHtml(String(item.booking_count || 0))+' bookings</strong></div><div class="record-card-summary"><p>'+escapeHtml(item.phone)+' · '+escapeHtml(item.email || "No email")+'</p><p>Last appointment: '+escapeHtml(item.last_appointment || "None")+'</p></div><div class="record-card-footer"><span class="record-card-count">Customer record</span><div class="record-card-actions"><button type="button" data-edit-customer="'+escapeHtml(item.id)+'">Edit notes</button></div></div></article>').join("") + '</div>' : '<p class="empty">No customer records found. Customer records are created when someone books.</p>';
     }
     async function loadBlocks() {
       const data = await request("/api/admin/blocked-dates"); blockedDates = data.blocks || [];
       const list = $("#blocked-date-list");
-      if (list) list.innerHTML = blockedDates.length ? blockedDates.map(item => '<article class="booking-item"><div><h3>'+escapeHtml(item.block_date)+'</h3><p>'+escapeHtml(item.all_day ? "All day" : (item.start_time || "")+" – "+(item.end_time || ""))+'</p><p>'+escapeHtml(item.reason || "Unavailable")+'</p></div><button class="subtle-button" data-remove-block="'+escapeHtml(item.id)+'">Remove</button></article>').join("") : '<p class="empty">No unavailable dates or times configured.</p>';
+      if (list) list.innerHTML = blockedDates.length ? '<div class="card-list">' + blockedDates.map(item => '<article class="record-card"><div class="record-card-top"><h3 class="record-card-title">'+escapeHtml(item.block_date)+'</h3><span class="record-card-aside">'+escapeHtml(item.all_day ? "All day" : (item.start_time || "")+" – "+(item.end_time || ""))+'</span></div><div class="record-card-summary"><p>'+escapeHtml(item.reason || "Unavailable")+'</p></div><div class="record-card-footer"><span class="record-status hidden">Unavailable</span><div class="record-card-actions"><button type="button" data-remove-block="'+escapeHtml(item.id)+'">Remove</button></div></div></article>').join("") + '</div>' : '<p class="empty">No unavailable dates or times configured.</p>';
     }
     async function loadMedia() {
       const folder=($("#media-folder") as HTMLSelectElement|null)?.value||"site";
       const data=await request("/api/admin/media?folder="+encodeURIComponent(folder));
       const list=$("#media-list");
-      if(list)list.innerHTML=(data.objects||[]).length?(data.objects||[]).map((item:any)=>'<article class="booking-item"><div><img src="'+escapeHtml(item.url)+'" alt="" loading="lazy" style="width:96px;height:72px;object-fit:cover;border-radius:8px" /><p>'+escapeHtml(item.key)+'</p><small>'+escapeHtml(String(Math.round(Number(item.size||0)/1024)))+' KB</small></div><button class="subtle-button" data-delete-media="'+escapeHtml(item.key)+'">Delete file</button></article>').join(""):'<p class="empty">No uploaded media found, or R2 has not been enabled for this account.</p>';
+      if(list)list.innerHTML=(data.objects||[]).length?'<div class="card-list">'+(data.objects||[]).map((item:any)=>'<article class="record-card"><div class="record-card-top"><div class="record-card-top-main"><img src="'+escapeHtml(item.url)+'" alt="" loading="lazy" class="service-thumb" /><div><h3 class="record-card-title">'+escapeHtml(item.key.split("/").pop()||item.key)+'</h3><p class="record-card-count">'+escapeHtml(String(Math.round(Number(item.size||0)/1024)))+' KB</p></div></div></div><div class="record-card-footer"><span class="record-card-count">'+escapeHtml(item.key)+'</span><div class="record-card-actions"><button type="button" data-delete-media="'+escapeHtml(item.key)+'">Delete file</button></div></div></article>').join("")+'</div>':'<p class="empty">No uploaded media found, or R2 has not been enabled for this account.</p>';
     }
     async function loadTestimonials() {
       const data = await request("/api/admin/testimonials"); testimonials = data.testimonials || [];
       const list = $("#testimonial-list");
-      if (list) list.innerHTML = testimonials.length ? testimonials.map(item => '<article class="booking-item"><div><h3>'+escapeHtml(item.client_name)+'</h3><p>'+escapeHtml(item.quote)+'</p><span class="status-pill '+(item.published ? "ok" : "missing")+'">'+(item.published ? "Published" : "Hidden")+'</span></div><div class="booking-controls"><button class="subtle-button" data-edit-testimonial="'+escapeHtml(item.id)+'">Edit</button><button class="subtle-button" data-delete-testimonial="'+escapeHtml(item.id)+'">Delete</button></div></article>').join("") : '<p class="empty">No testimonials added yet.</p>';
+      if (list) list.innerHTML = testimonials.length ? '<div class="card-list">' + testimonials.map(item => '<article class="record-card"><div class="record-card-top"><h3 class="record-card-title">'+escapeHtml(item.client_name)+'</h3><span class="record-card-count">Order '+escapeHtml(String(item.sort_order))+'</span></div><div class="record-card-summary"><p>'+escapeHtml(item.quote)+'</p></div><div class="record-card-footer"><span class="record-status '+(item.published ? "published" : "hidden")+'">'+(item.published ? "Published" : "Hidden")+'</span><div class="record-card-actions"><button type="button" data-edit-testimonial="'+escapeHtml(item.id)+'">Edit</button><button type="button" data-delete-testimonial="'+escapeHtml(item.id)+'">Delete</button></div></div></article>').join("") + '</div>' : '<p class="empty">No testimonials added yet.</p>';
     }
     function renderNotifications() {
       const pending = bookings.filter((booking) => booking.status === "pending");
@@ -443,7 +307,7 @@ Astro.response.headers.set("cache-control", "no-store");
       set("stat-addons", catalog.addons.filter((a) => a.active).length);
     }
     function itemCard(kind: string, item: Record<string, any>, detail: string) {
-      return `<article class="managed-item"><div><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(detail)}</p><span class="item-meta">${item.active ? "Active" : "Hidden from customers"}</span></div><div class="item-actions"><button data-edit="${kind}" data-id="${escapeHtml(item.id)}">Edit</button><button data-toggle="${kind}" data-id="${escapeHtml(item.id)}" data-active="${item.active ? "1" : "0"}">${item.active ? "Deactivate" : "Activate"}</button></div></article>`;
+      return `<article class="record-card"><div class="record-card-top"><h3 class="record-card-title">${escapeHtml(item.name)}</h3><strong class="record-card-aside">${kind==="addon"?money(item.price_ngn):""}</strong></div><div class="record-card-summary"><p>${escapeHtml(detail)}</p></div><div class="record-card-footer"><span class="record-status ${item.active?"active":"hidden"}">${item.active ? "Active" : "Hidden"}</span><div class="record-card-actions"><button type="button" data-edit="${kind}" data-id="${escapeHtml(item.id)}">Edit</button><button type="button" data-toggle="${kind}" data-id="${escapeHtml(item.id)}">${item.active ? "Deactivate" : "Activate"}</button></div></div></article>`;
     }
     function renderServices() {
       const list = $("#service-list"); if (!list) return;
@@ -457,14 +321,13 @@ Astro.response.headers.set("cache-control", "no-store");
         const matchesStatus = statusFilter === "all" || (statusFilter === "active" ? !!item.active : !item.active);
         return matchesSearch && matchesCategory && matchesStatus;
       });
-      const rows = services.map((item) => {
+      const cards = services.map((item) => {
         const category = catalog.categories.find((cat) => cat.id === item.category_id);
-        let options: string[] = [];
-        try { const parsed=JSON.parse(item.options_json || "[]"); if(Array.isArray(parsed)) options=parsed.filter((v):v is string=>typeof v==="string"); } catch {}
-        const image = item.image_url ? '<img class="catalog-table-thumb" src="' + escapeHtml(item.image_url) + '" alt="" loading="lazy" />' : '<span class="catalog-table-thumb catalog-table-fallback">SLP</span>';
-        return '<tr><td><div class="catalog-table-primary">' + image + '<span><strong>' + escapeHtml(item.name) + '</strong><small>' + escapeHtml(item.tagline || item.description || "No description added") + '</small></span></div></td><td>' + escapeHtml(category?.name || "Uncategorised") + '</td><td>' + Number(item.duration_minutes) + ' min</td><td class="catalog-table-price">' + money(item.price_ngn) + '</td><td><span class="service-status ' + (item.active ? "active" : "hidden") + '">' + (item.active ? "Active" : "Hidden") + '</span></td><td>' + (options.length ? options.length + " options" : "—") + '</td><td><div class="catalog-table-actions"><button type="button" class="table-action" data-edit="treatment" data-id="' + escapeHtml(item.id) + '">Edit</button><button type="button" class="table-action secondary" data-toggle="treatment" data-id="' + escapeHtml(item.id) + '">' + (item.active ? "Hide" : "Publish") + '</button></div></td></tr>';
+        const image = item.image_url ? '<img class="service-thumb" src="' + escapeHtml(item.image_url) + '" alt="" loading="lazy" />' : '';
+        const summary = item.tagline || item.description || "No description added";
+        return '<article class="record-card"><div class="record-card-top"><div class="record-card-top-main">' + image + '<div><h3 class="record-card-title">' + escapeHtml(item.name) + '</h3><p class="record-card-count">' + escapeHtml(category?.name || "Uncategorised") + ' · ' + Number(item.duration_minutes) + ' min</p></div></div><strong class="record-card-aside">' + money(item.price_ngn) + '</strong></div><div class="record-card-summary"><p>' + escapeHtml(summary) + '</p></div><div class="record-card-footer"><span class="record-status ' + (item.active ? "active" : "hidden") + '">' + (item.active ? "Active" : "Hidden") + '</span><div class="record-card-actions"><button type="button" data-edit="treatment" data-id="' + escapeHtml(item.id) + '">Edit</button><button type="button" data-toggle="treatment" data-id="' + escapeHtml(item.id) + '">' + (item.active ? "Deactivate" : "Activate") + '</button></div></div></article>';
       }).join("");
-      list.innerHTML = services.length ? '<div class="catalog-table-wrap"><table class="catalog-table"><thead><tr><th>Service</th><th>Category</th><th>Duration</th><th>Price</th><th>Status</th><th>Options</th><th class="align-right">Actions</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="service-result-count">Showing ' + services.length + ' of ' + catalog.services.length + ' services</p>' : '<div class="service-empty"><span>✳</span><h3>' + (catalog.services.length ? "No matching services" : "Your service catalogue is empty") + '</h3><p>' + (catalog.services.length ? "Try changing the search or filters." : "Create your first service and add its category, duration, price, image and customer options.") + '</p>' + (catalog.services.length ? "" : '<button type="button" class="primary-button" data-new="treatment">＋ Add New Service</button>') + '</div>';
+      list.innerHTML = services.length ? '<div class="card-list">' + cards + '</div><p class="service-result-count">Showing ' + services.length + ' of ' + catalog.services.length + ' services</p>' : '<div class="service-empty"><span>✳</span><h3>' + (catalog.services.length ? "No matching services" : "Your service catalogue is empty") + '</h3><p>' + (catalog.services.length ? "Try changing the search or filters." : "Create your first service and add its category, duration, price, image and customer options.") + '</p>' + (catalog.services.length ? "" : '<button type="button" class="primary-button" data-new="treatment">＋ Add New Service</button>') + '</div>';
     }
     function renderCatalog() {
       const cats = catalog.categories || [], services = catalog.services || [], addons = catalog.addons || [];
@@ -477,11 +340,11 @@ Astro.response.headers.set("cache-control", "no-store");
         const matchesStatus = categoryStatus === "all" || (categoryStatus === "active" ? !!cat.active : !cat.active);
         return matchesSearch && matchesStatus;
       });
-      const categoryRows = visibleCategories.map((cat) => {
+      const categoryCards = visibleCategories.map((cat) => {
         const serviceCount = services.filter((item) => item.category_id === cat.id).length;
-        return '<tr><td><div class="catalog-table-primary"><span class="category-table-mark">' + escapeHtml(String(cat.name || "C").trim().charAt(0).toUpperCase()) + '</span><strong>' + escapeHtml(cat.name) + '</strong></div></td><td class="category-description-cell">' + escapeHtml(cat.description || "—") + '</td><td>' + serviceCount + (serviceCount === 1 ? " service" : " services") + '</td><td>' + Number(cat.sort_order ?? 0) + '</td><td><span class="service-status ' + (cat.active ? "active" : "hidden") + '">' + (cat.active ? "Active" : "Hidden") + '</span></td><td><div class="catalog-table-actions"><button type="button" class="table-action" data-edit="category" data-id="' + escapeHtml(cat.id) + '">Edit</button><button type="button" class="table-action secondary" data-toggle="category" data-id="' + escapeHtml(cat.id) + '">' + (cat.active ? "Hide" : "Publish") + '</button></div></td></tr>';
+        return '<article class="record-card"><div class="record-card-top"><h3 class="record-card-title">' + escapeHtml(cat.name) + '</h3><span class="record-card-count">' + serviceCount + (serviceCount === 1 ? ' service' : ' services') + '</span></div><div class="record-card-summary"><p>' + escapeHtml(cat.description || "No description added") + '</p><p>Display order: ' + Number(cat.sort_order ?? 0) + '</p></div><div class="record-card-footer"><span class="record-status ' + (cat.active ? "active" : "hidden") + '">' + (cat.active ? "Active" : "Hidden") + '</span><div class="record-card-actions"><button type="button" data-edit="category" data-id="' + escapeHtml(cat.id) + '">Edit</button><button type="button" data-toggle="category" data-id="' + escapeHtml(cat.id) + '">' + (cat.active ? "Deactivate" : "Activate") + '</button></div></div></article>';
       }).join("");
-      if (categoryList) categoryList.innerHTML = visibleCategories.length ? '<div class="catalog-table-wrap"><table class="catalog-table category-catalog-table"><thead><tr><th>Category</th><th>Description</th><th>Assigned services</th><th>Order</th><th>Status</th><th class="align-right">Actions</th></tr></thead><tbody>' + categoryRows + '</tbody></table></div><p class="service-result-count">Showing ' + visibleCategories.length + ' of ' + cats.length + ' categories</p>' : '<div class="service-empty"><span>✳</span><h3>' + (cats.length ? "No matching categories" : "No categories yet") + '</h3><p>' + (cats.length ? "Try another search term or status filter." : "Create your first category to organise the services customers can book.") + '</p>' + (cats.length ? "" : '<button type="button" class="primary-button" data-new="category">＋ Add New Category</button>') + '</div>';
+      if (categoryList) categoryList.innerHTML = visibleCategories.length ? '<div class="card-list">' + categoryCards + '</div><p class="service-result-count">Showing ' + visibleCategories.length + ' of ' + cats.length + ' categories</p>' : '<div class="service-empty"><span>✳</span><h3>' + (cats.length ? "No matching categories" : "No categories yet") + '</h3><p>' + (cats.length ? "Try another search term or status filter." : "Create your first category to organise the services customers can book.") + '</p>' + (cats.length ? "" : '<button type="button" class="primary-button" data-new="category">＋ Add New Category</button>') + '</div>';
 
       setCount("category-total-count",cats.length);setCount("category-active-count",cats.filter((cat)=>cat.active).length);setCount("category-hidden-count",cats.length-cats.filter((cat)=>cat.active).length);setCount("category-assigned-count",services.filter((item)=>cats.some((cat)=>cat.id===item.category_id)).length);
       const serviceCategory = $("#service-category-filter") as HTMLSelectElement | null;
@@ -493,8 +356,9 @@ Astro.response.headers.set("cache-control", "no-store");
       const addonList = $("#addon-list"); if (addonList) addonList.innerHTML = addons.length ? addons.map((a) => itemCard("addon", a, `${money(a.price_ngn)} · ${a.description || "Optional extra"}`)).join("") : '<p class="empty">No add-ons yet. Add your first extra.</p>';
     }
     function renderBookingItem(b: Record<string, any>) {
-      const place = b.location_type === "home" ? "At SLP's location" : b.location_type === "client_location" ? "At client's location" : "Location to discuss";
-      return `<article class="booking-item"><div><h3>${escapeHtml(b.customer_name)}</h3><p>${escapeHtml(b.service_name || b.service_name_snapshot || "Service")} ${b.treatment_option ? "· " + escapeHtml(b.treatment_option) : ""}</p><p>${escapeHtml(b.preferred_date)} · ${escapeHtml(b.preferred_time)} · ${escapeHtml(b.phone)}</p><p>${place} ${b.address ? "· " + escapeHtml(b.address) : ""}</p><p>${escapeHtml(b.email || "No email")} · Add-ons: ${escapeHtml(b.addon_names || "None")}</p><p>Estimated total: ${money(Number(b.service_price || 0) + Number(b.addon_total_ngn || 0))}</p><p>${escapeHtml(b.notes || "")}</p><span class="status-pill ${escapeHtml(b.status)}">${escapeHtml(b.status)}</span></div><div class="booking-controls"><label>Date<input type="date" data-date-for="${escapeHtml(b.id)}" value="${escapeHtml(b.preferred_date)}" /></label><label>Time<input type="time" data-time-for="${escapeHtml(b.id)}" value="${escapeHtml(b.preferred_time)}" /></label><select aria-label="Booking status" data-status-for="${escapeHtml(b.id)}"><option value="pending" ${b.status==="pending"?"selected":""}>Pending</option><option value="confirmed" ${b.status==="confirmed"?"selected":""}>Confirmed</option><option value="completed" ${b.status==="completed"?"selected":""}>Completed</option><option value="cancelled" ${b.status==="cancelled"?"selected":""}>Cancelled</option></select><button class="primary-button" data-save-booking="${escapeHtml(b.id)}">Save changes</button><button class="subtle-button" data-booking-history="${escapeHtml(b.id)}">History</button>${b.status==="completed"?'<button class="subtle-button" data-create-review="'+escapeHtml(b.id)+'">Create private review link</button>':""}</div></article>`;
+      const place = b.location_type === "home" ? "At SLP's location" : b.location_type === "client_location" ? "At customer's location" : "Location to discuss";
+      const total = money(Number(b.service_price || 0) + Number(b.addon_total_ngn || 0));
+      return `<article class="record-card"><div class="record-card-top"><div><h3 class="record-card-title">${escapeHtml(b.customer_name)}</h3><p class="record-card-count">${escapeHtml(b.service_name || b.service_name_snapshot || "Service")}${b.treatment_option ? " · " + escapeHtml(b.treatment_option) : ""}</p></div><strong class="record-card-aside">${total}</strong></div><div class="record-card-summary booking-card-summary"><p><strong>Appointment:</strong> ${escapeHtml(b.preferred_date)} · ${escapeHtml(b.preferred_time)}</p><p><strong>Contact:</strong> ${escapeHtml(b.phone)} · ${escapeHtml(b.email || "No email")}</p><p><strong>Location:</strong> ${place}${b.address ? " · " + escapeHtml(b.address) : ""}</p></div><div class="record-card-footer"><span class="record-status ${escapeHtml(b.status)}">${escapeHtml(b.status)}</span><div class="record-card-actions"><button type="button" data-edit="booking" data-id="${escapeHtml(b.id)}">Manage</button><button type="button" data-booking-history="${escapeHtml(b.id)}">History</button>${b.status==="completed"?'<button type="button" data-create-review="'+escapeHtml(b.id)+'">Review link</button>':""}</div></div></article>`;
     }
     function renderBookings() {
       const list = $("#booking-list"); if (list) list.innerHTML = bookings.length ? bookings.map(renderBookingItem).join("") : '<p class="empty">No appointment requests yet.</p>';
@@ -517,10 +381,16 @@ Astro.response.headers.set("cache-control", "no-store");
       return `<label class="field ${full?"full":""}">${label}<input name="${name}" type="${type}" value="${escapeHtml(value)}" ${type==="number"?"min=\"0\"":""} />${help ? `<small>${help}</small>` : ""}</label>`;
     }
     function openEditor(kind: string, id?: string) {
-      const item = id ? (kind==="category" ? catalog.categories : kind==="treatment" ? catalog.services : catalog.addons).find((x) => x.id === id) : null;
+      const item = id ? (kind==="category" ? catalog.categories : kind==="treatment" ? catalog.services : kind==="booking" ? bookings : kind==="customer" ? customers : kind==="testimonial" ? testimonials : catalog.addons).find((x) => x.id === id) : null;
       editing = { kind, id };
       const title = $("#editor-title"); if (title) title.textContent = (item ? "Edit " : "Create New ") + (kind==="addon" ? "add-on" : kind==="treatment" ? "Service" : kind==="category" ? "Category" : kind); const saveButton = $("#editor-form button[type=submit]") as HTMLButtonElement | null; if(saveButton)saveButton.textContent=item?"Save Changes":kind==="treatment"?"Create Service":kind==="category"?"Create Category":"Create Add-on";
       let fields = "";
+      if (kind === "customer") { if (!item) return; fields = '<label class="field full">Internal notes<textarea name="notes" rows="5">'+escapeHtml(item.notes || "")+'</textarea></label>'; }
+      if (kind === "testimonial") { if (!item) return; fields = field("Client name","client_name",item.client_name || "", "text",true) + '<label class="field full">Review<textarea name="quote" rows="5" maxlength="1500">'+escapeHtml(item.quote || "")+'</textarea></label>' + field("Display order","sort_order",item.sort_order ?? "0","number") + '<label class="field-check"><input name="published" type="checkbox" '+(item.published?"checked":"")+'/> Published on website</label>'; }
+      if (kind === "booking") {
+        if (!item) return;
+        fields = field("Appointment date","preferred_date",item.preferred_date || "", "date") + field("Appointment time","preferred_time",item.preferred_time || "", "time") + '<label class="field">Booking status<select name="status"><option value="pending" '+(item.status==="pending"?"selected":"")+'>Pending</option><option value="confirmed" '+(item.status==="confirmed"?"selected":"")+'>Confirmed</option><option value="completed" '+(item.status==="completed"?"selected":"")+'>Completed</option><option value="cancelled" '+(item.status==="cancelled"?"selected":"")+'>Cancelled</option></select></label>' + field("Internal update note","note","", "text",true);
+      }
       if (kind === "category") fields = field("Category name","name",item?.name || "", "text",true) + field("Short description","description",item?.description || "", "text",true) + field("Display order","sort_order",item?.sort_order ?? "0","number") + (item ? `<label class="field-check"><input name="active" type="checkbox" ${item.active?"checked":""}/> Show category to customers</label>` : "");
       if (kind === "treatment") {
         if (!catalog.categories.some((category) => category.active)) { message("Create or activate a category first, then add a service to it."); showView("categories"); return; }
@@ -561,6 +431,7 @@ Astro.response.headers.set("cache-control", "no-store");
         try { await request("/api/admin/catalog","PATCH",body); await loadCatalog(); message("Menu visibility updated."); } catch (error) { message(error instanceof Error ? error.message : "Update failed."); }
         return;
       }
+      const editCustomer=target.closest<HTMLElement>("[data-edit-customer]"); if(editCustomer){openEditor("customer",editCustomer.dataset.editCustomer);return;}
       const historyButton=target.closest<HTMLElement>("[data-booking-history]");
       if(historyButton){try{const data=await request("/api/admin/booking-events?booking="+encodeURIComponent(historyButton.dataset.bookingHistory||""));message((data.events||[]).map((item:any)=>item.created_at+" · "+item.old_status+" → "+item.new_status+" · "+item.note).join(" | ")||"No booking history recorded yet.");}catch(error){message(error instanceof Error?error.message:"Could not load booking history.");}return;}
       const reviewButton=target.closest<HTMLElement>("[data-create-review]");
@@ -571,8 +442,7 @@ Astro.response.headers.set("cache-control", "no-store");
       if (removeBlock) { try { await request("/api/admin/blocked-dates","DELETE",{id:removeBlock.dataset.removeBlock}); await loadBlocks(); message("Unavailable time removed."); } catch (error) { message(error instanceof Error ? error.message : "Could not remove block."); } return; }
       const saveCustomer = target.closest<HTMLElement>("[data-save-customer]");
       if (saveCustomer) { const id=saveCustomer.dataset.saveCustomer || "", notes=document.querySelector<HTMLTextAreaElement>('[data-customer-notes="'+CSS.escape(id)+'"]')?.value || ""; try { await request("/api/admin/customers","PATCH",{id,notes}); message("Customer notes saved."); } catch (error) { message(error instanceof Error ? error.message : "Could not save notes."); } return; }
-      const editTestimonial = target.closest<HTMLElement>("[data-edit-testimonial]");
-      if (editTestimonial) { const item=testimonials.find(value=>value.id===editTestimonial.dataset.editTestimonial), form=$("#testimonial-form") as HTMLFormElement | null; if(item&&form){(form.elements.namedItem("id") as HTMLInputElement).value=item.id;(form.elements.namedItem("client_name") as HTMLInputElement).value=item.client_name;(form.elements.namedItem("quote") as HTMLTextAreaElement).value=item.quote;(form.elements.namedItem("sort_order") as HTMLInputElement).value=String(item.sort_order);(form.elements.namedItem("published") as HTMLInputElement).checked=!!item.published;form.scrollIntoView({behavior:"smooth",block:"center"});} return; }
+      const editTestimonial = target.closest<HTMLElement>("[data-edit-testimonial]"); if(editTestimonial){openEditor("testimonial",editTestimonial.dataset.editTestimonial);return;}
       const deleteTestimonial = target.closest<HTMLElement>("[data-delete-testimonial]");
       if (deleteTestimonial) { try { await request("/api/admin/testimonials","DELETE",{id:deleteTestimonial.dataset.deleteTestimonial}); await loadTestimonials(); message("Testimonial deleted."); } catch (error) { message(error instanceof Error ? error.message : "Could not delete testimonial."); } return; }
       const save = target.closest<HTMLElement>("[data-save-booking]");
@@ -594,10 +464,18 @@ $("#editor-form")?.addEventListener("submit", async (event) => {
       event.preventDefault(); if (!editing) return;
       const form = event.currentTarget as HTMLFormElement, data = new FormData(form);
       const body: Record<string, any> = { kind: editing.kind, name: data.get("name"), description: data.get("description") || "", sort_order: data.get("sort_order") || 0, active: form.querySelector<HTMLInputElement>('[name="active"]')?.checked ?? true };
+      const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]'); if (submit) submit.disabled = true;
       if (editing.id) body.id = editing.id;
+      if (editing.kind === "customer") { try { await request("/api/admin/customers","PATCH",{id:editing.id,notes:data.get("notes")}); ($("#editor") as HTMLDialogElement | null)?.close(); await loadCustomers(); message("Customer notes saved."); } catch (error) { message(error instanceof Error ? error.message : "Could not save notes."); } finally { if (submit) submit.disabled = false; } return; }
+      if (editing.kind === "testimonial") { try { await request("/api/admin/testimonials","PATCH",{id:editing.id,client_name:data.get("client_name"),quote:data.get("quote"),sort_order:data.get("sort_order"),published:form.querySelector<HTMLInputElement>('[name="published"]')?.checked ?? false}); ($("#editor") as HTMLDialogElement | null)?.close(); await loadTestimonials(); message("Testimonial updated."); } catch (error) { message(error instanceof Error ? error.message : "Could not update testimonial."); } finally { if (submit) submit.disabled = false; } return; }
+      if (editing.kind === "booking") {
+        try { await request("/api/admin/bookings","PATCH",{id:editing.id,status:data.get("status"),preferred_date:data.get("preferred_date"),preferred_time:data.get("preferred_time"),note:data.get("note")}); ($("#editor") as HTMLDialogElement | null)?.close(); await loadBookings(); message("Booking changes saved."); }
+        catch (error) { message(error instanceof Error ? error.message : "Could not save booking."); }
+        finally { if (submit) submit.disabled = false; }
+        return;
+      }
       if (editing.kind === "treatment") Object.assign(body,{category_id:data.get("category_id"),tagline:data.get("tagline") || "",duration_minutes:data.get("duration_minutes"),price_ngn:data.get("price_ngn"),image_url:data.get("image_url") || "",options:String(data.get("options") || "").split("\n").map((x)=>x.trim()).filter(Boolean)});
       if (editing.kind === "addon") body.price_ngn = data.get("price_ngn");
-      const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]'); if (submit) submit.disabled = true;
       try { await request("/api/admin/catalog",editing.id?"PATCH":"POST",body); ($("#editor") as HTMLDialogElement | null)?.close(); await loadCatalog(); message("Saved. The customer-facing menu has been updated."); }
       catch (error) { message(error instanceof Error ? error.message : "Could not save item."); }
       finally { if (submit) submit.disabled = false; }
